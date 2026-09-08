@@ -1,0 +1,77 @@
+"""Configuración local explícita; separa secretos y selección de modelos."""
+
+import os
+from collections.abc import Mapping
+from pathlib import Path
+
+from dotenv import dotenv_values
+from pydantic import BaseModel, SecretStr
+
+OPENAI_MODEL_FIELDS = {
+    "idea_producer": "openai_model_idea_producer",
+    "research_producer": "openai_model_research_producer",
+    "writer": "openai_model_writer",
+    "validator": "openai_model_validator",
+    "claim_auditor": "openai_model_claim_auditor",
+    "visual_producer": "openai_model_visual_producer",
+    "host_segments_writer": "openai_model_host_segments_writer",
+    "music_producer": "openai_model_music_producer",
+    "packaging_producer": "openai_model_packaging_producer",
+    "metadata_producer": "openai_model_metadata_producer",
+}
+MODEL_SETTING_FIELDS = {
+    *OPENAI_MODEL_FIELDS.values(),
+    "openai_model_image_generator",
+    "elevenlabs_model_id",
+}
+
+
+def system_root() -> Path:
+    """Raíz del checkout usado en la instalación editable local."""
+    return Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseModel):
+    channel_name: str | None = None
+    openai_api_key: SecretStr | None = None
+    openai_model_idea_producer: str | None = None
+    openai_model_research_producer: str | None = None
+    openai_model_writer: str | None = None
+    openai_model_validator: str | None = None
+    openai_model_claim_auditor: str | None = None
+    openai_model_visual_producer: str | None = None
+    openai_model_host_segments_writer: str | None = None
+    openai_model_music_producer: str | None = None
+    openai_model_packaging_producer: str | None = None
+    openai_model_metadata_producer: str | None = None
+    openai_model_image_generator: str | None = None
+    elevenlabs_api_key: SecretStr | None = None
+    elevenlabs_voice_id: str | None = None
+    elevenlabs_model_id: str | None = None
+
+    @classmethod
+    def load(cls, root: Path, environ: Mapping[str, str] | None = None) -> "Settings":
+        secrets = dotenv_values(root / ".env", interpolate=False)
+        models = dotenv_values(root / ".env_modelos", interpolate=False)
+        process = os.environ if environ is None else environ
+        return cls(
+            **{
+                field: (
+                    process.get(field.upper())
+                    or (models if field in MODEL_SETTING_FIELDS else secrets).get(field.upper())
+                    or ""
+                ).strip()
+                or None
+                for field in cls.model_fields
+            }
+        )
+
+    def model_for(self, agent_id: str) -> str:
+        try:
+            field = OPENAI_MODEL_FIELDS[agent_id]
+        except KeyError:
+            raise ValueError(f"{agent_id}: no tiene modelo OpenAI integrado.") from None
+        model = getattr(self, field)
+        if not model:
+            raise ValueError(f"Configura {field.upper()} para usar {agent_id}.")
+        return model

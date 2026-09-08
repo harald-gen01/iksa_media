@@ -1,0 +1,99 @@
+"""Placas explicativas reproducibles; ningún modelo genera texto ni datos."""
+
+import os
+import tempfile
+from pathlib import Path
+from textwrap import fill
+
+from pydantic import Field
+
+from produccion.domain.models import Record, Text
+
+_CACHE = Path(tempfile.gettempdir()) / "produccion-matplotlib-cache"
+_CACHE.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("MPLCONFIGDIR", str(_CACHE))
+os.environ.setdefault("XDG_CACHE_HOME", str(_CACHE))
+
+import matplotlib  # noqa: E402
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+
+class Bar(Record):
+    label: Text
+    value: float = Field(gt=0)
+    display: Text
+
+
+class BarComparison(Record):
+    kicker: Text
+    title: Text
+    bars: list[Bar] = Field(min_length=2, max_length=2)
+    highlight: Text
+    source: Text
+
+
+def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
+    """Renderiza una comparación 16:9 desde valores y textos literales."""
+    destination = destination.resolve()
+    if destination.exists():
+        raise ValueError(f"El destino ya existe: {destination}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_name(f".{destination.name}.tmp.png")
+    if temporary.exists():
+        raise ValueError(f"Existe un render temporal pendiente: {temporary}")
+
+    figure = plt.figure(figsize=(16, 9), dpi=120, facecolor="#0b0f14")
+    axis = figure.add_axes((0.08, 0.19, 0.84, 0.49), facecolor="#0b0f14")
+    bars = axis.bar(
+        [0, 1],
+        [item.value for item in spec.bars],
+        width=0.46,
+        color=["#596675", "#3281f7"],
+    )
+    axis.set_ylim(0, max(item.value for item in spec.bars) * 1.25)
+    axis.set_xlim(-0.65, 1.65)
+    axis.set_xticks([0, 1], [item.label for item in spec.bars])
+    axis.tick_params(axis="x", colors="#aeb8c4", labelsize=19, pad=14, length=0)
+    axis.set_yticks([])
+    for spine in axis.spines.values():
+        spine.set_visible(False)
+    axis.axhline(0, color="#34404d", linewidth=1.4)
+    for rectangle, item in zip(bars, spec.bars):
+        axis.text(
+            rectangle.get_x() + rectangle.get_width() / 2,
+            rectangle.get_height() + axis.get_ylim()[1] * 0.035,
+            item.display,
+            ha="center",
+            va="bottom",
+            color="#f2f0ea",
+            fontsize=27,
+            fontweight="bold",
+        )
+
+    figure.text(0.08, 0.88, spec.kicker, color="#6da6ff", fontsize=18, fontweight="bold")
+    figure.text(
+        0.08, 0.79, fill(spec.title, 52), color="#f2f0ea", fontsize=31,
+        fontweight="bold", va="top", linespacing=1.05,
+    )
+    figure.text(
+        0.92,
+        0.075,
+        spec.highlight,
+        ha="right",
+        va="center",
+        color="#8ab9ff",
+        fontsize=19,
+        fontweight="bold",
+        bbox={"boxstyle": "round,pad=0.45", "facecolor": "#16253a", "edgecolor": "none"},
+    )
+    figure.text(0.08, 0.075, fill(spec.source, 70), color="#778391", fontsize=10)
+    try:
+        figure.savefig(temporary, dpi=120, facecolor=figure.get_facecolor(), metadata={})
+        temporary.replace(destination)
+    finally:
+        plt.close(figure)
+        if temporary.exists():
+            temporary.unlink()
+    return destination

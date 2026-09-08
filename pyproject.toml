@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-produccion"
+version = "0.1.0"
+description = "Motor local de producción del sistema de producción"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pydantic>=2.10,<3",
+    "typer>=0.16,<1",
+    "openai-agents>=0.1,<1",
+    "python-dotenv>=1.1,<2",
+    "elevenlabs>=2,<3",
+    "imageio-ffmpeg>=0.6,<1",
+    "pillow>=11,<13",
+    "matplotlib>=3.9,<4",
+    "pypdfium2>=4,<5",
+]
+
+[project.scripts]
+produccion = "produccion.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/produccion"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".uv-cache", "herramientas/audio/7_audio_custom.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
