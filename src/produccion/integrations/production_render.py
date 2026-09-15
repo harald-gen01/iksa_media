@@ -31,6 +31,23 @@ def landscape(data, *, evidence=False):
     return ImageOps.fit(image, (1920, 1080))
 
 
+def evidence_frame(data, source):
+    """Encaja evidencia sin deformarla y reserva una procedencia siempre legible."""
+    with Image.open(io.BytesIO(data)) as opened:
+        if opened.width * opened.height > 40_000_000:
+            raise ValueError("La imagen supera el límite de píxeles.")
+        document = opened.convert("RGB")
+    canvas = Image.new("RGB", (1920, 1080), "#101820")
+    document.thumbnail((1760, 890), Image.Resampling.LANCZOS)
+    x = (1920 - document.width) // 2
+    y = 40 + (890 - document.height) // 2
+    canvas.paste(document, (x, y))
+    draw = ImageDraw.Draw(canvas)
+    draw.text((80, 970), "Fuente:", font=font(18), fill="#80baff")
+    draw.text((155, 970), source[:170], font=font(18), fill="#aeb8c4")
+    return canvas
+
+
 def card(description, fact=None, source=None, *, simulated=False):
     image = Image.new("RGB", (1920, 1080), "#101820")
     draw = ImageDraw.Draw(image)
@@ -55,17 +72,26 @@ def card(description, fact=None, source=None, *, simulated=False):
 def explanation_card(title, body, fact=None, source=None):
     image = Image.new("RGB", (1920, 1080), "#101820")
     draw = ImageDraw.Draw(image)
-    draw.text((110, 90), "EXPLICACIÓN", font=font(38), fill="#80baff")
     title_lines = wrap(title, 34)
     body_lines = wrap(body, 52) if body else []
     if len(title_lines) > 3 or len(body_lines) > 6:
         raise ValueError("El título o cuerpo excede la composición de la placa.")
-    draw.multiline_text((110, 205), "\n".join(title_lines), font=font(64), fill="white", spacing=14)
-    body_y = 205 + len(title_lines) * 78 + 55
+    kicker_font, title_font, body_font = font(38), font(64), font(42)
+    title_text, body_text = "\n".join(title_lines), "\n".join(body_lines)
+    title_box = draw.multiline_textbbox((0, 0), title_text, font=title_font, spacing=14)
+    body_box = draw.multiline_textbbox((0, 0), body_text, font=body_font, spacing=14)
+    title_height = title_box[3] - title_box[1]
+    body_height = body_box[3] - body_box[1] if body_lines else 0
+    total_height = 46 + 55 + title_height + (55 + body_height if body_lines else 0)
+    top = max(90, round((1080 - total_height) / 2) - 10)
+    draw.text((138, top), "EXPLICACIÓN", font=kicker_font, fill="#80baff")
+    title_y = top + 101
+    draw.multiline_text((138, title_y), title_text, font=title_font, fill="white", spacing=14)
+    body_y = title_y + title_height + 55
     if body_lines:
-        draw.rounded_rectangle((110, body_y - 22, 125, body_y + 52 * len(body_lines)), 7, "#80baff")
+        draw.rounded_rectangle((138, body_y - 12, 155, body_y + body_height + 12), 8, "#80baff")
         draw.multiline_text(
-            (155, body_y), "\n".join(body_lines), font=font(42), fill="#dce8f2", spacing=14
+            (192, body_y), body_text, font=body_font, fill="#dce8f2", spacing=14
         )
     if fact:
         fact_lines = wrap(fact, 66)

@@ -41,6 +41,13 @@ recorte, resaltado, encuadre y rotulación determinísticos.
 Su dato exacto debe ser demostrable íntegramente por la única fuente declarada; no
 puede fusionar hechos procedentes de URLs distintas.
 
+El renderer automático centra como conjunto las capas de una placa explicativa y
+no repite la unidad de una comparación de barras. La evidencia PDF localiza la
+banda de cifras y, cuando el plan pide gráfica, tabla, serie, renglón o recorte,
+prefiere la aparición documental inferior de un valor repetido antes que la prosa
+introductoria. El cuadro 16:9 conserva proporción, reserva un pie oscuro y escribe
+`Fuente:` con la URL exacta; una página completa diminuta no satisface legibilidad.
+
 `visual renderizar-pagina-pdf` convierte una página real, numerada desde uno, en
 PNG sin transcribirla ni recrearla. `visual componer-evidencia` conserva la página
 completa y admite `crop_box` o hasta tres `crop_boxes` del mismo origen para hacer
@@ -80,7 +87,8 @@ se valida dentro del esquema persistido, no solo en el comando de recepción.
 Registrar solo comprueba existencia, tamaño, ruta, hash y procedencia. El artefacto
 permanece `pending` para Control y Entrega mientras el recurso está `produced` en
 el manifiesto. En comercial, Production Reviewer usa Gemini para comprobar
-alineación con el plan, legibilidad, fidelidad a fuente, contexto y ausencia de
+alineación con el plan, legibilidad, balance, fidelidad a fuente, contexto, fuente
+visible y ausencia de
 evidencia sintética sobre ese mismo hash; el Coordinador Visual registra el
 veredicto sin tomarlo por cuenta propia. Narrativa exige comprobar ausencia de
 texto/datos/documentos falsos y estilo sobrio; explicación exige confirmar su

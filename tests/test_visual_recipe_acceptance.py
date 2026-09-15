@@ -34,5 +34,7 @@ def test_explanation_card_renders_title_and_body_as_separate_layers():
     with Image.open(io.BytesIO(raw)) as image:
         background = Image.new("RGB", image.size, image.getpixel((0, 0)))
         difference = ImageChops.difference(image, background)
-        assert difference.crop((100, 190, 1500, 330)).getbbox()
-        assert difference.crop((100, 370, 1500, 560)).getbbox()
+        occupied = difference.getbbox()
+        assert 300 <= occupied[1] < occupied[3] <= 780
+        assert difference.crop((100, 480, 1500, 590)).getbbox()
+        assert difference.crop((100, 600, 1500, 720)).getbbox()

@@ -30,6 +30,8 @@ No diseña el plan, no produce imágenes y no sustituye al revisor independiente
 8. Registrar rutas, hashes, procedencia, estados, recibos y bloqueos.
 9. Registrar el veredicto de Production Reviewer sobre los bytes exactos sin
    decidirlo ni modificarlo.
+   La revisión debe informar separadamente legibilidad, balance, contexto y
+   fuente visible; fidelidad factual no sustituye ninguno de esos controles.
 10. Devolver rechazos al especialista responsable dentro del límite vigente.
 11. Reportar el estado al Orchestrator general.
 

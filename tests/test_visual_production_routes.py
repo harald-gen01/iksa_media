@@ -85,6 +85,7 @@ def test_review_cannot_approve_without_route_specific_checks(kind, checks, messa
             legibility="pass",
             source_fidelity="not_applicable",
             context_preserved="not_applicable",
+            balanced_composition="pass",
             no_synthetic_evidence="pass",
             **checks,
         ),

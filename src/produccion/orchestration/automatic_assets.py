@@ -89,7 +89,9 @@ class AutomaticAssets:
                 source_url=spec.get("source_url"),
                 prompt=spec.get("prompt"),
                 model=response["details"].get("model"),
-                renderer="declarative-render-v1" if route == "deterministic_render" else None,
+                renderer=spec.get("renderer_version")
+                if route == "deterministic_render"
+                else None,
                 registered_by="visual_asset_producer",
                 simulated=mode == "simulada",
             )

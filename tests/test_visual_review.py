@@ -30,6 +30,7 @@ def review(visual_id, content, verdict="APROBADO"):
             legibility="pass",
             source_fidelity="not_applicable",
             context_preserved="not_applicable",
+            balanced_composition="pass",
             no_synthetic_evidence="pass",
             deterministic_composition="pass",
         ),
@@ -96,6 +97,7 @@ def test_evidence_approval_requires_exact_source_and_fact(visual_project):
     candidate.verified_fact = visual.exact_fact
     candidate.checks.source_fidelity = "pass"
     candidate.checks.context_preserved = "pass"
+    candidate.checks.source_visible = "pass"
     VisualReviewCoordinator._validate_semantics(visual, resource, candidate)
 
 

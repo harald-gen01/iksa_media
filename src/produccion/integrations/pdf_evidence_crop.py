@@ -5,9 +5,9 @@ import re
 NUMBER = r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])"
 
 
-def numeric_band(textpage, fact):
+def numeric_band(textpage, fact, *, prefer_lower=False):
     numbers = set(re.findall(NUMBER, fact))
-    if len(numbers) < 2:
+    if not numbers:
         return None
     matches = {}
     for number in numbers:
@@ -32,10 +32,13 @@ def numeric_band(textpage, fact):
         if not boxes:
             return None
         matches[number] = boxes
-    return tight_numeric_band(matches)
+    return tight_numeric_band(matches, prefer_lower=prefer_lower)
 
 
-def tight_numeric_band(matches):
+def tight_numeric_band(matches, *, prefer_lower=False):
+    if prefer_lower and len(matches) == 1:
+        box = min(next(iter(matches.values())), key=lambda item: item[1])
+        return box[1], box[3]
     events = sorted(
         ((box[1] + box[3]) / 2, number, box) for number, boxes in matches.items() for box in boxes
     )

@@ -62,7 +62,7 @@ def render_recipe(spec):
     from produccion.visual_render import Bar, BarComparison, render_bar_comparison
 
     comparison = BarComparison(
-        kicker=recipe.unit,
+        kicker="",
         title=recipe.title,
         bars=[Bar(label=p.label, value=p.value, display=p.display) for p in recipe.points],
         highlight=recipe.body or recipe.unit,

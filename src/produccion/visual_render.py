@@ -27,7 +27,7 @@ class Bar(Record):
 
 
 class BarComparison(Record):
-    kicker: Text
+    kicker: str = ""
     title: Text
     bars: list[Bar] = Field(min_length=2, max_length=2)
     highlight: Text
@@ -72,7 +72,8 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
             fontweight="bold",
         )
 
-    figure.text(0.08, 0.88, spec.kicker, color="#6da6ff", fontsize=18, fontweight="bold")
+    if spec.kicker:
+        figure.text(0.08, 0.88, spec.kicker, color="#6da6ff", fontsize=18, fontweight="bold")
     figure.text(
         0.08, 0.79, fill(spec.title, 52), color="#f2f0ea", fontsize=31,
         fontweight="bold", va="top", linespacing=1.05,

@@ -46,6 +46,8 @@ class VisualReviewChecks(Record):
     legibility: ReviewCheck
     source_fidelity: ReviewCheck
     context_preserved: ReviewCheck
+    source_visible: ReviewCheck = "not_applicable"
+    balanced_composition: ReviewCheck = "not_applicable"
     no_synthetic_evidence: ReviewCheck
     no_generated_text_or_data: ReviewCheck = "not_applicable"
     no_fake_interface_or_document: ReviewCheck = "not_applicable"

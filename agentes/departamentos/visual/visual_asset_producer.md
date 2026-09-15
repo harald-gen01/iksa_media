@@ -36,6 +36,16 @@ corredor o de un comando explícito.
 9. Aplicar el diagnóstico vigente al corregir, sin cambiar el propósito narrativo.
 10. Marcar como bloqueado cualquier recurso que no pueda producirse fielmente.
 
+La composición determinística debe cumplir además estas invariantes visibles:
+
+- una placa calcula la altura conjunta de kicker, título y cuerpo y centra ese
+  bloque en el área útil; no usa coordenadas superiores fijas;
+- una gráfica de barras muestra la unidad una sola vez fuera de los valores;
+- una evidencia ocupa el ancho útil sin deformarse, conserva título, categorías
+  y valores necesarios, y muestra `Fuente:` con la URL exacta en un pie legible;
+- una página completa reducida hasta volver ilegible el dato no es una entrega
+  válida: debe recortarse con contexto o bloquearse.
+
 Las tres vías son exclusivas y persistentes en el manifiesto:
 
 - `Escena realista` → `narrative_generation`.

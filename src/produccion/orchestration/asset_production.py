@@ -36,7 +36,12 @@ def produce_asset(spec, mode, generator, state, services):
         saved = original_for(state, spec["source_url"])
         original, mime = saved or services.source.fetch(spec["source_url"])
         output, locator = evidence_image(
-            original, mime, spec["source_url"], spec.get("fact"), spec.get("round", 0)
+            original,
+            mime,
+            spec["source_url"],
+            spec.get("fact"),
+            spec.get("round", 0),
+            spec.get("description", ""),
         )
         return output, original, {
             **details,
@@ -48,7 +53,7 @@ def produce_asset(spec, mode, generator, state, services):
         data = render_recipe(spec)
         return data, data, {
             **details,
-            "renderer": "declarative-render-v1",
+            "renderer": spec["renderer_version"],
             "locator": "Dato literal del brief",
         }
     original = generator.generate(spec["prompt"])

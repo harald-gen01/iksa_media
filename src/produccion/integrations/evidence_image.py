@@ -5,10 +5,9 @@ import re
 from urllib.parse import parse_qs, urlsplit
 
 import pypdfium2 as pdfium
-from PIL import Image
 
 from produccion.integrations.pdf_evidence_crop import numeric_band
-from produccion.integrations.production_render import landscape, png
+from produccion.integrations.production_render import evidence_frame, png
 
 
 def locate_page(texts, fact):
@@ -61,29 +60,21 @@ def _number_span(text, numbers):
     return best
 
 
-def _crop_page(image, page_height, scale, band, revision):
+def _crop_page(image, page_height, scale, band, revision, *, single_value=False):
     def crop(top, bottom):
         upper = max(0, round((page_height - min(page_height, top)) * scale))
         lower = min(image.height, round((page_height - max(0, bottom)) * scale))
         return image.crop((0, upper, image.width, lower))
 
-    if revision >= 2 and band[1] + 150 < page_height:
-        context = crop(band[1] + 180, band[1] + 150)
-        detail = crop(band[1] + 25, band[0])
-        separator = round(7 * scale)
-        result = Image.new(
-            "RGB", (image.width, context.height + separator + detail.height), "#101820"
-        )
-        result.paste(context, (0, 0))
-        result.paste(detail, (0, context.height + separator))
-        return result
-    top_margin = 80 + min(revision, 1) * 100
-    return crop(band[1] + top_margin, band[0])
+    extra = min(revision, 2) * 30
+    top_margin = 75 if single_value else 65
+    bottom_margin = 125 if single_value else 40
+    return crop(band[1] + top_margin + extra, band[0] - bottom_margin - extra)
 
 
-def evidence_image(data, mime_type, url, fact, revision=0):
+def evidence_image(data, mime_type, url, fact, revision=0, description=""):
     if mime_type.startswith("image/"):
-        return png(landscape(data, evidence=True)), "Imagen completa, sin recorte"
+        return png(evidence_frame(data, url)), "Imagen completa, sin recorte"
     if mime_type != "application/pdf":
         raise ValueError("La evidencia automática requiere imagen directa o PDF.")
     document = pdfium.PdfDocument(data)
@@ -111,7 +102,12 @@ def evidence_image(data, mime_type, url, fact, revision=0):
         if fact:
             textpage = selected_page.get_textpage()
             try:
-                band = numeric_band(textpage, fact)
+                hint = description.casefold()
+                prefer_lower = any(
+                    word in hint
+                    for word in ("gráfica", "grafica", "renglón", "tabla", "serie", "recorte")
+                )
+                band = numeric_band(textpage, fact, prefer_lower=prefer_lower)
             finally:
                 textpage.close()
         scale = 2.5 if band else 1.8
@@ -122,21 +118,19 @@ def evidence_image(data, mime_type, url, fact, revision=0):
         try:
             image = bitmap.to_pil()
             if band:
-                image = _crop_page(image, height, scale, band, revision)
+                numbers = set(
+                    re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])", fact or "")
+                )
+                image = _crop_page(
+                    image, height, scale, band, revision, single_value=len(numbers) == 1
+                )
             image.save(source, format="PNG")
         finally:
             bitmap.close()
             selected_page.close()
         locator = f"Página {page + 1}, completa"
         if band:
-            context = (
-                ", contexto y detalle"
-                if revision >= 2
-                else ", contexto ampliado"
-                if revision
-                else ""
-            )
-            locator = f"Página {page + 1}, recorte vertical por cifras{context}"
-        return png(landscape(source.getvalue(), evidence=True)), locator
+            locator = f"Página {page + 1}, recorte contextual por cifras"
+        return png(evidence_frame(source.getvalue(), url)), locator
     finally:
         document.close()

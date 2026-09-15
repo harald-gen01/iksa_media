@@ -34,6 +34,9 @@ class ProductionChecks(Record):
     alignment: bool
     legibility: bool
     factual_fidelity: bool
+    context_preserved: bool
+    source_visible: bool
+    balanced_composition: bool
     no_synthetic_evidence: bool
     editorial_constraints: bool
 

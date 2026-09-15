@@ -1,8 +1,8 @@
 """Identidad de renderers locales que participa en el fingerprint del trabajo."""
 
 VERSIONS = {
-    "source_only": "pdf-evidence-crop-v4",
-    "deterministic_render": "declarative-render-v1",
+    "source_only": "pdf-evidence-crop-v5",
+    "deterministic_render": "declarative-render-v2",
 }
 
 

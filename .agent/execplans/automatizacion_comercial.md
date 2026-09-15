@@ -37,6 +37,12 @@ producirán ni serán requisito comercial.
 
 ## Progress
 
+- [x] 2026-09-15 — Endurecer la producción visual a partir del piloto: placas
+  explicativas con composición vertical adaptable, barras sin unidad duplicada,
+  evidencia documental legible con procedencia visible y regresiones que midan
+  la composición final en 1920×1080. La validación dirigida cerró con 40 pruebas;
+  la suite completa con 462, Ruff y diff correctos. No se modificaron artefactos
+  del piloto ni se consumieron proveedores externos.
 - [x] 2026-09-13 — Reutilizar el original binario de una miniatura ya pagada
   cuando Gemini rechace únicamente su composición y producir una recomposición
   local con procedencia encadenada. La regresión focalizada cerró con 23 pruebas
@@ -227,6 +233,11 @@ producirán ni serán requisito comercial.
 
 ## Surprises & Discoveries
 
+- 2026-09-15: La inspección humana del piloto encontró fallas que habían pasado
+  contrato y revisión: el recortador de PDF solo conocía una banda vertical de
+  cifras, las placas usaban coordenadas superiores fijas y las barras reutilizaban
+  `unit` como kicker y como insignia. Las pruebas comprobaban dimensiones y
+  presencia de píxeles, pero no balance, ocupación ni procedencia visible.
 - 2026-09-13: La reserva incierta de OpenAI Images bloquea correctamente cualquier
   reserva posterior, incluida una llamada distinta a Gemini. La recomposición
   local puede avanzar y publicar bytes con procedencia encadenada, pero la revisión
@@ -388,6 +399,12 @@ producirán ni serán requisito comercial.
 
 ## Decision Log
 
+- 2026-09-15: Corregir la causa en renderers determinísticos y sus compuertas, no
+  mediante instrucciones estéticas adicionales al modelo. La placa calculará el
+  bloque completo antes de ubicarlo; una unidad de barras aparecerá una sola vez;
+  la evidencia reservará un pie de procedencia y rechazará composiciones cuya
+  región documental quede por debajo del umbral de legibilidad. Las pruebas
+  observarán los bytes finales y no solo la validez del contrato.
 - 2026-09-13: Una corrección de layout de miniatura puede reutilizar el original
   inmutable de una respuesta anterior si conserva su hash y enlaza el recibo
   padre. La recomposición es local, no reserva otra imagen y debe ser revisada de
@@ -606,6 +623,16 @@ producirán ni serán requisito comercial.
 
 ## Outcomes & Retrospective
 
+Cierre Hito H 2026-09-15: las correcciones manuales del piloto quedaron
+convertidas en comportamiento de origen. Las placas miden y centran el bloque
+completo; las barras reservan la unidad para una sola insignia; la evidencia
+selecciona contexto alrededor de las cifras, conserva proporción y añade la URL
+exacta en un pie legible. Production Reviewer ahora entrega controles separados
+de contexto, procedencia y balance, y el coordinador no acepta una aprobación que
+omita esas señales. Se inspeccionaron renders temporales contra los PDF reales de
+ENIF y OCDE sin cambiar el proyecto. Resultado final: 462 pruebas en 182.64 s,
+Ruff y `git diff --check` correctos.
+
 Cierre 2026-09-13: el proyecto real `prueba_proyecto_02` recorrió Investigación,
 Editorial, Claim Auditor, 34 cortes, 34 audios, narración unida, 34 visuales,
 contenidos humanos, guía musical, empaque, metadatos, miniatura, Control y
@@ -787,6 +814,21 @@ política, resultado externo incierto, fuente inaccesible, agotamiento de rondas
 violación contractual; no incluye una preferencia estética rutinaria.
 
 ## Plan of Work
+
+### Hito H — Calidad visual de origen
+
+Convertir las correcciones manuales observadas en invariantes del renderer local.
+En `production_render.py`, medir título y cuerpo antes de dibujar y centrar el
+bloque editorial dentro del área útil. En `recipe_render.py` y
+`visual_render.py`, separar la unidad de cualquier kicker o destacado para que no
+aparezca repetida. En la ruta documental, componer el recorte dentro de un lienzo
+16:9 con una franja de procedencia legible y ampliar el contexto alrededor de la
+banda localizada sin deformar ni recrear el documento.
+
+Agregar pruebas de aceptación que midan caja ocupada, margen vertical, ausencia
+de elementos en el kicker de barras y presencia del origen en el pie. Mantener
+intactos los originales, hashes y restricciones `source_only`; ejecutar primero
+las regresiones visuales dirigidas y después Ruff y la suite completa.
 
 ### Ampliación documental del 2026-09-11
 
@@ -1228,6 +1270,14 @@ siendo fuentes canónicas; `requirements.txt` se regenerará al final mediante
 `uv export`, nunca se editará a mano.
 
 ## Revision Notes
+
+- 2026-09-15 — Hito H cerrado: renderers visuales v2/v5, composición adaptable,
+  fuente documental visible y contrato de revisión ampliado. Validación final:
+  462 pruebas, Ruff y diff correctos; cero llamadas externas.
+
+- 2026-09-15 — Se abrió Hito H para convertir los defectos visuales detectados en
+  el piloto en invariantes reproducibles del renderer y de sus pruebas, sin
+  modificar el proyecto real ni consumir servicios externos.
 
 - 2026-09-13 — Cierre del Hito G: piloto comercial real entregado en
   `READY_FOR_EDIT` con una aprobación humana, 461 pruebas, Ruff, Doctor, diff e

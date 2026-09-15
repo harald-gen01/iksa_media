@@ -92,7 +92,9 @@ class SimulatedExecutor:
             output = ProductionReview(
                 verdict="APROBADO", rationale=label, issues=[],
                 checks=dict(alignment=True, legibility=True, factual_fidelity=True,
-                            no_synthetic_evidence=True, editorial_constraints=True),
+                            context_preserved=True, source_visible=True,
+                            balanced_composition=True, no_synthetic_evidence=True,
+                            editorial_constraints=True),
             )
         elif request.agent_id in (
             "host_segments_writer",

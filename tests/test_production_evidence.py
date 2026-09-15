@@ -1,10 +1,11 @@
 """Fuentes exactas y recetas: no red privada ni sustitución mediante IA."""
 
+import io
 import socket
 from types import SimpleNamespace
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops
 
 from produccion.domain.render_recipe import RenderRecipe
 from produccion.integrations.evidence_image import evidence_image
@@ -43,6 +44,10 @@ def test_documentary_html_is_not_recreated():
         card("Original"), "image/png", "https://example.com/a.png", None
     )
     assert output and "sin recorte" in locator
+    with Image.open(io.BytesIO(output)) as image:
+        background = Image.new("RGB", image.size, image.getpixel((0, 0)))
+        difference = ImageChops.difference(image, background)
+        assert difference.crop((70, 950, 1850, 1030)).getbbox()
 
 
 def test_recipe_uses_literal_values_and_never_image_generator(tmp_path):
@@ -54,7 +59,7 @@ def test_recipe_uses_literal_values_and_never_image_generator(tmp_path):
     recipe = RenderRecipe(
         kind="bars",
         title="Comparación",
-        body="Misma unidad",
+        body="",
         unit="unidades",
         points=[
             dict(
@@ -69,8 +74,13 @@ def test_recipe_uses_literal_values_and_never_image_generator(tmp_path):
     spec = dict(recipe=recipe.model_dump(), brief=brief, source_url=url, fact=None)
     path = tmp_path / "bars.png"
     path.write_bytes(render_recipe(spec))
-    with Image.open(path) as image:
+    with Image.open(path) as opened:
+        image = opened.convert("RGB")
         assert image.size == (1920, 1080)
+        background = Image.new("RGB", image.size, image.getpixel((0, 0)))
+        difference = ImageChops.difference(image, background)
+        assert difference.crop((100, 70, 500, 175)).getbbox() is None
+        assert difference.crop((1550, 950, 1850, 1050)).getbbox()
     recipe.points[0].value = 100
     with pytest.raises(ValueError, match="no coincide"):
         validate_recipe(recipe, brief, url, None)

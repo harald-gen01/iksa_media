@@ -57,3 +57,8 @@ def test_numeric_band_chooses_one_compact_vertical_cluster():
 def test_numeric_band_rejects_equally_compact_clusters():
     matches = {"18": [(0, 10, 2, 12), (0, 30, 2, 32)], "20": [(0, 10, 2, 12), (0, 30, 2, 32)]}
     assert tight_numeric_band(matches) is None
+
+
+def test_single_chart_value_prefers_lower_occurrence_when_requested():
+    matches = {"7.9": [(0, 630, 10, 645), (400, 465, 420, 477)]}
+    assert tight_numeric_band(matches, prefer_lower=True) == (465, 477)

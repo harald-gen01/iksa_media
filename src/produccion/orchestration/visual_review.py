@@ -53,6 +53,7 @@ class VisualReviewCoordinator:
         common = (
             review.checks.plan_alignment,
             review.checks.legibility,
+            review.checks.balanced_composition,
             review.checks.no_synthetic_evidence,
         )
         if review.verdict == "APROBADO" and any(check != "pass" for check in common):
@@ -85,6 +86,7 @@ class VisualReviewCoordinator:
             or not review.source_locator
             or review.checks.source_fidelity != "pass"
             or review.checks.context_preserved != "pass"
+            or review.checks.source_visible != "pass"
         ):
             raise ValueError("La evidencia aprobada exige fuente, ubicación y contexto exactos.")
         if visual.type == "Evidencia real" and resource.acquisition != "source_only":
