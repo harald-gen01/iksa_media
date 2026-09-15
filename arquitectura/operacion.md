@@ -17,6 +17,59 @@ Ver [consumo y reanudación](consumo_automatico.md). Hito B integra Gemini y el 
 ver [enrutamiento de proveedores](enrutamiento_proveedores.md). Los comandos por
 departamento siguen disponibles para el modo supervisado.
 
+## Rutina conversacional para un video nuevo
+
+Después de cerrar y volver a abrir VS Code, abrir la raíz del sistema
+`/ruta/local/produccion` y enviar al orquestador:
+
+```text
+Bro, inicia un proyecto comercial real desde main.
+
+Ruta del nuevo proyecto:
+/RUTA/ABSOLUTA/DEL/VIDEO
+
+Título provisional:
+TÍTULO
+
+Idea:
+TEXTO COMPLETO PROPORCIONADO POR EL USUARIO
+
+Respeta el flujo automático y detente únicamente para que yo apruebe el
+Research Brief.
+```
+
+La ruta no tiene que contener previamente la estructura del video. El motor crea
+`idea/`, `01_investigacion/aportes/` y todas las demás carpetas canónicas. El
+orquestador guarda literalmente la idea proporcionada en `idea/idea.json`; no la
+inventa, reutiliza ni coloca en un temporal.
+
+El perfil JSON del canal se crea una sola vez y se reutiliza entre videos. Si una
+sesión nueva no conoce su ubicación, el usuario añade al mensaje la ruta absoluta
+de ese perfil. `.env`, `.env_modelos` y la política canónica pertenecen al sistema;
+no se copian al proyecto ni se redefinen en cada ejecución.
+
+El primer recorrido termina en `AWAITING_BRIEF_APPROVAL`. El usuario lee el brief
+y responde `Aprobado el Research Brief.` El orquestador registra la versión y el
+SHA-256 exactos y continúa hasta `READY_FOR_EDIT` sin solicitar aprobación humana
+del guion, audio, plan visual o miniatura.
+
+Si una fuente PDF agota la adquisición automática, el orquestador entrega URL e
+ID exactos y señala `01_investigacion/aportes/`. El usuario coloca allí el original
+y el motor lo registra y reutiliza sin repetir Investigación ni una descarga ya
+rechazada.
+
+Para reanudar un proyecto existente en una conversación nueva, enviar:
+
+```text
+Retoma la producción comercial desde el estado persistido en project.json.
+Proyecto: /RUTA/ABSOLUTA/DEL/VIDEO
+No repitas trabajo ni consumo ya terminado.
+```
+
+Operar el pipeline no requiere un modelo de interfaz de alto costo: los proveedores
+y modelos del trabajo están fijados en `.env_modelos`. Un modelo de interfaz más
+capaz solo se necesita cuando el usuario autoriza diagnosticar o modificar código.
+
 ## Iniciar o reanudar
 
 Cada video usa una raíz absoluta elegida por el usuario. Para un proyecto nuevo,
