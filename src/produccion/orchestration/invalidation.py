@@ -16,8 +16,13 @@ DERIVED_FIELDS = (
 
 
 def invalidate_script_derivatives(state) -> None:
+    if state.active_promotion_id:
+        state.active_promotion_id = None
     for field in DERIVED_FIELDS:
         setattr(state, field, None)
     state.cut_ids = []
     state.visual_coverage = {}
     state.pending = []
+    if state.production_e_started:
+        state.active_audio_quality_id = None
+        state.production_reviews = {}

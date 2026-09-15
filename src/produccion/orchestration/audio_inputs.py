@@ -6,6 +6,7 @@ from produccion.domain.layout import contained_path
 from produccion.domain.production_keys import audio_path
 from produccion.domain.states import WorkflowState
 from produccion.orchestration.departments import read_input
+from produccion.storage.execution_profiles import check_execution
 
 
 class AudioInputs:
@@ -57,8 +58,10 @@ class AudioInputs:
 
     def batch(self, state, synth):
         cuts = self.cuts(state)
+        check_execution(state, synth.name, synth.voice.model_id if synth.voice else None,
+                        "audio_producer", self.registry.instruction_hash("audio_producer"))
         modes = {t.executor for t in state.tasks.values()} - {None, "local"}
-        if (synth.name == "simulated" and modes & {"openai", "elevenlabs"}) or (
+        if (synth.name == "simulated" and modes & {"openai", "gemini", "elevenlabs"}) or (
             synth.name == "elevenlabs" and "simulated" in modes
         ):
             raise ValueError("No se mezclan producción real y simulada en el mismo proyecto.")

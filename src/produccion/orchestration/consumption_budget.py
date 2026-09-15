@@ -1,0 +1,82 @@
+"""Reservar cuota antes de consumir; los límites son acumulados por proyecto."""
+
+from produccion.domain.automation import AutomationFailure
+from produccion.domain.consumption import ConsumptionAttempt
+from produccion.storage.consumption_documents import load_ledger, load_policy, save_ledger
+
+
+def require_policy(state, provider):
+    policy = load_policy(state)
+    if not policy:
+        raise AutomationFailure(
+            "POLICY_REQUIRED", "Hitos B–D: registra una política de consumo para ejecutar en real."
+        )
+    if provider not in policy.limits.providers:
+        raise AutomationFailure(
+            "PROVIDER_NOT_ALLOWED", "El proveedor no está permitido por la política."
+        )
+    return policy
+
+
+def revision_limit(state, policy, agent_id):
+    limit = policy.limits.max_resource_revisions
+    if agent_id == "research_producer":
+        from produccion.orchestration.research_preflight import current_batch
+
+        authorized_candidates = current_batch(state) * policy.limits.max_attempts_per_work
+        limit = max(limit, authorized_candidates - 1)
+    return limit
+
+
+def reserve(store, state, *, work_key, resource_key, agent_id, provider, resource, quantity):
+    policy = require_policy(state, provider)
+    ledger = load_ledger(state)
+    unresolved = next((a for a in ledger.attempts if a.status in ("reserved", "uncertain")), None)
+    if unresolved:
+        raise AutomationFailure(
+            "UNKNOWN_EXTERNAL_RESULT",
+            "Hay una reserva incierta; revisa su resultado antes de consumir.",
+            agent_id=unresolved.agent_id,
+            work_key=unresolved.work_key,
+            attempt_id=str(unresolved.attempt_id),
+        )
+    attempts = [a for a in ledger.attempts if a.work_key == work_key and a.status != "not_sent"]
+    versions = {
+        a.work_key
+        for a in ledger.attempts
+        if a.resource_key == resource_key and a.status != "not_sent"
+    }
+    if len(attempts) >= policy.limits.max_attempts_per_work:
+        raise AutomationFailure(
+            "ATTEMPT_LIMIT", "Se agotaron los intentos autorizados para este trabajo."
+        )
+    if work_key not in versions and len(versions) > revision_limit(state, policy, agent_id):
+        raise AutomationFailure(
+            "REVISION_LIMIT", "Se agotaron las revisiones autorizadas del recurso."
+        )
+    if ledger.spent(resource) + quantity > getattr(policy.limits, resource):
+        raise AutomationFailure(
+            "BUDGET_EXHAUSTED", "La política no tiene cuota suficiente para la próxima acción."
+        )
+    attempt = ConsumptionAttempt(
+        work_key=work_key,
+        resource_key=resource_key,
+        agent_id=agent_id,
+        provider=provider,
+        resource=resource,
+        reserved=quantity,
+        policy_id=state.consumption_policy_id,
+        policy_sha256=state.artifacts[state.consumption_policy_id].sha256,
+    )
+    ledger.attempts.append(attempt)
+    return save_ledger(store, state, ledger), attempt
+
+
+def settle(
+    store, state, attempt_id, status, *, receipt_id=None, files=None, actor=None, reason=None
+):
+    ledger = load_ledger(state)
+    attempt = next(a for a in ledger.attempts if a.attempt_id == attempt_id)
+    attempt.status, attempt.receipt_id = status, receipt_id
+    attempt.resolved_by, attempt.resolution_reason = actor, reason
+    return save_ledger(store, state, ledger, files)

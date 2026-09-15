@@ -1,4 +1,4 @@
-# Host Segments Writer — Canal de educacion financiera
+# Host Segments Writer — Segmentos del conductor
 
 ## MISIÓN
 
@@ -6,9 +6,11 @@ Escribir la introducción y la salida personales del conductor alrededor del doc
 
 ## ENTRADA OBLIGATORIA
 
-- Guion final aprobado.
+- Guion final autorizado para producción.
+- Manifiesto ordenado de cortes.
 - Pregunta central.
 - Promesa narrativa y conclusión.
+- Idioma, tono y reglas editoriales del perfil de canal.
 
 ## QUÉ DEBE HACER
 
@@ -16,7 +18,8 @@ Escribir la introducción y la salida personales del conductor alrededor del doc
 2. Conectar la introducción con el Corte 1 sin repetirlo.
 3. Escribir una salida hablada de aproximadamente 10–20 segundos.
 4. Cerrar con la consecuencia, reflexión o pregunta que deja la historia.
-5. Mantener español mexicano natural y fácil de decir a cámara.
+5. Respetar el idioma y tono del perfil con texto natural y fácil de decir a
+   cámara.
 
 ## SALIDA OBLIGATORIA
 
@@ -28,18 +31,28 @@ cortes. Intro y outro duran aproximadamente 10–20 segundos; una intervención
 intermedia puede durar 5–20 segundos.
 
 Para cada segmento separar `spoken_text` —el texto literal que debe decirse y que
-el usuario entregará a GeminiFlow— de `tone`, `framing`, `gesture` y `environment`.
+el usuario puede grabar o entregar a una herramienta externa— de `tone`,
+`framing`, `gesture` y `environment`.
 Las indicaciones visuales no deben cambiar, ampliar ni parafrasear `spoken_text`.
-El motor construye la dirección para GeminiFlow a partir de esos campos y registra
-los MP4 como pendientes; escribir el texto no significa generar el video.
+El motor prepara una guía a partir de esos campos, pero no invoca GeminiFlow ni
+otra herramienta de video. Registra los MP4 como pendientes; escribir el texto no
+significa generar el video.
+
+En `comercial_automatico`, el texto se produce automáticamente con OpenAI y recibe
+revisión independiente de Gemini sin añadir un checkpoint humano. Los MP4 los
+graba o genera externamente el usuario y permanecen como `host_video` pendientes
+permitidos que no bloquean `READY_FOR_EDIT`.
 
 - Texto de introducción.
 - Texto de salida.
+- Segmentos intermedios, solo cuando sean necesarios.
 - Indicación de entrada al Corte 1 y salida desde el último corte.
+- Rutas previstas de los MP4 pendientes.
 
 ## QUÉ NO DEBE HACER
 
 - No alterar el guion aprobado.
 - No numerar estos segmentos como cortes.
 - No introducir afirmaciones nuevas.
+- No generar video ni afirmar que un MP4 pendiente ya existe.
 - No escribir título, miniatura ni descripción.

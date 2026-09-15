@@ -6,7 +6,8 @@ from typing import Literal
 from pydantic import Field
 
 from produccion.domain.layout import contained_path
-from produccion.domain.models import Digest, Record
+from produccion.domain.models import ArtifactRecord, Digest, Record
+from produccion.domain.production_keys import audio_artifact_id
 from produccion.storage.files import atomic_write, sync_directory
 from produccion.storage.project_store import digest
 
@@ -65,7 +66,7 @@ class AudioAttempts:
     def response(self, state, manifest, item, attempt):
         target = contained_path(state.root, item.path)
         staged = self.path(state, manifest.batch, item, attempt.number, "mp3")
-        path = target if target.exists() else staged
+        path = staged if staged.exists() else target
         if not path.is_file() or digest(path.read_bytes()) != attempt.sha256:
             raise ValueError("La respuesta de audio guardada falta o cambió; requiere revisión.")
         return path
@@ -74,7 +75,23 @@ class AudioAttempts:
         source = self.response(state, manifest, item, attempt)
         target = contained_path(state.root, item.path)
         if source != target:
-            os.replace(source, target)
+            if getattr(state, "production_e_started", False):
+                if target.exists() and digest(target.read_bytes()) not in {
+                    attempt.sha256,
+                    state.artifacts[audio_artifact_id(state.script_version, item.cut_id)].sha256,
+                }:
+                    raise ValueError("El audio de destino cambió; se conserva para revisión.")
+                key = f"respuesta_audio_{attempt.item_key}_{attempt.number:04d}"
+                state.artifacts[key] = ArtifactRecord(
+                    path=str(source.relative_to(state.root)),
+                    kind="audio_response",
+                    status="approved",
+                    sha256=attempt.sha256,
+                    producer="audio_producer",
+                )
+                atomic_write(target, source.read_bytes())
+            else:
+                os.replace(source, target)
             sync_directory(target.parent)
             sync_directory(source.parent)
         record = manifest.records[item.cut_id]

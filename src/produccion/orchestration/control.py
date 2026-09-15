@@ -4,7 +4,9 @@ from produccion.domain.delivery import PendingArtifact, ProductionValidation
 from produccion.domain.models import TaskRecord
 from produccion.domain.states import WorkflowState
 from produccion.orchestration.active_resources import active_resource_ids
+from produccion.orchestration.commercial_control import commercial_checks
 from produccion.orchestration.control_checks import contract_issues, issue, required_ids
+from produccion.storage.authorization import authorization_issues
 from produccion.storage.production_files import add_text
 from produccion.storage.project_store import ProjectStore
 
@@ -21,6 +23,8 @@ def pending_artifacts(state):
         for key in active_resource_ids(state)
         if (artifact := state.artifacts[key])
         if artifact.status == "pending"
+        if state.workflow_mode != "comercial_automatico"
+        or artifact.kind in {"host_video", "music_track"}
     ]
 
 
@@ -31,6 +35,17 @@ class ControlCoordinator:
     def validate(self, root):
         state, integrity = self.projects.verify(root)
         checked, problems = required_ids(state)
+        from produccion.orchestration.document_evidence import evidence_artifact_ids
+
+        try:
+            checked.extend(evidence_artifact_ids(state))
+        except (ValueError, OSError, KeyError):
+            problems.append(issue(
+                "Evidencia documental ausente o modificada.", "fuentes", "claim_auditor",
+                "Restaurar el snapshot vigente.", blocker=True,
+            ))
+        if state.execution_profile_id:
+            checked.append(state.execution_profile_id)
         if state.stage not in (WorkflowState.PRODUCTION, WorkflowState.READY_FOR_EDIT):
             problems.append(
                 issue(
@@ -41,24 +56,17 @@ class ControlCoordinator:
                     blocker=True,
                 )
             )
-        for checkpoint, active in (
-            ("brief", state.active_brief_id),
-            ("guion", state.active_script_id),
-        ):
-            approved = any(
-                a.checkpoint == checkpoint and a.artifact_id == active
-                for a in state.approvals
-            )
-            if not approved:
-                problems.append(
-                    issue(
-                        f"Falta aprobación humana vigente: {checkpoint}.",
-                        active or checkpoint,
-                        "orchestrator_general",
-                        "Registrar el checkpoint sobre la versión y hash vigentes.",
-                        blocker=True,
-                    )
+        problems.extend(authorization_issues(state))
+        if state.active_promotion_id:
+            checked.extend(
+                key
+                for key in (
+                    state.active_promotion_id,
+                    state.active_diagnosis_id,
+                    f"{state.active_diagnosis_id}_lectura",
                 )
+                if key in state.artifacts and key not in checked
+            )
         for message in integrity:
             path = message.split(": ", 1)[-1].split(" (", 1)[0]
             artifact_id = next(
@@ -77,6 +85,9 @@ class ControlCoordinator:
             )
         if not problems:
             problems.extend(contract_issues(state))
+        extra, commercial_problems = commercial_checks(state)
+        checked = list(dict.fromkeys([*checked, *extra]))
+        problems.extend(commercial_problems)
         verdict = (
             "BLOCKED"
             if any(problem.severity == "blocker" for problem in problems)
@@ -98,7 +109,9 @@ class ControlCoordinator:
             saved = ProductionValidation.model_validate_json((state.root / old.path).read_bytes())
             comparable = report.model_copy(update={"project_revision": saved.project_revision})
             if saved == comparable or (
-                state.stage == WorkflowState.READY_FOR_EDIT and state.active_delivery_id
+                state.workflow_mode != "comercial_automatico"
+                and state.stage == WorkflowState.READY_FOR_EDIT
+                and state.active_delivery_id
             ):
                 return state, saved
         candidate = state.model_copy(deep=True)

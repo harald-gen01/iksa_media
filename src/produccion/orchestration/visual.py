@@ -9,6 +9,7 @@ from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
 from produccion.domain.visual import VisualInput, VisualPlan
 from produccion.domain.visual_assets import VisualAssets, VisualAssetsInput
+from produccion.integrations.recipe_render import validate_plan_recipes
 from produccion.orchestration.audio_inputs import AudioInputs
 from produccion.orchestration.departments import read_input
 from produccion.storage.files import file_lock
@@ -28,10 +29,13 @@ class VisualCoordinator:
 
     def payload(self, state):
         self.inputs.cuts(state)
+        from produccion.orchestration.production_feedback import feedback
+
         return VisualInput(
             script=read_input(state, state.active_script_id, approved=True),
             cuts=read_input(state, state.active_cuts_id),
             brief=read_input(state, state.active_brief_id, approved=True),
+            **feedback(state, "visual_producer"),
         ).model_dump(mode="json")
 
     def validate(self, state, output):
@@ -42,15 +46,18 @@ class VisualCoordinator:
         sources = {str(source.url) for source in brief.fuentes}
         if any(v.required_source and v.required_source not in sources for v in plan.visuals):
             raise ValueError("La fuente visual debe estar en el brief aprobado; no se inventa.")
+        validate_plan_recipes(plan, brief)
         return plan
 
     def plan_requires_revision(self, state):
         if not state.active_visual_plan_id:
             return False
+        from produccion.orchestration.production_feedback import correction_required
+
+        if correction_required(state, "visual_producer"):
+            return True
         document = json.loads(read_input(state, state.active_visual_plan_id).content)
-        return document["instruction_sha256"] != self.registry.instruction_hash(
-            "visual_producer"
-        )
+        return document["instruction_sha256"] != self.registry.instruction_hash("visual_producer")
 
     @contextmanager
     def project(self, root):
@@ -94,10 +101,7 @@ class VisualCoordinator:
         for resource in manifest.resources:
             if resource.receipt and resource.status != "rejected":
                 path = contained_path(state.root, resource.target_path)
-                if (
-                    not path.is_file()
-                    or self.store.file_digest(path) != resource.receipt.sha256
-                ):
+                if not path.is_file() or self.store.file_digest(path) != resource.receipt.sha256:
                     raise ValueError("Hay archivos visuales recibidos ausentes o modificados.")
         return manifest
 
@@ -129,9 +133,7 @@ class VisualCoordinator:
         verified = sum(r.status == "verified" for r in manifest.resources) if manifest else 0
         total = len(data.plan.visuals)
         return CoordinationOutput(
-            department_status="VISUAL_PENDING"
-            if verified < total
-            else "VISUAL_COMPLETE",
+            department_status="VISUAL_PENDING" if verified < total else "VISUAL_COMPLETE",
             artifact_ids=[
                 key for key in (state.active_visual_plan_id, state.active_visual_assets_id) if key
             ],

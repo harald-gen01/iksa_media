@@ -6,32 +6,35 @@ Producir o reunir los recursos visuales definidos en el plan visual maestro, res
 
 ## ENTRADA OBLIGATORIA
 
-Implementación local del Hito 6: el plan se acepta por contrato mediante el
-Coordinador Visual; esto no añade un checkpoint humano. Este especialista prepara
-prompts y solicitudes documentales sin red mientras no exista generador conectado.
-Puede registrar archivos aportados con nombre exacto, hash y recibo de procedencia.
-`produced` significa recibido, no verificado; no declara fidelidad, resolución o
-licencia comprobadas. Mantiene por separado simulación y material real. El modelo
-de imágenes reservado en `.env_modelos` no activa por sí solo ninguna llamada.
+El plan se acepta por contrato mediante el Coordinador Visual; esto no añade un
+checkpoint humano. En modo supervisado, este especialista prepara instrucciones y
+registra archivos aportados. En `comercial_automatico`, el corredor lo invoca para
+generar escenas narrativas con OpenAI Images, renderizar explicativos localmente y
+adquirir evidencia exacta. Cada salida conserva nombre, hash, respuesta y recibo
+de procedencia. `produced` significa recibido, no verificado. Simulación y material
+real permanecen separados. Configurar el modelo no inicia llamadas fuera del
+corredor o de un comando explícito.
 
-- Plan visual maestro aprobado.
+- Plan visual maestro vigente y aceptado por contrato.
 - Guion final y manifiesto de cortes.
 - Fuentes documentales indicadas.
 - Especificaciones de formato y resolución.
+- Diagnóstico del revisor, cuando se corrige un recurso rechazado.
 
 ## QUÉ DEBE HACER
 
 1. Trabajar recurso por recurso según su identificador.
 2. Generar únicamente las escenas narrativas realistas mediante el modelo de imagen.
 3. Construir los visuales explicativos con un renderer determinístico, sin modelo
-   generativo: texto, cifras, gráficas, mapas, líneas de tiempo y diagramas se
-   componen desde datos verificados.
-4. Obtener material real cuando el plan exija evidencia o personas reales.
+   generativo. Esta versión admite recetas `card` y `bars` desde datos verificados;
+   cualquier composición no soportada debe bloquearse.
+4. Obtener evidencia únicamente desde la fuente exacta declarada en el plan.
 5. Mantener formato horizontal 16:9 y estética documental financiera.
 6. Usar exactamente el nombre de archivo establecido.
-7. Conservar la procedencia y URL de todo material real.
-8. Registrar el estado de cada recurso en el plan.
-9. Marcar como bloqueado cualquier recurso que no pueda producirse fielmente.
+7. Conservar original, procedencia, URL y hashes de todo material real.
+8. Registrar el estado de cada recurso en el manifiesto sin modificar el plan.
+9. Aplicar el diagnóstico vigente al corregir, sin cambiar el propósito narrativo.
+10. Marcar como bloqueado cualquier recurso que no pueda producirse fielmente.
 
 Las tres vías son exclusivas y persistentes en el manifiesto:
 
@@ -52,11 +55,18 @@ Tampoco se añaden escenas, fondos, personas, productos ni fotografías secundar
 que no pertenezcan a esa fuente. Recorte, resaltado y rotulación determinísticos
 son las únicas transformaciones admisibles.
 
+Después de Packaging Producer, este especialista produce también la miniatura en
+modo comercial. OpenAI Images genera únicamente el fondo narrativo; copy, franja y
+elementos planos se componen localmente. Si Gemini rechaza solo la composición,
+puede reutilizarse el original inmutable y crear otra composición con recibo padre,
+sin reservar otra imagen. Cada PNG final vuelve a revisión independiente.
+
 ## SALIDA OBLIGATORIA
 
 - Recursos visuales individuales.
-- Plan visual con rutas, procedencia y estado actualizados.
-- Lista de faltantes, bloqueos o sustituciones propuestas.
+- Manifiesto visual con rutas, procedencia, recibos y estado actualizados.
+- Originales y respuestas recuperables requeridos por el contrato.
+- Lista de faltantes o bloqueos para el coordinador.
 
 ## QUÉ NO DEBE HACER
 
@@ -67,6 +77,8 @@ son las únicas transformaciones admisibles.
 - No usar un modelo de imagen para producir visuales explicativos.
 - No permitir que un modelo dibuje texto, cifras, gráficas, documentos o interfaces.
 - No usar material generado aunque imite visualmente la fuente requerida.
+- No inventar recetas determinísticas que el renderer no soporte.
+- No descubrir ni sustituir URLs por cuenta propia.
 - No cambiar el guion.
 - No aprobar sus propios recursos.
 - No crear un montaje de video.

@@ -54,15 +54,24 @@ def diagnose(root: Path) -> list[Check]:
 
     try:
         settings = Settings.load(root)
-    except (OSError, UnicodeError):
+    except (OSError, UnicodeError, ValueError):
         checks.append(Check("Configuración", "error", "No se pudo leer el .env del sistema."))
         return checks
 
-    for service, fields in (
-        ("OpenAI", ("openai_api_key", *OPENAI_MODEL_FIELDS.values())),
+    services = [
+        ("OpenAI", ("openai_api_key",)),
         ("ElevenLabs", ("elevenlabs_api_key", "elevenlabs_voice_id", "elevenlabs_model_id")),
-    ):
+    ]
+    if any(settings.provider_for(role) == "gemini" for role in OPENAI_MODEL_FIELDS):
+        services.append(("Gemini", ("gemini_api_key",)))
+    for service, fields in services:
         missing = [field.upper() for field in fields if not getattr(settings, field)]
+        for role, legacy_field in OPENAI_MODEL_FIELDS.items():
+            if settings.provider_for(role) == service.lower():
+                try:
+                    settings.model_for(role)
+                except ValueError:
+                    missing.append(legacy_field.upper())
         checks.append(
             Check(
                 service,

@@ -3,11 +3,89 @@
 Estado: Hitos 1–9 completados. El piloto real recorrió Idea, Research, Editorial,
 Audio, Visual, Contenido Humano, Música, YouTube, Control y Entrega hasta
 `READY_FOR_EDIT`. La entrega contiene únicamente versiones vigentes, inventario y
-guía de iMovie; intro, outro y ocho pistas permanecen como aportes humanos no
-bloqueantes. Las pruebas automatizadas no consumen APIs. GeminiFlow, descarga de
-música, edición y publicación no están conectados.
+guía de iMovie; los MP4 del conductor y las pistas musicales permanecen como
+aportes humanos no bloqueantes. Las pruebas automatizadas no consumen APIs.
+GeminiFlow, descarga de música, edición y publicación no están conectados.
 
 ## Preparación
+
+### Fuentes HTML y aportes PDF
+
+Claim Auditor acepta snapshots de PDF y HTML estático desde URLs del brief
+aprobado. No consulta APIs ni CSV. Si una fuente falla, puedes aportar su PDF
+original; esto declara su procedencia sin aprobar su contenido factual.
+
+```sh
+uv run produccion fuentes estado --ruta /ruta/absoluta/video
+mkdir -p /ruta/absoluta/video/01_investigacion/aportes
+# Coloca ahí el PDF original descargado desde la URL aprobada.
+shasum -a 256 /ruta/absoluta/video/01_investigacion/aportes/reporte.pdf
+uv run produccion fuentes aportar --ruta /ruta/absoluta/video \
+  --fuente ID_DEL_BRIEF --brief-sha256 HASH_MOSTRADO_POR_ESTADO \
+  --archivo 01_investigacion/aportes/reporte.pdf --sha256 HASH_DEL_PDF \
+  --aportado-por 'Nombre del usuario' --confirmar-origen
+```
+
+Después reanuda con el ejecutor habitual. Para un flujo automático bloqueado,
+usa `--reintentar-seguro` con el mismo modo de ejecución. El aporte no llama
+a Gemini ni registra aprobaciones. Una URL alternativa requiere un nuevo brief
+aprobado. Consulta [evidencia documental](arquitectura/evidencia_documental.md)
+para límites de HTML estático y procedencia de aportes.
+
+Evolución comercial, Hito A: `proyecto crear` acepta `--modo supervisado`
+(predeterminado) o `--modo comercial_automatico`. En simulación, después de aprobar
+el brief, `ejecutar --ejecutor simulado` valida el guion y registra su autorización
+técnica antes de entrar en producción.
+Conserva la comprobación independiente de Validator y Claim Auditor, pero no pide
+una aprobación humana del guion. Hito B incorpora Gemini para Validator y Claim
+Auditor y `--ejecutor configurado` para enrutamiento por rol. Hito C incorpora
+ciclos editoriales autónomos,
+promoción multiproveedor ligada al perfil y enmiendas humanas versionadas con
+reauditoría factual, sin una cuarta ronda del Validator. El modo supervisado
+conserva sus checkpoints.
+
+Hito D incorpora `consumo registrar/estado/resolver` y
+`flujo automatico --ejecucion simulada|real`. La ejecución real exige perfil,
+credenciales y política; reserva cuota antes de llamar y recupera respuestas sin
+repetir consumo. Hito E añade audio técnico y unión, recursos y miniatura física,
+con revisión independiente Gemini. Hito F comprueba revisiones, archivos, perfiles
+y procedencia y publica `READY_FOR_EDIT` de forma recuperable. Solo MP4 del
+conductor y pistas musicales pueden quedar pendientes en comercial. Configuración, límites y
+reanudación: [consumo automático](arquitectura/consumo_automatico.md).
+Producción y límites: [Hito E](arquitectura/produccion_automatica.md).
+Instalación BYOK, privacidad y entrega: [operación comercial](arquitectura/entrega_comercial.md).
+El Hito G quedó validado con un piloto comercial real que llegó a
+`READY_FOR_EDIT` mediante una sola aprobación humana del Research Brief. La
+regresión final cerró con 461 pruebas, Ruff, Doctor e integridad correctos.
+Diseño y avance: [ExecPlan comercial](.agent/execplans/automatizacion_comercial.md).
+
+### Flujo comercial real probado
+
+Para cada video, el usuario proporciona la ruta y el contenido inicial de la
+idea. La entrada permanente vive en `idea/idea.json`; no se infiere una idea ni se
+usa un archivo temporal. Al crear el proyecto comercial se registra una
+instantánea de la política canónica. Un cambio posterior de límites requiere una
+nueva política explícita y nunca reinicia el consumo acumulado.
+
+```sh
+uv run produccion proyecto crear --ruta RUTA --titulo TITULO --perfil PERFIL_JSON --modo comercial_automatico
+uv run produccion perfil-ejecucion fijar --ruta RUTA
+uv run produccion flujo automatico --ruta RUTA --ejecucion real --entrada RUTA/idea/idea.json
+```
+
+La primera ejecución investiga, valida las fuentes y se detiene en
+`AWAITING_BRIEF_APPROVAL`. Después de leer el brief, el usuario registra el único
+checkpoint humano del recorrido comercial:
+
+```sh
+uv run produccion aprobar brief --ruta RUTA --version VERSION --sha256 SHA256 --por usuario --confirmar
+uv run produccion flujo automatico --ruta RUTA --ejecucion real
+```
+
+El segundo comando reanuda Writer, Validator, Claim Auditor, cortes, audio,
+visuales, revisiones, contenidos, empaque, miniatura, metadatos, Control y entrega
+hasta `READY_FOR_EDIT`, salvo un bloqueo real y recuperable. No solicita aprobación
+humana del guion, audio, plan visual o miniatura.
 
 Desde `/ruta/local/produccion`, con uv instalado:
 
@@ -30,6 +108,13 @@ uv export --locked --format requirements.txt --no-dev --no-hashes --no-emit-proj
 ```
 
 ## Configuración
+
+Hito B: usar `PROVIDER_<ROL>` y `MODEL_<ROL>` en `.env_modelos`; si se omite la
+pareja, sigue funcionando `OPENAI_MODEL_<ROL>`. El ejemplo incluye los diez roles.
+Gemini requiere `GEMINI_API_KEY` en `.env`. `--ejecutor configurado` fija el perfil
+completo y selecciona el proveedor efectivo por especialista. Consultar
+[enrutamiento de proveedores](arquitectura/enrutamiento_proveedores.md) para
+modelos compatibles, procedencia de fuentes y revisión explícita del perfil.
 
 El paquete técnico se llama `motor-produccion`; el comando sigue siendo
 `produccion`. El nombre del canal se puede definir con `CHANNEL_NAME` en `.env`
@@ -140,7 +225,8 @@ uv run produccion agente acciones --ruta "$DEMO_ROOT/video"
 El catálogo comprueba IDs únicos y archivos de instrucciones existentes. Cada rol
 tiene contrato de transporte tipado. Idea Producer, Research Producer, Writer y
 Validator están integrados. Claim Auditor revisa cada afirmación material contra
-el brief y sus fuentes antes de abrir la aprobación humana del guion. Orquestador y coordinadores de Investigación/Editorial
+el brief y sus fuentes antes de la aprobación humana del guion supervisado o de
+la promoción técnica comercial. Orquestador y coordinadores de Investigación/Editorial
 aplican reglas deterministas de enrutamiento y contratos sin redactar contenido.
 Audio está integrado con especialistas locales. Visual Producer diseña el plan
 mediante un modelo y Visual Asset Producer prepara solicitudes y registra recursos
@@ -148,7 +234,8 @@ localmente. Host Segments Writer, Music Producer, Packaging Producer, Metadata
 Producer, Production Validator y Production Packager están integrados. Los dos
 últimos son deterministas y no usan modelos ni credenciales.
 
-Crear un archivo `entrada.json` con una o más propuestas y contexto de audiencia:
+Crear `idea/idea.json` dentro del proyecto con una o más propuestas y contexto de
+audiencia proporcionados por el usuario:
 
 ```json
 {
@@ -157,11 +244,11 @@ Crear un archivo `entrada.json` con una o más propuestas y contexto de audienci
 }
 ```
 
-Guardar ese archivo en una ruta absoluta elegida, por ejemplo
-`$DEMO_ROOT/entrada.json`, y ejecutar sobre el proyecto de demostración:
+La entrada debe conservarse dentro del proyecto. Para el proyecto de demostración,
+guardarla en `$DEMO_ROOT/video/idea/idea.json` y ejecutar:
 
 ```sh
-uv run produccion agente ejecutar --ruta "$DEMO_ROOT/video" --id idea_producer --entrada "$DEMO_ROOT/entrada.json" --ejecutor simulado
+uv run produccion agente ejecutar --ruta "$DEMO_ROOT/video" --id idea_producer --entrada "$DEMO_ROOT/video/idea/idea.json" --ejecutor simulado
 ```
 
 La simulación es determinista, no consume APIs y etiqueta sus textos como
@@ -186,7 +273,8 @@ en `.env_modelos` un modelo exacto para cada especialista integrado:
 consumir saldo. Ningún ID de modelo se define en el código.
 `OPENAI_MODEL_IMAGE_GENERATOR` queda reservado en `.env_modelos`; el flujo admite
 prompts únicamente para escenas narrativas, especificaciones determinísticas para
-explicativos y fuentes exactas para evidencia, pero todavía no ejecuta producción.
+explicativos y fuentes exactas para evidencia. El corredor comercial ejecuta esas
+tres rutas, conserva procedencia y exige revisión Gemini de los bytes producidos.
 El adaptador usa [Agents SDK](https://developers.openai.com/api/docs/guides/agents)
 y [salidas estructuradas](https://developers.openai.com/api/docs/guides/structured-outputs);
 carga un solo rol por llamada, sin handoffs. Solo Research Producer dispone de
@@ -527,7 +615,8 @@ Más detalles en [Departamento Visual](arquitectura/departamento_visual.md).
 
 ## Conductor, música y YouTube — Hito 7
 
-Con guion aprobado y cortes existentes, cada especialista se ejecuta por separado:
+En operación aislada o supervisada, con guion aprobado y cortes existentes, cada
+especialista puede ejecutarse por separado:
 
 ```sh
 uv run produccion humano generar --ruta /ruta/absoluta/video --ejecutor simulado
@@ -548,9 +637,11 @@ la dirección, pero el motor registra cada MP4 como pendiente. Intro y outro no 
 cortes; `camara_NNN` sí señala los cortes relacionados.
 
 La guía musical delimita escenas narrativas, cubre cada corte exactamente una vez
-y deja una tabla vacía y un MP3 pendiente por escena. Empaque deja la
-miniatura pendiente. Metadatos no incluye capítulos hasta que existan tiempos
-reales después de editar. Nada se presenta como publicado.
+y deja una tabla vacía y un MP3 pendiente por escena. En la ruta aislada, Empaque
+deja la miniatura pendiente. En `comercial_automatico`, el corredor genera el
+fondo, compone el copy localmente y solicita revisión Gemini del PNG. Metadatos no
+incluye capítulos hasta que existan tiempos reales después de editar. Nada se
+presenta como publicado.
 
 Empaque limita cada título a 60 caracteres, el texto de miniatura a cuatro
 palabras y la composición a tres elementos declarados. Cuando cambian sus entradas
@@ -565,7 +656,8 @@ al modelo ni sobrescribir la propuesta vigente. El comando crea el siguiente
 uv run produccion youtube revisar-texto-miniatura --ruta /ruta/absoluta/video --texto 'TEXTO EXACTO'
 ```
 
-Después se produce y registra el PNG de esa versión con su recibo y hash.
+Después se produce y registra el PNG de esa versión con su recibo y hash. Estos
+comandos manuales no son necesarios durante el corredor comercial automático.
 
 Para recibir uno de esos archivos, colocarlo exactamente en la ruta pendiente de
 `project.json`, calcular su SHA-256 y crear un recibo, por ejemplo:
@@ -588,8 +680,10 @@ uv run produccion youtube registrar-miniatura --ruta /ruta/absoluta/video --reci
 uv run produccion youtube aprobar-miniatura --ruta /ruta/absoluta/video --confirmar
 ```
 
-La aprobación conserva una revisión humana ligada a versión y hash; no añade un
-tercer checkpoint editorial ni modifica el PNG.
+En modo supervisado, la aprobación conserva una revisión humana ligada a versión
+y hash; no añade un tercer checkpoint editorial ni modifica el PNG. En modo
+comercial la revisión Gemini vigente sustituye este paso operativo y no crea una
+aprobación humana.
 
 El recibo de una pista también exige `source_url` y `attribution`; escribir
 “No requerida según la ficha” es válido cuando refleje la licencia revisada.
@@ -607,12 +701,13 @@ uv run produccion control validar --ruta /ruta/absoluta/video
 uv run produccion entrega preparar --ruta /ruta/absoluta/video
 ```
 
-Control exige los dos checkpoints, el guion aprobado, manifiestos completos y
-coherencia entre cortes, audio, cobertura visual y guía musical. Todo archivo
-declarado como producido o aprobado debe existir y conservar su SHA-256. Un MP4
-de GeminiFlow, una pista, una imagen o la miniatura que sigan declarados como
-`pending` no bloquean: aparecen en `pending_human` dentro del diagnóstico y del
-inventario final.
+En modo supervisado, Control exige los dos checkpoints. En modo comercial exige
+solo la aprobación del brief y la promoción técnica del guion. En ambos comprueba
+manifiestos y coherencia entre cortes, audio, cobertura visual y guía musical;
+todo archivo producido o aprobado debe existir y conservar su SHA-256. En
+`comercial_automatico`, audio, visuales y miniatura pendientes sí bloquean. Solo
+los MP4 del conductor y las pistas musicales pueden aparecer como
+`pending_human` sin impedir la entrega.
 
 Entrega copia únicamente las versiones vigentes a `READY_FOR_EDIT/`, conserva sus
 rutas relativas, genera `inventario.json` e `INSTRUCCIONES_IMOVIE.md` y cambia la
@@ -629,7 +724,9 @@ simulado completo del Hito 9 vive en
 Cada video tendrá una ruta elegida por el usuario. El ambiente y el código viven
 en este repositorio. El usuario selecciona música, edita en iMovie y publica.
 
-Consultar [index.md](index.md), [AGENTS.md](AGENTS.md) y el
-[ExecPlan activo](.agent/execplans/motor_produccion.md) para contratos y avance.
+Consultar [index.md](index.md), [AGENTS.md](AGENTS.md), el
+[ExecPlan del motor](.agent/execplans/motor_produccion.md) y el
+[ExecPlan comercial](.agent/execplans/automatizacion_comercial.md) para contratos,
+evidencia y cierre.
 
 La configuración del paquete sigue la [documentación de uv](https://docs.astral.sh/uv/concepts/projects/config/).

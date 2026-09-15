@@ -26,7 +26,12 @@ departamental (también llamado coordinador) conecta especialistas y verifica su
 entregas; no ejecuta el trabajo del especialista. Adaptadores y registros de
 archivos son herramientas de apoyo, no agentes adicionales.
 
-El ExecPlan activo para construir el motor local es [`.agent/execplans/motor_produccion.md`](./.agent/execplans/motor_produccion.md). Debe actualizarse durante la implementación para que `Progress`, descubrimientos, decisiones y resultados reflejen el estado real.
+El motor local de los Hitos 1–9 quedó cerrado en
+[`.agent/execplans/motor_produccion.md`](./.agent/execplans/motor_produccion.md).
+El ExecPlan activo para su evolución comercial es
+[`.agent/execplans/automatizacion_comercial.md`](./.agent/execplans/automatizacion_comercial.md).
+Debe actualizarse durante la implementación para que `Progress`, descubrimientos,
+decisiones y resultados reflejen el estado real.
 
 ---
 
@@ -116,6 +121,7 @@ El sistema puede preparar instrucciones de edición, título, miniatura, descrip
 | ID del agente | Archivo de instrucciones | Rol principal |
 | :--- | :--- | :--- |
 | `production_validator` | [`production_validator.md`](./agentes/departamentos/control_entrega/production_validator.md) | Comprueba integridad y cobertura |
+| `production_reviewer` | [`production_reviewer.md`](./agentes/departamentos/control_entrega/production_reviewer.md) | Revisa textos e imágenes con Gemini, sin corregir ni aprobar en nombre del usuario |
 | `production_packager` | [`production_packager.md`](./agentes/departamentos/control_entrega/production_packager.md) | Organiza el paquete `READY_FOR_EDIT` |
 
 ## Orquestador
@@ -148,14 +154,36 @@ El diagrama canónico del flujo vive únicamente en [`arquitectura/flujo_producc
 
 ## Puntos de control humanos
 
+El modo `supervisado` es el predeterminado y conserva ambos checkpoints. Los
+proyectos anteriores sin `workflow_mode` se interpretan como supervisados sin
+reescribir sus manifiestos. El modo `comercial_automatico` se elige al crear el
+proyecto y es inmutable. Desde D, la ejecución comercial real requiere perfil de
+proveedores, credenciales y política de consumo registrada. El corredor prepara
+el guion y los cortes. E coordina producción y revisiones; F entrega `READY_FOR_EDIT`
+únicamente tras comprobar la cadena completa vigente.
+La validación local usa proveedores ficticios o transportes interceptados. El
+Hito G quedó validado con un piloto comercial real que llegó a `READY_FOR_EDIT`
+con una sola aprobación humana del Research Brief.
+
 ### Checkpoint 1 — Research Brief
 
 El usuario aprueba la historia, el conflicto, la evidencia y los límites antes de escribir el guion.
 
 ### Checkpoint 2 — Guion final
 
-Después del veredicto aprobatorio del Validator y una auditoría factual aprobada,
-el usuario decide si el guion pasa a producción.
+Este checkpoint corresponde al modo `supervisado`. En `comercial_automatico`,
+Validator y Claim Auditor aprobatorios habilitan una promoción técnica atómica,
+ligada al proyecto, ciclo, versiones, hashes e instrucciones de los especialistas.
+El motor guarda `10_manifiestos/promocion_guion_vNNN.json` y el TXT de producción;
+no añade una aprobación humana del guion. Todo brief nuevo requiere aprobación
+humana en ambos modos. Esta promoción editorial no autoriza consumo externo.
+Desde C, la promoción multiproveedor v2 comprueba perfil, autor OpenAI, revisores
+Gemini y procedencia factual. Incorporar una edición del TXT comercial promovido
+restaura el original, versiona la enmienda, invalida derivados y repite Claim
+Auditor; conserva el diagnóstico previo y no abre una cuarta ronda de Validator.
+
+En modo `supervisado`, después del veredicto aprobatorio del Validator y una
+auditoría factual aprobada, el usuario decide si el guion pasa a producción.
 Si el usuario edita el TXT vigente, el motor debe incorporar el cambio como una
 enmienda humana versionada, restaurar el artefacto anterior y repetir Claim
 Auditor. Esto no cuenta como una cuarta ronda Writer → Validator.
@@ -224,7 +252,7 @@ Solo al aprobar ese nuevo brief comienza otro ciclo con el contador en cero.
 Las versiones de guion son consecutivas a través de los ciclos; nunca se borran
 guiones, diagnósticos ni aprobaciones anteriores.
 
-### Guion aprobado → `visual_producer`
+### Guion autorizado → `visual_producer`
 
 El Visual Producer entrega, para cada recurso:
 
@@ -246,16 +274,18 @@ Todos los cortes deben quedar cubiertos. Un recurso puede cubrir varios cortes s
 
 El paquete final debe incluir, según lo producido:
 
-- guion final aprobado;
+- guion final autorizado;
 - archivos de texto para locución, uno por corte;
-- audios generados o un manifiesto claro de audios pendientes;
+- audios generados; solo el modo supervisado puede entregar en su lugar un
+  manifiesto claro de audios pendientes;
 - plan visual maestro;
 - recursos visuales con nombres coincidentes con el plan;
 - fuentes y evidencia documental;
 - guía de música por escena para buscar en la Biblioteca de audio de YouTube;
 - propuesta de introducción y salida personales;
 - propuestas complementarias de título y miniatura;
-- miniatura producida y su revisión humana ligada al hash, cuando existan;
+- miniatura producida y su revisión vigente ligada al hash: humana opcional en
+  supervisado o Gemini obligatoria en comercial;
 - descripción, hashtags y etiquetas;
 - instrucciones breves para ensamblar el material en iMovie;
 - inventario de archivos faltantes o pendientes.
@@ -307,19 +337,21 @@ Los dos últimos cambios de estado se registran cuando el usuario informa que te
 - Validator diagnostica; no reescribe.
 - Claim Auditor comprueba afirmaciones; no escribe, corrige ni aprueba el guion.
 - Script Cutter divide el texto; no lo reescribe ni sintetiza.
-- Host Segments Writer escribe únicamente la introducción y la salida.
+- Host Segments Writer escribe introducción, salida y, cuando sean necesarias,
+  intervenciones personales intermedias.
 - Audio Producer sintetiza; no cambia el texto ni mezcla música.
 - El usuario escucha la narración continua opcional; el orquestador puede registrar
   esa revisión contra el hash sin convertirla en checkpoint editorial.
-- Visual Producer diseña el plan; no altera el guion aprobado.
+- Visual Producer diseña el plan; no altera el guion autorizado.
 - Visual Asset Producer ejecuta el plan; no aprueba su propio trabajo.
 - Music Producer delimita escenas y define sus criterios musicales; el usuario busca y elige las pistas.
 - Packaging Producer crea título y miniatura como una sola promesa.
 - Packaging Producer limita el título a 60 caracteres, el texto de miniatura a
   cuatro palabras y la composición a tres elementos visuales declarados.
 - Metadata Producer prepara los textos de carga; no publica.
-- El usuario revisa la miniatura final; el orquestador registra esa decisión sin
-  convertirla en un checkpoint editorial ni alterar el archivo.
+- En supervisado, el usuario puede revisar la miniatura final y el orquestador
+  registra esa decisión sin convertirla en checkpoint. En comercial, Gemini
+  revisa el PNG vigente y no se fabrica una aprobación humana.
 - Production Validator comprueba; no corrige.
 - Production Packager organiza únicamente archivos verificados.
 - El orquestador mueve artefactos y estado; no elimina checkpoints.
@@ -331,7 +363,50 @@ La historia debe ser atractiva, pero nunca puede exigir inventar o distorsionar 
 
 ## Ejecución y capacidades externas
 
-Implementación hasta el Hito 9: `src/produccion/agents/registry.py` enlaza los 20 roles
+Hito B: `ProviderRouter` selecciona proveedor/modelo por rol; `GeminiExecutor`
+integra Validator y Claim Auditor con salida estructurada, transporte sin
+reintentos automáticos y procedencia de URLs. El perfil de ejecución se versiona
+explícitamente y no admite mezclar simulación con proveedores reales. Los
+proyectos supervisados conservan compatibilidad OpenAI. El modo comercial real
+aplica desde D reservas de consumo bajo una política versionada. Detalles en
+[`arquitectura/enrutamiento_proveedores.md`](./arquitectura/enrutamiento_proveedores.md).
+
+Evolución G: Claim Auditor Gemini recibe snapshots locales de PDF o HTML estático
+del brief aprobado. Los PDF aportan Markdown por página y PNG seleccionados;
+HTML aporta Markdown de texto estático. No usa
+Google Search ni URL Context. La preparación precede a la reserva de consumo;
+originales y derivados se verifican por hash y se incluyen en la entrega.
+La evidencia visual reutiliza el mismo PDF cuando existe snapshot vigente; HTML
+no se presenta como captura visual y declara sus limitaciones dinámicas.
+Detalles y límites en [`arquitectura/evidencia_documental.md`](./arquitectura/evidencia_documental.md).
+
+Hito D: `flujo automatico` conserva un estado operativo separado (`idle`,
+`running`, `blocked`, `complete`). Cada llamada comercial de modelo o ElevenLabs
+reserva cuota antes de ejecutarse. Los recibos se reutilizan sin repetir llamadas;
+los resultados inciertos requieren resolución explícita con evidencia. Cambiar
+política o registrar un bloqueo no reinicia consumo ni rondas editoriales. Los
+límites de imágenes se aplican a generación narrativa y miniatura en E. Consultar
+[`arquitectura/consumo_automatico.md`](./arquitectura/consumo_automatico.md).
+
+Hito E incorpora `production_reviewer` como rol 21. Gemini revisa textos, prompts
+y bytes visuales; el autor original corrige. Tres rechazos del recurso bloquean.
+Audio se controla técnicamente (no certifica pronunciación ni identidad vocal).
+La política sustituye autorización de lote solo en el corredor comercial.
+No se inventan aprobaciones humanas de audio o miniatura. Control/Delivery final
+comercial se integra desde F; el modo supervisado conserva su operación previa.
+Detalles y límites: [`arquitectura/produccion_automatica.md`](./arquitectura/produccion_automatica.md).
+
+Hito F: todo proyecto comercial exige audios completos, informe técnico y unión,
+visuales y miniatura producidos, revisiones independientes vigentes y procedencia
+ligada a hashes/perfil/consumo. No se usa `production_e_started` como exención.
+Solo videos del conductor y pistas musicales admiten pendiente humano no bloqueante.
+La entrega incluye las revisiones actuales y las fuentes documentales enlazadas,
+no intentos de modelos ni originales rechazados. Reanudar comprueba también los
+bytes del paquete publicado; una modificación externa bloquea sin sobrescribir.
+Las entregas anteriores registradas e íntegras se conservan antes de reemplazarlas
+por una versión nueva. Guía: [`arquitectura/entrega_comercial.md`](./arquitectura/entrega_comercial.md).
+
+Implementación comercial: `src/produccion/agents/registry.py` enlaza los 21 roles
 con instrucciones y contratos tipados. Idea Producer, Research Producer, Writer
 y Validator están integrados. Claim Auditor crea antes del Checkpoint 2 un mapa
 exhaustivo de afirmaciones, extractos y fuentes. Si rechaza en las dos primeras
@@ -352,10 +427,12 @@ Producer separa generación narrativa, render explicativo determinístico y
 adquisición de evidencia desde fuente; registra archivos aportados como
 especialista local. Comparaciones y composiciones documentales determinísticas se
 ejecutan localmente con Matplotlib/Pillow; las páginas PDF se renderizan con
-`pypdfium2` sin transcribir ni recrear el documento. La generación narrativa no se
-dispara automáticamente desde el orquestador. El plan
-aceptado por contrato no añade un checkpoint humano y los recursos recibidos no
-se consideran verificados. Detalles en
+`pypdfium2` sin transcribir ni recrear el documento. En modo
+`comercial_automatico`, el corredor dispara la generación narrativa, la
+composición determinística y la adquisición de evidencia después de aprobar el
+plan; en modo supervisado continúan disponibles los comandos explícitos. El plan
+aceptado por contrato no añade un checkpoint humano y ningún recurso recibido se
+considera verificado hasta obtener la revisión independiente vigente. Detalles en
 [`arquitectura/departamento_visual.md`](./arquitectura/departamento_visual.md).
 Host Segments Writer entrega texto literal e indicaciones separadas para cada
 segmento del conductor; sus MP4 permanecen pendientes hasta ser aportados. Music
@@ -363,16 +440,20 @@ Producer cubre los cortes por escenas narrativas y deja la selección de pistas 
 Packaging y Metadata preparan propuestas y textos de carga, sin añadir otro
 checkpoint ni publicar. Los cuatro usan modelos exactos de `.env_modelos`. Los
 aportes se registran con hash y procedencia, pero no se auto verifican. El copy de
-miniatura puede revisarse como una versión local inmutable; su aprobación humana
-se registra aparte, ligada al hash del PNG vigente, y no cambia los dos checkpoints
-formales. Detalles en
+miniatura puede revisarse como una versión local inmutable. En modo supervisado,
+la revisión humana opcional se registra aparte contra el hash del PNG. En modo
+`comercial_automatico`, el fondo se genera, el copy se compone localmente y
+Gemini revisa el PNG vigente; esa revisión permite continuar sin aprobación
+humana adicional. Ninguna de las dos rutas cambia los checkpoints formales.
+Detalles en
 [`arquitectura/hito7_contenidos.md`](./arquitectura/hito7_contenidos.md).
 Production Validator y Production Packager son especialistas locales deterministas:
 el primero verifica aprobaciones, contratos, cobertura, archivos y hashes; el
 segundo copia únicamente las versiones vigentes y publica `READY_FOR_EDIT` por
-renombrado. Los aportes externos que continúan `pending`, incluido GeminiFlow, se
-reportan sin bloquear; un artefacto `produced` o `approved` ausente o modificado
-sí bloquea. Detalles en
+renombrado. En comercial, solo `host_video` y `music_track` pueden continuar como
+`pending` sin bloquear; en supervisado se conserva el inventario amplio de aportes
+externos. Un artefacto `produced` o `approved` ausente o modificado siempre
+bloquea. Detalles en
 [`arquitectura/control_entrega.md`](./arquitectura/control_entrega.md).
 Una salida debe coincidir
 con proyecto, revisión, agente, contrato y hash de instrucciones antes de
@@ -382,7 +463,14 @@ ejecución real en el mismo proyecto. El código aplica las transiciones permiti
 
 Todos los agentes tienen contrato propio. La existencia de un agente no garantiza acceso a un servicio externo.
 
-Cuando una etapa dependa de ElevenLabs, generación de imágenes u otra herramienta no conectada, el agente debe producir el manifiesto y las instrucciones correspondientes, marcar el estado como pendiente y reportar la dependencia. El Music Producer entrega criterios para la Biblioteca de audio de YouTube; no genera ni descarga música. Ningún agente debe afirmar que generó un archivo inexistente.
+En modo supervisado, cuando una etapa dependa de ElevenLabs, generación de
+imágenes u otra herramienta no conectada, el agente produce el manifiesto y las
+instrucciones correspondientes, marca el estado como pendiente y reporta la
+dependencia. En `comercial_automatico`, audio, visuales y miniatura son obligatorios:
+la falta de proveedor, cuota o archivo bloquea en vez de degradarlos a pendientes
+humanos. El Music Producer entrega criterios para la Biblioteca de audio de
+YouTube; no genera ni descarga música. Ningún agente debe afirmar que generó un
+archivo inexistente.
 
 Las escenas realistas usan generación narrativa sobria sin texto, cifras,
 gráficas, interfaces, documentos, logotipos ni pantallas creados por el modelo.
@@ -393,3 +481,12 @@ La evidencia real es siempre material obtenido de la fuente exacta aprobada. No
 puede generarse, recrearse, completarse ni sustituirse mediante inteligencia
 artificial. Debe conservar URL de procedencia y hash del archivo. Si la fuente no
 está disponible o no coincide, el recurso permanece pendiente o bloqueado.
+
+Claim Auditor acepta snapshots PDF y HTML estático con original, derivados y
+hashes. Solo procesa URLs del brief aprobado; una alternativa requiere nuevo
+brief y aprobación humana. No consulta APIs ni CSV. Un PDF aportado manualmente
+exige declarar origen, autor y hash mediante `fuentes aportar`; se distingue
+del material descargado automáticamente y no implica aprobación factual ni
+verificación remota de su procedencia. La invitación al aporte es opcional;
+sin evidencia requerida la auditoría permanece bloqueada antes de consumir.
+Detalles en [`arquitectura/evidencia_documental.md`](./arquitectura/evidencia_documental.md).

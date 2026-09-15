@@ -77,7 +77,7 @@ class AudioBatch(Record):
 
 
 class AudioRecord(Record):
-    status: Literal["pending", "complete", "UNKNOWN_EXTERNAL_RESULT"] = "pending"
+    status: Literal["pending", "complete", "UNKNOWN_EXTERNAL_RESULT", "rejected"] = "pending"
     attempts: int = Field(default=0, ge=0)
     sha256: Digest | None = None
     duration_seconds: float | None = Field(default=None, gt=0)

@@ -53,6 +53,7 @@ def test_shared_cuts_grouping_csv_pending_and_repeat(visual_project, monkeypatch
         "missing_source",
         "invented_source",
         "fact_without_source",
+        "unknown_act",
     ],
 )
 def test_invalid_plan_never_advances(audio_project, failure):
@@ -89,6 +90,8 @@ def test_invalid_plan_never_advances(audio_project, failure):
                 first["type"] = "Evidencia real"
             elif failure == "invented_source":
                 first["required_source"] = "https://inventada.invalid/"
+            elif failure == "unknown_act":
+                first["act"] = "Acto no identificado"
             else:
                 first["exact_fact"] = "100 millones"
             return result

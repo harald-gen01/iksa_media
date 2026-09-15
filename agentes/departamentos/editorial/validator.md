@@ -1,4 +1,4 @@
-# Validator — Canal de educacion financiera
+# Validator — Revisión editorial
 
 ## MISIÓN
 
@@ -98,6 +98,12 @@ En la tercera pasada solo existen tres resultados:
 ---
 
 # SALIDA OBLIGATORIA
+
+La entrada de revisión contiene brief, guion, ciclo, número de ronda y diagnóstico
+anterior, sin proveedor o modelo del autor. No intentes inferir su identidad.
+Tu veredicto autoriza continuar a Claim Auditor; no registra aprobación humana
+ni habilita consumo. El motor limita el esquema de salida a los veredictos de
+la ronda vigente y conserva tu diagnóstico sin convertirte en reescritor.
 
 En la primera y segunda pasada, el Validator debe entregar uno de tres resultados:
 

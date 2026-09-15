@@ -5,9 +5,9 @@ from typing import Annotated
 
 import typer
 
-from produccion.agents.executor import SimulatedExecutor
+from produccion.agents.factory import executor_for
 from produccion.agents.registry import AgentRegistry
-from produccion.config import Settings, system_root
+from produccion.config import system_root
 from produccion.domain.layout import absolute_root
 from produccion.orchestration.engine import WorkflowEngine
 from produccion.project_cli import RootOption, show, user_errors
@@ -21,6 +21,8 @@ agents_app = typer.Typer(
 class ExecutorChoice(StrEnum):
     simulated = "simulado"
     openai = "openai"
+    gemini = "gemini"
+    configured = "configurado"
 
 
 @agents_app.command("listar")
@@ -136,12 +138,7 @@ def execute_agent(
             typer.echo("Ejecutor: local")
             show(state)
             return
-        if ejecutor == ExecutorChoice.openai:
-            from produccion.agents.openai_executor import OpenAIExecutor
-
-            executor = OpenAIExecutor(registry, Settings.load(system_root()))
-        else:
-            executor = SimulatedExecutor(registry)
+        executor = executor_for(ejecutor, registry)
         state = WorkflowEngine(registry).run(ruta, agent_id, payload, executor, retry=reintentar)
         typer.echo(f"Ejecutor: {ejecutor.value}")
         show(state)

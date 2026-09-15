@@ -5,6 +5,7 @@ from pathlib import Path
 
 from produccion.domain.delivery import DeliveryManifest, PackageEntry
 from produccion.domain.layout import contained_path
+from produccion.storage.delivery_guide import editing_guide
 from produccion.storage.files import atomic_write, sync_directory
 from produccion.storage.project_store import ProjectStore
 
@@ -66,8 +67,7 @@ def verify_directory(path: Path, expected):
     if actual != set(expected) or any(item.is_symlink() for item in path.rglob("*")):
         return False
     return all(
-        ProjectStore.file_digest(path / relative) == sha
-        for relative, sha in expected.items()
+        ProjectStore.file_digest(path / relative) == sha for relative, sha in expected.items()
     )
 
 
@@ -80,7 +80,9 @@ class DeliveryStore:
             validation_sha256=validation_artifact.sha256,
             files=entries(state, validation),
             pending_human=validation.pending_human,
-            editing_guide=GUIDE,
+            editing_guide=editing_guide(state, GUIDE),
+            workflow_mode=state.workflow_mode,
+            promotion_id=state.active_promotion_id,
         )
         expected, inventory = expected_files(manifest)
         final = contained_path(state.root, "READY_FOR_EDIT")
@@ -91,10 +93,14 @@ class DeliveryStore:
             raise ValueError("READY_FOR_EDIT no es una carpeta; se conserva intacto.")
         if final.exists() and any(final.iterdir()):
             if not verify_directory(final, expected):
-                raise ValueError(
-                    "READY_FOR_EDIT contiene una entrega distinta; se conserva intacta."
-                )
-            return manifest
+                from produccion.storage.delivery_archive import archive_previous_delivery
+
+                if not archive_previous_delivery(state, final):
+                    raise ValueError(
+                        "READY_FOR_EDIT contiene una entrega distinta; se conserva intacta."
+                    )
+            else:
+                return manifest
         temporary.mkdir(exist_ok=True)
         if any(item.is_symlink() for item in temporary.rglob("*")):
             raise ValueError("El temporal contiene enlaces; se conserva para revisión.")

@@ -40,7 +40,7 @@ def setup(tmp_path):
 
 def test_catalog_instructions_and_strict_output_schemas():
     registry = AgentRegistry(system_root())
-    assert len(registry.specs) == 20
+    assert len(registry.specs) == 21
     files = {
         p.relative_to(system_root()).as_posix()
         for p in (system_root() / "agentes").rglob("*.md")
@@ -109,7 +109,10 @@ def test_invalid_output_preserves_manifest_and_artifacts(setup, failure):
     with pytest.raises(ValueError, match="rechazada"):
         engine.run(state.root, "idea_producer", PAYLOAD, InvalidExecutor(registry))
     assert (state.root / "project.json").read_bytes() == before
-    assert list((state.root / "01_investigacion").iterdir()) == []
+    assert sorted(path.name for path in (state.root / "01_investigacion").iterdir()) == [
+        "aportes",
+        "fuentes",
+    ]
     assert engine.store.load(state.root).stage == WorkflowState.IDEA
 
 

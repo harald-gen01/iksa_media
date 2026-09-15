@@ -3,6 +3,7 @@
 from produccion.domain.audio import ConsumptionApproval
 from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
+from produccion.domain.production_keys import audio_artifact_id
 
 
 class AudioConsumption:
@@ -11,7 +12,7 @@ class AudioConsumption:
         self.attempts = attempts
         self.inputs = inputs
 
-    def view(self, state, synth, retry_cuts=()):
+    def view(self, state, synth, retry_cuts=(), *, automatic=False):
         manifest = self.records.load(state)
         if manifest.batch != self.inputs.batch(state, synth):
             raise ValueError("La configuración no corresponde al lote preparado.")
@@ -25,17 +26,27 @@ class AudioConsumption:
             if record.status == "complete":
                 preflight.complete_cuts.append(item.cut_id)
                 continue
-            if attempt and attempt.status == "result_ready":
+            rejected = automatic and record.status == "rejected"
+            if attempt and attempt.status == "result_ready" and not rejected:
                 self.attempts.response(state, manifest, item, attempt)
                 preflight.recoverable_cuts.append(item.cut_id)
                 continue
-            if contained_path(state.root, item.path).exists():
+            path = contained_path(state.root, item.path)
+            prior = state.artifacts[audio_artifact_id(state.script_version, item.cut_id)]
+            known_copy = (
+                automatic
+                and record.sha256
+                and prior.sha256 == record.sha256
+                and path.is_file()
+                and self.records.projects.file_digest(path) == record.sha256
+            )
+            if path.exists() and not (rejected or known_copy):
                 raise ValueError(
                     f"Destino sin resultado registrado: {item.path}; no se sobrescribe."
                 )
             preflight.pending_files.append(item.path)
             preflight.pending_characters += len(item.text)
-            if record.attempts:
+            if record.attempts and not rejected:
                 preflight.unknown_cuts.append(item.cut_id)
                 if item.cut_id not in retry_cuts:
                     continue
@@ -48,6 +59,12 @@ class AudioConsumption:
             any(a.attempts.get(key) == number for a in manifest.approvals)
             for key, number in eligible.items()
         )
+        if automatic and state.workflow_mode == "comercial_automatico":
+            if synth.name != "simulated":
+                from produccion.orchestration.consumption_budget import require_policy
+
+                require_policy(state, synth.name)
+            preflight.authorized = True
         return manifest, preflight, eligible
 
     def authorize(self, state, synth, revision, reviewed_hash, actor, retry_cuts=()):

@@ -64,12 +64,21 @@ class VisualStore:
         )
         state.active_visual_assets_id = key
         for resource in manifest.resources:
+            previous = state.artifacts.get(resource.visual_id)
             state.artifacts[resource.visual_id] = ArtifactRecord(
                 path=resource.target_path,
                 kind="visual_asset",
                 producer="visual_asset_producer",
                 status="produced" if resource.status == "verified" else "pending",
-                sha256=resource.receipt.sha256 if resource.receipt else None,
+                sha256=resource.receipt.sha256
+                if resource.receipt
+                else (
+                    previous.sha256
+                    if state.production_e_started
+                    and previous
+                    and previous.path == resource.target_path
+                    else None
+                ),
             )
         pending = [r.visual_id for r in manifest.resources if r.status != "verified"]
         state.pending = [p for p in state.pending if not p.startswith("Visual:")]

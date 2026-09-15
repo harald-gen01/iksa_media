@@ -4,8 +4,12 @@ from pathlib import Path
 from produccion.domain.layout import DIRECTORIES, absolute_root, contained_path
 from produccion.domain.models import ProjectEvent, ProjectState, Transaction, utc_now
 from produccion.domain.states import WorkflowState, allowed_transitions
+from produccion.domain.workflow_mode import WorkflowMode
+from produccion.storage.consumption_guards import validate_consumption_change
 from produccion.storage.event_log import EventLog
+from produccion.storage.execution_profiles import validate_profile_change
 from produccion.storage.files import atomic_write, file_lock, sync_directory
+from produccion.storage.workflow_guards import validate_workflow_change
 
 MANIFEST = "project.json"
 LOCK = ".project.lock"
@@ -128,7 +132,10 @@ class ProjectStore:
         state.root = root
         if state.stage != WorkflowState.IDEA or state.revision != 0:
             raise ValueError("Un proyecto nuevo inicia en IDEA, revisión 0.")
-        if state.artifacts or state.approvals or state.tasks:
+        if (
+            state.artifacts or state.approvals or state.tasks or state.active_promotion_id
+            or state.consumption_policy_id or state.consumption_ledger_id or state.automation
+        ):
             raise ValueError("Un proyecto nuevo no contiene resultados previos.")
         root.mkdir(parents=True, exist_ok=True)
         self._paths(root)
@@ -173,12 +180,20 @@ class ProjectStore:
                     raise ValueError("No se puede sustituir un artefacto aprobado.")
             if candidate.approvals[: len(old.approvals)] != old.approvals:
                 raise ValueError("No se pueden eliminar o cambiar aprobaciones registradas.")
+            validate_profile_change(old, candidate, generated_files)
+            validate_consumption_change(old, candidate, generated_files)
+            profile_revision = bool(old.execution_profile_id) and (
+                old.execution_profile_id != candidate.execution_profile_id
+            )
+            validate_workflow_change(old, candidate, generated_files)
             if candidate.stage != old.stage:
-                if candidate.stage not in allowed_transitions(old.stage):
+                if not profile_revision and candidate.stage not in allowed_transitions(
+                    old.stage, commercial=old.workflow_mode == WorkflowMode.COMMERCIAL
+                ):
                     raise ValueError("Transición de etapa no permitida.")
                 if candidate.stage in (WorkflowState.WRITING, WorkflowState.VALIDATING):
                     if (
-                        old.stage != WorkflowState.AWAITING_BRIEF_APPROVAL
+                        not profile_revision and old.stage != WorkflowState.AWAITING_BRIEF_APPROVAL
                         and old.validator_round >= 3
                     ):
                         raise ValueError("No existe una cuarta ronda editorial.")
@@ -244,6 +259,22 @@ class ProjectStore:
                 self._commit(root, tx)
             return self._load(root)
 
+    def record_automation(self, root, operation):
+        """Solo cambia el estado operativo; permite informar artefactos dañados."""
+        from produccion.domain.automation import AutomationState
+
+        operation = AutomationState.model_validate(operation)
+        root = absolute_root(root)
+        with file_lock(contained_path(root, LOCK)):
+            state = self._load(root)
+            if state.automation == operation:
+                return state
+            state.automation = operation
+            state.revision += 1
+            state.updated_at = utc_now()
+            self._transaction(state, (root / MANIFEST).read_bytes())
+            return state
+
     @staticmethod
     def file_digest(path: Path) -> str:
         with path.open("rb") as stream:
@@ -263,4 +294,19 @@ class ProjectStore:
                     issues.append(f"Falta archivo: {artifact.path} ({artifact.producer})")
                 elif self.file_digest(path) != artifact.sha256:
                     issues.append(f"Archivo modificado: {artifact.path} ({artifact.producer})")
+            if state.workflow_mode == WorkflowMode.COMMERCIAL:
+                try:
+                    validate_workflow_change(state, state, {})
+                except (ValueError, OSError, KeyError, TypeError) as error:
+                    issues.append(f"Autorización comercial inválida: {error}")
+            if state.execution_profile_id:
+                try:
+                    validate_profile_change(state, state, {})
+                except (ValueError, OSError, KeyError, TypeError):
+                    issues.append("Perfil de ejecución ausente o inválido.")
+            if state.consumption_policy_id or state.consumption_ledger_id:
+                try:
+                    validate_consumption_change(state, state, {})
+                except (ValueError, OSError, KeyError, TypeError):
+                    issues.append("Política o registro de consumo ausente o inválido.")
             return state, issues

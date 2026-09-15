@@ -35,6 +35,7 @@ def validate_request(registry: AgentRegistry, request: AgentRequest) -> None:
         "music_producer",
         "packaging_producer",
         "metadata_producer",
+        "production_reviewer",
     ):
         raise ValueError(
             f"{request.agent_id}: ejecución disponible a partir del Hito {spec.milestone}."
@@ -85,7 +86,15 @@ class SimulatedExecutor:
 
     def _department_result(self, request: AgentRequest) -> AgentResult:
         label = "SIMULACIÓN: material ficticio, no usar para publicar."
-        if request.agent_id in (
+        if request.agent_id == "production_reviewer":
+            from produccion.domain.production_review import ProductionReview
+
+            output = ProductionReview(
+                verdict="APROBADO", rationale=label, issues=[],
+                checks=dict(alignment=True, legibility=True, factual_fidelity=True,
+                            no_synthetic_evidence=True, editorial_constraints=True),
+            )
+        elif request.agent_id in (
             "host_segments_writer",
             "music_producer",
             "packaging_producer",

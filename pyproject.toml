@@ -9,6 +9,7 @@ description = "Motor local de producción del sistema de producción"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "certifi>=2025,<2027",
     "pydantic>=2.10,<3",
     "typer>=0.16,<1",
     "openai-agents>=0.1,<1",
@@ -18,6 +19,7 @@ dependencies = [
     "pillow>=11,<13",
     "matplotlib>=3.9,<4",
     "pypdfium2>=4,<5",
+    "google-genai>=2.22,<3",
 ]
 
 [project.scripts]

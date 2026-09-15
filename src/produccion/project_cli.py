@@ -6,8 +6,10 @@ import typer
 from pydantic import ValidationError
 
 from produccion.config import Settings, system_root
+from produccion.default_consumption import ensure_canonical_policy
 from produccion.domain.layout import absolute_root
 from produccion.domain.models import ChannelProfile, ProjectState
+from produccion.domain.workflow_mode import WorkflowMode
 from produccion.storage.channel_store import ChannelStore
 from produccion.storage.project_store import JOURNAL, MANIFEST, ProjectStore
 
@@ -42,7 +44,7 @@ def show(state: ProjectState, as_json: bool = False) -> None:
         f"Canal: {state.channel_profile.name} | {state.channel_id} "
         f"| perfil v{state.channel_profile.version}"
     )
-    typer.echo(f"Etapa: {state.stage} | Revisión: {state.revision}")
+    typer.echo(f"Etapa: {state.stage} | Revisión: {state.revision} | Modo: {state.workflow_mode}")
     typer.echo(
         f"Brief: v{state.brief_version} | Guion: v{state.script_version} "
         f"| Ciclo: {state.editorial_cycle} | Pasadas: {state.validator_round}/3"
@@ -60,6 +62,7 @@ def create_project(
     titulo: Annotated[str, typer.Option("--titulo")],
     perfil: Annotated[Path | None, typer.Option("--perfil", help="Perfil JSON del canal.")] = None,
     permitir_no_vacia: Annotated[bool, typer.Option("--permitir-no-vacia")] = False,
+    modo: Annotated[WorkflowMode, typer.Option("--modo")] = WorkflowMode.SUPERVISED,
 ) -> None:
     """Inicializa carpetas y manifiesto; conserva un proyecto que ya exista."""
     with user_errors():
@@ -78,9 +81,12 @@ def create_project(
                     root=root,
                     channel_id=channel.channel_id,
                     channel_profile=channel,
+                    workflow_mode=modo,
                 ),
                 allow_nonempty=permitir_no_vacia,
             )
+        if state.workflow_mode == WorkflowMode.COMMERCIAL:
+            state = ensure_canonical_policy(root, store=store)
         show(state)
 
 

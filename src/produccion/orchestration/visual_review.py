@@ -25,7 +25,12 @@ class VisualReviewCoordinator:
             if resource.verification:
                 if resource.verification == review:
                     return state
-                raise ValueError("El recurso ya tiene otra revisión registrada.")
+                if (
+                    not state.production_e_started
+                    or review.reviewed_by != state.production_reviews.get(review.visual_id)
+                ):
+                    raise ValueError("El recurso ya tiene otra revisión registrada.")
+                resource.verification, resource.status = None, "produced"
             if resource.status != "produced" or resource.receipt is None:
                 raise ValueError("Solo se revisan recursos recibidos aún no verificados.")
             path = state.root / resource.target_path
@@ -52,12 +57,16 @@ class VisualReviewCoordinator:
         )
         if review.verdict == "APROBADO" and any(check != "pass" for check in common):
             raise ValueError("Aprobación visual sin alineación, legibilidad o autenticidad.")
-        if review.verdict == "APROBADO" and visual.type == "Escena realista" and any(
-            check != "pass"
-            for check in (
-                review.checks.no_generated_text_or_data,
-                review.checks.no_fake_interface_or_document,
-                review.checks.restrained_documentary_style,
+        if (
+            review.verdict == "APROBADO"
+            and visual.type == "Escena realista"
+            and any(
+                check != "pass"
+                for check in (
+                    review.checks.no_generated_text_or_data,
+                    review.checks.no_fake_interface_or_document,
+                    review.checks.restrained_documentary_style,
+                )
             )
         ):
             raise ValueError("La narrativa aprobada debe ser sobria y no fabricar información.")

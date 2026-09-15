@@ -2,9 +2,10 @@
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from produccion.domain.models import Digest, Record, Text
+from produccion.domain.workflow_mode import WorkflowMode
 
 
 class ProductionIssue(Record):
@@ -49,3 +50,13 @@ class DeliveryManifest(Record):
     files: list[PackageEntry]
     pending_human: list[PendingArtifact]
     editing_guide: Text
+    workflow_mode: WorkflowMode = WorkflowMode.SUPERVISED
+    promotion_id: str | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_inventory(self, handler):
+        data = handler(self)
+        if self.workflow_mode == WorkflowMode.SUPERVISED and self.promotion_id is None:
+            data.pop("workflow_mode", None)
+            data.pop("promotion_id", None)
+        return data

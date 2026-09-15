@@ -17,7 +17,7 @@ def simulated_plan(payload):
             dict(
                 visual_id=key,
                 cut_ids=[cut.cut_id for cut in group],
-                act=group[0].act or "Sin acto identificado (SIMULACIÓN)",
+                act=group[0].act or "Acto de prueba (SIMULACIÓN)",
                 filename=f"{key}_explicacion_prueba.png",
                 function="Explicar",
                 description="SIMULACIÓN: comparación conceptual ficticia; no usar para publicar.",
@@ -26,6 +26,9 @@ def simulated_plan(payload):
                 exact_fact=None,
                 required_source=None,
                 status="Pendiente",
+                render_recipe=dict(
+                    kind="card", title="SIMULACIÓN", body="Prueba conceptual", unit="", points=[]
+                ),
             )
         )
     return VisualPlan(visuals=visuals)

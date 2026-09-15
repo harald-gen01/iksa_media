@@ -81,4 +81,7 @@ Los hitos pueden incluir trabajo exploratorio o un prototipo cuando reduzcan una
 
 Las pruebas se colocan cerca de la capacidad que justifican. Se priorizan transiciones de estado, contratos, reanudación, escrituras seguras e integraciones externas; no se crean pruebas que solo repitan literalmente la implementación.
 
-El ExecPlan activo para el primer motor del sistema es [`execplans/motor_produccion.md`](./execplans/motor_produccion.md).
+El ExecPlan del primer motor, ya completado, es
+[`execplans/motor_produccion.md`](./execplans/motor_produccion.md). El ExecPlan
+activo para la evolución comercial es
+[`execplans/automatizacion_comercial.md`](./execplans/automatizacion_comercial.md).

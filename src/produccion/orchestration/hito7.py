@@ -46,6 +46,9 @@ class Hito7Coordinator:
 
     def payload(self, state, role):
         data = self.base(state)
+        from produccion.orchestration.production_feedback import feedback
+
+        data.update(feedback(state, role))
         if role == "packaging_producer":
             data.update(
                 visual_plan=read_input(state, state.active_visual_plan_id)

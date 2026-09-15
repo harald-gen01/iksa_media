@@ -10,11 +10,33 @@ aprobar brief/guion` requiere versión, SHA-256 y confirmación en terminal. El
 catálogo y las etapas aisladas se consultan mediante `produccion agente`.
 La simulación se reserva para proyectos de prueba.
 
+Hito A comercial: `proyecto crear --modo comercial_automatico` fija un modo
+distinto del `supervisado` predeterminado. Después del brief aprobado,
+Validator y Claim Auditor aprobatorios
+crean una promoción técnica con hashes y abren `PRODUCTION` sin aprobación humana
+del guion. Los proyectos históricos conservan su modo supervisado. Consultar
+el [ExecPlan comercial](.agent/execplans/automatizacion_comercial.md) para la
+implementación y evidencia final.
+
+Hito B implementado: `--ejecutor configurado` enruta por rol; Gemini integra
+Validator y Claim Auditor. `perfil-ejecucion estado/fijar/revisar` administra
+configuración versionada. Hito C incorpora autonomía editorial, promoción ligada
+al perfil y reauditoría de enmiendas. Hito D exige política registrada para consumo
+real y añade `flujo automatico --ejecucion simulada|real`. Hito E continúa con
+audio, visuales, textos y miniatura revisados. F añade Control comercial y entrega
+`READY_FOR_EDIT` únicamente con recursos y revisiones vigentes. G quedó validado
+con un piloto comercial real y una sola aprobación humana del Research Brief.
+Consultar [entrega comercial](arquitectura/entrega_comercial.md) y
+[producción automática](arquitectura/produccion_automatica.md).
+Consultar [consumo automático](arquitectura/consumo_automatico.md).
+Detalles: [enrutamiento de proveedores](arquitectura/enrutamiento_proveedores.md).
+
 Desde el Hito 5, `ejecutar` sobre un guion aprobado delega los cortes al Departamento
 de Audio. `produccion cortes crear` permite pedir esa etapa por separado.
 `produccion audio preflight/generar --ruta RUTA --sintetizador simulado|elevenlabs`
-prepara o ejecuta la síntesis por lote. El consumo real requiere confirmación;
-los pendientes no intentados conservan su autorización al reanudar.
+prepara o ejecuta la síntesis por lote. Estos comandos manuales conservan su
+confirmación de consumo; el corredor comercial usa la política registrada sin
+pedir otra aprobación de lote. Los pendientes conservan su autorización al reanudar.
 Consultar [la implementación de Audio](./arquitectura/departamento_audio.md) para
 responsabilidades, recuperación y el límite de 150 líneas por módulo nuevo.
 
@@ -29,19 +51,19 @@ registra la revisión independiente contra el mismo hash y `visual estado` consu
 el avance. Ver [Departamento Visual](./arquitectura/departamento_visual.md).
 
 Desde el Hito 7, `produccion humano generar`, `musica generar`, `youtube empaque`
-y `youtube metadatos` crean textos y guías mediante simulación o el modelo exacto
-configurado. Los comandos `registrar` reciben MP4, pistas y miniatura ya colocados
-con hash y procedencia. `youtube revisar-texto-miniatura` crea una versión local
-inmutable del copy y `youtube aprobar-miniatura --confirmar` registra la revisión
-humana de la imagen vigente contra su hash, sin añadir un checkpoint editorial.
-Ninguno llama a GeminiFlow, descarga música ni publica. Ver
+y `youtube metadatos` permiten operar cada especialidad por separado. Los comandos
+`registrar` reciben MP4, pistas y miniatura aportados con hash y procedencia; la
+revisión humana de miniatura corresponde a esa ruta supervisada. En
+`comercial_automatico`, el corredor genera y revisa con Gemini los textos y la
+miniatura sin aprobación humana adicional. Ninguna ruta llama a GeminiFlow,
+descarga música ni publica. Ver
 [Contenido Humano, Música y YouTube](./arquitectura/hito7_contenidos.md).
 
 Desde el Hito 8, `produccion control validar` comprueba aprobaciones, contratos,
 cobertura y hashes. `produccion entrega preparar` publica por renombrado una copia
-inventariada en `READY_FOR_EDIT`. Los aportes externos todavía `pending`, incluido
-GeminiFlow, se reportan pero no bloquean; un archivo declarado producido que falta
-o cambió sí bloquea. Ver [Control y Entrega](./arquitectura/control_entrega.md).
+inventariada en `READY_FOR_EDIT`. En comercial, solo los MP4 del conductor y las
+pistas musicales pueden seguir `pending` sin bloquear; audio, visuales y miniatura
+deben estar producidos y revisados. Ver [Control y Entrega](./arquitectura/control_entrega.md).
 
 Para abrir un proyecto en otro proceso, identificar su primer pendiente y aplicar
 los protocolos de recuperación, consultar
@@ -127,8 +149,8 @@ Salida: veredicto y diagnóstico. Aplicar la transición correspondiente:
 
 | Veredicto | Transición |
 | :--- | :--- |
-| `APROBADO` | Solicitar autorización humana para producción |
-| `APROBADO CON OBSERVACIONES` | Solo válido en la tercera pasada; solicitar autorización humana |
+| `APROBADO` | Ejecutar Claim Auditor; después usar checkpoint de guion en supervisado o promoción técnica en comercial |
+| `APROBADO CON OBSERVACIONES` | Solo válido en la tercera pasada; ejecutar la misma ruta factual y de autorización por modo |
 | `REESCRIBIR` | Regresar al Writer, si aún queda una ronda |
 | `REPLANTEAR` | Regresar al Research Producer |
 
@@ -150,7 +172,8 @@ No confundir la introducción ni la salida personales con los cortes de narraci�
 
 ### Preparar producción
 
-Después del Checkpoint 2, enrutar cada función a su agente:
+Después del Checkpoint 2 supervisado o de la promoción técnica comercial, enrutar
+cada función a su agente:
 
 | Función | Agente | Salida |
 | :--- | :--- | :--- |
@@ -173,9 +196,13 @@ La edición en iMovie y la publicación en YouTube corresponden al usuario.
 
 Cuando el usuario solicite desarrollar un video completo, seguir el diagrama canónico de [`arquitectura/flujo_produccion.md`](./arquitectura/flujo_produccion.md).
 
-En un flujo completo, Codex respeta los dos checkpoints editoriales, las
-autorizaciones de consumo de lotes y las entradas indispensables ausentes.
-Después de una aprobación, continúa desde el manifiesto sin repetir etapas válidas.
+En modo supervisado, Codex respeta los dos checkpoints editoriales y las
+autorizaciones de consumo aplicables. En `comercial_automatico`, recibe del usuario
+la ruta y la idea, conserva `idea/idea.json`, se detiene únicamente para aprobar
+cada Research Brief nuevo y después ejecuta `flujo automatico` hasta
+`READY_FOR_EDIT`, salvo un bloqueo real. La política registrada sustituye las
+confirmaciones rutinarias de lotes. Al reanudar, continúa desde el manifiesto sin
+repetir etapas válidas ni llamadas recibidas.
 
 ---
 

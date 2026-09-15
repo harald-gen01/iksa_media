@@ -3,9 +3,11 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, HttpUrl, JsonValue, field_validator, model_validator
+from pydantic import Field, HttpUrl, JsonValue, field_validator, model_serializer, model_validator
 
 from produccion.domain.models import ChannelProfile, Digest, Record, Text
+from produccion.domain.render_recipe import RenderRecipe
+from produccion.domain.source_retrieval import SourceRetrieval
 from produccion.domain.states import WorkflowState
 
 
@@ -180,6 +182,14 @@ class Visual(Record):
     exact_fact: str | None
     required_source: str | None
     status: Literal["Pendiente", "En producción", "Producido", "Verificado"]
+    render_recipe: RenderRecipe | None = None
+
+    @model_serializer(mode="wrap")
+    def legacy_recipe(self, handler):
+        value = handler(self)
+        if "render_recipe" not in self.model_fields_set:
+            value.pop("render_recipe", None)
+        return value
 
 
 class VisualOutput(Record):
@@ -213,7 +223,7 @@ class AgentRequest(Record):
     instruction_sha256: Digest
     contract_version: int = Field(ge=1)
     channel: ChannelProfile
-    executor: Literal["simulated", "openai"]
+    executor: Literal["simulated", "openai", "gemini"]
     model: str | None
     input: dict[str, JsonValue]
 
@@ -221,7 +231,15 @@ class AgentRequest(Record):
 class AgentResult(Record):
     request_id: Digest
     agent_id: Text
-    executor: Literal["simulated", "openai"]
+    executor: Literal["simulated", "openai", "gemini"]
     model: str | None
     output: dict[str, JsonValue]
     web_sources: list[str] = Field(default_factory=list)
+    source_retrievals: list[SourceRetrieval] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy(self, handler):
+        data = handler(self)
+        if "source_retrievals" not in self.model_fields_set:
+            data.pop("source_retrievals", None)
+        return data

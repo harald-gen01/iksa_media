@@ -14,6 +14,7 @@ from produccion.agents.contracts import (
 from produccion.domain.layout import contained_path
 from produccion.domain.models import ProjectState
 from produccion.domain.states import WorkflowState as S
+from produccion.storage.authorization import require_authorized_input
 from produccion.storage.project_store import ProjectStore
 
 
@@ -27,11 +28,8 @@ def read_input(state: ProjectState, key: str | None, *, approved: bool = False) 
     artifact = state.artifacts.get(key)
     if artifact is None or artifact.status == "pending":
         raise ValueError("Falta una entrada producida para el departamento.")
-    if approved and not any(
-        a.artifact_id == key and a.sha256 == artifact.sha256 and a.version == artifact.version
-        for a in state.approvals
-    ):
-        raise ValueError("Falta aprobación humana de la entrada vigente.")
+    if approved:
+        require_authorized_input(state, key)
     path = contained_path(state.root, artifact.path)
     if ProjectStore.file_digest(path) != artifact.sha256:
         raise ValueError("Entrada modificada después de registrarse.")

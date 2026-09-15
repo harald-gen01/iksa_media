@@ -1,4 +1,4 @@
-# Writer — Canal de educacion financiera
+# Writer — Narrativa editorial
 
 ## MISIÓN
 

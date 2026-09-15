@@ -1,0 +1,73 @@
+"""Renderizar únicamente recetas admitidas con cifras literales del brief."""
+
+import re
+import tempfile
+from decimal import Decimal
+from pathlib import Path
+
+from produccion.domain.render_recipe import RenderRecipe
+from produccion.integrations.production_render import explanation_card
+
+
+def evidence_statements(brief, url):
+    sources = {s["source_id"] for s in brief["fuentes"] if s["url"] == url}
+    facts = []
+
+    def visit(value):
+        if isinstance(value, dict):
+            if sources.intersection(value.get("source_ids", [])):
+                facts.append(value["statement"])
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(brief)
+    return facts
+
+
+def validate_recipe(recipe, brief, url, exact_fact):
+    statements = evidence_statements(brief, url)
+    if exact_fact and not any(exact_fact in fact for fact in statements):
+        raise ValueError("El dato debe ser un extracto literal de una fuente del brief.")
+    for point in recipe.points:
+        if not any(point.source_excerpt in fact for fact in statements):
+            raise ValueError("La cifra carece de extracto literal de la fuente aprobada.")
+        numbers = re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])", point.source_excerpt)
+        if Decimal(str(point.value)) not in {Decimal(n) for n in numbers}:
+            raise ValueError("El valor gráfico no coincide con el extracto sin conversiones.")
+        if point.display not in point.source_excerpt or recipe.unit not in point.source_excerpt:
+            raise ValueError("La etiqueta y unidad deben ser literales y comunes.")
+
+
+def validate_plan_recipes(plan, brief):
+    document = brief.model_dump(mode="json") if hasattr(brief, "model_dump") else brief
+    for visual in plan.visuals:
+        if visual.render_recipe is None:
+            continue
+        try:
+            validate_recipe(
+                visual.render_recipe, document, visual.required_source, visual.exact_fact
+            )
+        except ValueError as error:
+            raise ValueError(f"{visual.visual_id}: {error}") from error
+
+
+def render_recipe(spec):
+    recipe = RenderRecipe.model_validate(spec["recipe"])
+    validate_recipe(recipe, spec["brief"], spec.get("source_url"), spec.get("fact"))
+    if recipe.kind == "card":
+        return explanation_card(recipe.title, recipe.body, spec.get("fact"), spec.get("source_url"))
+    from produccion.visual_render import Bar, BarComparison, render_bar_comparison
+
+    comparison = BarComparison(
+        kicker=recipe.unit,
+        title=recipe.title,
+        bars=[Bar(label=p.label, value=p.value, display=p.display) for p in recipe.points],
+        highlight=recipe.body or recipe.unit,
+        source=spec["source_url"],
+    )
+    with tempfile.TemporaryDirectory(prefix="produccion-render-") as directory:
+        path = render_bar_comparison(comparison, Path(directory) / "comparison.png")
+        return path.read_bytes()

@@ -72,10 +72,12 @@ class AudioCoordinator:
                 state, synth, revision, reviewed_hash, actor, retry_cuts
             )
 
-    def run(self, root, synth, *, retry_cuts=()):
+    def run(self, root, synth, *, retry_cuts=(), automatic=False, max_cuts=None):
         with self.project(root) as state:
-            manifest, preflight, eligible = self.consumption.view(state, synth, retry_cuts)
-            return self.producer.run(state, manifest, preflight, eligible, synth)
+            manifest, preflight, eligible = self.consumption.view(
+                state, synth, retry_cuts, automatic=automatic
+            )
+            return self.producer.run(state, manifest, preflight, eligible, synth, max_cuts=max_cuts)
 
     def report(self, root):
         with self.project(root) as state:

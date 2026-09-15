@@ -1,0 +1,127 @@
+# Evidencia documental local para Claim Auditor
+
+El motor prepara fuentes antes de reservar la llamada Gemini. El preflight usa
+solo las URLs del Research Brief candidato y, después del checkpoint, Claim
+Auditor recibe los snapshots del brief aprobado. No usa Google Search, URL
+Context ni descubre fuentes nuevas. El modo simulado y los manifiestos históricos
+conservan compatibilidad.
+
+## Original y derivados
+
+`01_investigacion/fuentes/<clave>/` conserva `original.pdf` u `original.html`, `contenido.md`, las
+páginas `pagina_NNN.png` seleccionadas y `snapshot.json`. La clave depende del
+hash del brief, ID y URL exacta. El paquete se publica por renombrado tras
+completar extracción/render; un fallo previo no publica un paquete parcial.
+`01_investigacion/fuentes_<brief_id>.json` enlaza proyecto, brief, fecha, fuentes,
+páginas, tamaños y hashes. Todos los archivos se registran como producidos y se
+incluyen en Control/entrega. Eso no implica aprobación humana ni veracidad factual.
+
+Un paquete completo se reutiliza sin descargar otra vez, incluso si falló el
+registro del proyecto. Archivos modificados bloquean; no se reparan silenciosamente.
+Un brief nuevo crea una identidad nueva. No existe caché global; todos los archivos
+pertenecen a la raíz elegida por el usuario.
+Los visuales documentales reutilizan el original del snapshot vigente cuando
+existe; no vuelven a descargar otra versión de la misma URL.
+
+## Descarga
+
+Las fuentes documentales usan 90 segundos de timeout de socket y un presupuesto
+de lectura de cuerpo de 90 segundos comprobado después de cada bloque, incluido
+EOF. No es un deadline global: una lectura bloqueada puede agotar el timeout de
+socket antes de comprobar el presupuesto. Las descargas no documentales conservan
+30 segundos. No se añaden reintentos ni se desactiva TLS.
+
+`SourceFetcher.fetch(..., document_only=True)` exige HTTPS en puerto 443, sin credenciales
+en URL, DNS público e IP validada fijada conservando TLS/SNI. Solo acepta HTTP 200
+directo, no redirecciones. Limita a 20 MB y acepta MIME PDF o `text/html` sin
+compresión de transporte. PDF exige firma `%PDF-` y lectura válida del parser.
+La validación TLS usa el bundle CA versionado de `certifi`; nunca desactiva la
+verificación. Los bloqueos conservan el ID, la URL exacta y un código seguro de
+causa para distinguir transporte, TLS, estado HTTP y procesamiento sin exponer
+detalles internos.
+Bloquea dominios de túneles comunes; no detecta todos
+los túneles ni actúa como antivirus. HTTPS y hash prueban transporte/integridad,
+no autoridad editorial ni ausencia de contenido malicioso.
+
+## Extracción determinística
+
+HTML: máximo 2 MB, UTF-8, elemento `html`, texto útil de 80 a 200.000 caracteres,
+100.000 etiquetas de apertura y profundidad acotada. Se conserva el original
+y Markdown con títulos y filas/celdas delimitadas. Se omiten scripts, estilos y
+contenido explícitamente oculto. No se ejecuta JavaScript ni se cargan CSS,
+enlaces o imágenes. No reproduce visibilidad CSS. Imágenes, recursos embebidos y
+tablas con celdas combinadas se advierten como limitaciones; no se reconstruyen.
+HTML usa `pages=0`, `mime_type=text/html` y el manifiesto `documents-v2`.
+Los snapshots PDF anteriores se leen con valores predeterminados compatibles.
+El snapshot HTML sirve a la auditoría textual; no produce una captura visual de
+la página para producción. Un visual documental que la necesite sigue pendiente.
+
+Se reutiliza `pypdfium2` instalado. Markdown conserva texto y números de página,
+sin resúmenes LLM, OCR ni reconstrucción de tablas. Una página se renderiza entera
+si tiene menos de 160 caracteres, sustituciones de texto, objetos no textuales
+(incluidos vectores/formularios) o seis números o más. Es una heurística
+conservadora, no un detector perfecto de tablas. Un escaneo se envía como PNG.
+
+Límites: 20 fuentes, 100 páginas por PDF, 100.000 caracteres por página, 200.000
+por documento, dimensión máxima 2.000 puntos, 8 millones de píxeles por render,
+10 MB de PNG por documento y 12 MB de derivados por llamada. Superarlos bloquea;
+no se truncan páginas ni se omiten fuentes para obtener aprobación.
+
+La extracción corre en subproceso con entorno mínimo sin claves, límite de
+45 segundos totales, 30 de CPU, tamaño de archivos y core dumps desactivados.
+En Linux limita espacio de direcciones a 2 GB; macOS no ofrece aquí ese mismo
+límite. Es aislamiento de fallos, no un contenedor de seguridad multiusuario.
+Un servicio alojado necesitaría aislamiento de red/sistema y memoria impuesto
+por el SO. El parser no inicializa formularios, sigue enlaces ni ejecuta JavaScript.
+
+## Auditoría
+
+La solicitud incluye referencia/hash del manifiesto documental. Gemini recibe
+brief/guion, Markdown y PNG tras comprobar sus hashes. Los registros `retrieved`
+representan descarga local; no se atribuyen a URL Context. Recibo y tarea enlazan
+la solicitud exacta, y promoción vuelve a validar evidencia vigente. El auditor
+cita página y extracto en el diagnóstico; JSON válido no implica aprobación factual.
+
+En modo comercial real, la misma preparación ocurre antes de exponer el Research
+Brief al checkpoint. Si alguna fuente falla, el sistema registra source_id, URL y
+código seguro en un diagnóstico y vuelve a Research Producer. El número total de
+candidatos, incluido el primero, se limita por `max_attempts_per_work`; el tercero
+fallido bloquea sin un cuarto intento. Los diagnósticos acumulan todas las URLs
+rechazadas del ciclo y su reutilización falla localmente antes de otra descarga.
+Cada URL exacta recibe un solo intento de descarga automática. Al agotarse la
+tanda, el bloqueo entrega las URLs fallidas y señala
+`01_investigacion/aportes/` para que el usuario pueda descargar y aportar los
+PDFs originales. Un brief nuevo sigue requiriendo aprobación.
+
+`SOURCE_EVIDENCE_BLOCKED` informa fallo previo a reservar Gemini. No hay reintentos
+automáticos. PDF corrupto, HTML dinámico insuficiente, límites excedidos o tipos
+no soportados bloquean: esta versión cubre PDF y HTML estático; APIs y CSV quedan
+fuera.
+Las pruebas `tests/test_document_*.py` usan documentos locales y transportes
+interceptados. El piloto HTML real validó descarga, snapshot, extracción,
+recuperación y rechazo factual con Gemini. Las pruebas locales no demuestran
+acceso a una fuente remota concreta.
+
+## Aporte manual
+
+El bloqueo `SOURCE_EVIDENCE_BLOCKED` invita a consultar `fuentes estado` antes
+de reservar Gemini. `SIN_SNAPSHOT` informa ausencia local, no inaccesibilidad
+remota demostrada. Una URL rechazada no se descarga automáticamente por segunda
+vez: el usuario puede aportar el PDF original o solicitar otra fuente mediante
+un brief nuevo que requiere aprobación. No se omiten fuentes.
+
+`fuentes aportar` recibe un PDF de `01_investigacion/aportes/`, ID de fuente,
+hash del brief vigente, hash del archivo, nombre del aportante y declaración
+explícita de que lo obtuvo de la URL declarada. Acepta el brief aprobado o el
+candidato vigente bloqueado por preflight; en este último caso solo admite las
+fuentes fallidas del diagnóstico y no registra una aprobación humana. No acepta
+una URL sustituta.
+Valida contención, symlinks, tamaño, firma, hash y parser; publica y registra
+el snapshot bajo el lock de ejecución. No ejecuta Gemini. Es idempotente y no
+reemplaza originales diferentes. Reanudar reutiliza el snapshot y exige todas
+las fuentes. La procedencia es `acquisition=manual` y `provided_by`; el auditor
+recibe esa advertencia. Hash y parseo no prueban procedencia remota. El archivo
+de aportes permanece; solo el snapshot registrado integra la evidencia.
+Cuando todos los faltantes del candidato están aportados, la reanudación valida
+los snapshots sin repetir las descargas ni llamar de nuevo a Research Producer y
+devuelve el mismo brief a `AWAITING_BRIEF_APPROVAL`.

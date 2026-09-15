@@ -1,0 +1,76 @@
+"""Fuentes exactas y recetas: no red privada ni sustitución mediante IA."""
+
+import socket
+from types import SimpleNamespace
+
+import pytest
+from PIL import Image
+
+from produccion.domain.render_recipe import RenderRecipe
+from produccion.integrations.evidence_image import evidence_image
+from produccion.integrations.production_render import card
+from produccion.integrations.recipe_render import render_recipe, validate_recipe
+from produccion.integrations.source_fetch import SourceFetcher
+
+
+def test_private_source_fails_before_connecting(monkeypatch):
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **kw: [(2, 1, 6, "", ("127.0.0.1", 443))])
+    with pytest.raises(ValueError, match="privada"):
+        SourceFetcher().fetch("https://example.com/report.png")
+
+
+def test_source_keeps_query_and_rejects_redirect(monkeypatch):
+    import http.client
+
+    monkeypatch.setattr(
+        socket, "getaddrinfo", lambda *a, **kw: [(2, 1, 6, "", ("93.184.216.34", 443))]
+    )
+    seen = []
+    response = SimpleNamespace(status=302)
+    connection = SimpleNamespace(
+        request=lambda *a, **kw: seen.append(a), getresponse=lambda: response, close=lambda: None
+    )
+    monkeypatch.setattr(http.client, "HTTPSConnection", lambda *a, **kw: connection)
+    with pytest.raises(ValueError, match="SOURCE_HTTP_STATUS_302"):
+        SourceFetcher().fetch("https://example.com/report.png?version=2#page=1")
+    assert seen[0][:2] == ("GET", "/report.png?version=2")
+
+
+def test_documentary_html_is_not_recreated():
+    with pytest.raises(ValueError, match="imagen directa o PDF"):
+        evidence_image(b"<html>Evidence</html>", "text/html", "https://example.com", None)
+    output, locator = evidence_image(
+        card("Original"), "image/png", "https://example.com/a.png", None
+    )
+    assert output and "sin recorte" in locator
+
+
+def test_recipe_uses_literal_values_and_never_image_generator(tmp_path):
+    url = "https://example.com/report"
+    brief = dict(
+        fuentes=[dict(source_id="s1", url=url)],
+        datos_brutales=[dict(statement="A: 10 unidades; B: 20 unidades.", source_ids=["s1"])],
+    )
+    recipe = RenderRecipe(
+        kind="bars",
+        title="Comparación",
+        body="Misma unidad",
+        unit="unidades",
+        points=[
+            dict(
+                label=label,
+                value=value,
+                display=f"{value} unidades",
+                source_excerpt=f"{label}: {value} unidades",
+            )
+            for label, value in (("A", 10), ("B", 20))
+        ],
+    )
+    spec = dict(recipe=recipe.model_dump(), brief=brief, source_url=url, fact=None)
+    path = tmp_path / "bars.png"
+    path.write_bytes(render_recipe(spec))
+    with Image.open(path) as image:
+        assert image.size == (1920, 1080)
+    recipe.points[0].value = 100
+    with pytest.raises(ValueError, match="no coincide"):
+        validate_recipe(recipe, brief, url, None)

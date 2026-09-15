@@ -3,10 +3,19 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
+from produccion.domain.automation import AutomationState
 from produccion.domain.layout import DIRECTORIES, relative_path
 from produccion.domain.states import WorkflowState
+from produccion.domain.workflow_mode import WorkflowMode
 
 Text = Annotated[str, Field(min_length=1)]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -78,7 +87,7 @@ class TaskRecord(Record):
     request_id: str | None = None
     input_sha256: Digest | None = None
     instruction_sha256: Digest | None = None
-    executor: Literal["simulated", "openai", "elevenlabs", "local"] | None = None
+    executor: Literal["simulated", "openai", "gemini", "elevenlabs", "local"] | None = None
     model: str | None = None
 
 
@@ -122,6 +131,27 @@ class ProjectState(Record):
     active_metadata_id: str | None = None
     active_validation_id: str | None = None
     active_delivery_id: str | None = None
+    workflow_mode: WorkflowMode = WorkflowMode.SUPERVISED
+    active_promotion_id: str | None = None
+    execution_profile_id: str | None = None
+    consumption_policy_id: str | None = None
+    consumption_ledger_id: str | None = None
+    automation: AutomationState | None = None
+    production_reviews: dict[str, str] = Field(default_factory=dict)
+    active_audio_quality_id: str | None = None
+    production_e_started: bool = False
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_fields(self, handler):
+        data = handler(self)
+        for field in (
+            "workflow_mode", "active_promotion_id", "execution_profile_id",
+            "consumption_policy_id", "consumption_ledger_id", "automation",
+            "production_reviews", "active_audio_quality_id", "production_e_started",
+        ):
+            if field not in self.model_fields_set:
+                data.pop(field, None)
+        return data
 
     @field_validator("root")
     @classmethod

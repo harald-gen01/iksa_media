@@ -6,8 +6,10 @@ from openai import AsyncOpenAI
 from pydantic import BaseModel
 
 from produccion.agents.contracts import AgentRequest, AgentResult
+from produccion.agents.editorial_contracts import review_output_type
 from produccion.agents.executor import validate_request
 from produccion.agents.registry import AgentRegistry
+from produccion.agents.reviewer_input import reviewer_input
 from produccion.config import Settings
 
 
@@ -49,6 +51,8 @@ class OpenAIExecutor:
         self.settings = settings
 
     def model_for(self, agent_id: str) -> str:
+        if self.settings.provider_for(agent_id) != self.name:
+            raise ValueError("El proveedor configurado para el rol no es OpenAI.")
         return self.settings.model_for(agent_id)
 
     async def _run(self, request: AgentRequest) -> AgentResult:
@@ -72,7 +76,7 @@ class OpenAIExecutor:
                     if research
                     else ""
                 ),
-                output_type=spec.output_type,
+                output_type=review_output_type(request, spec.output_type),
                 model=request.model,
                 tools=[WebSearchTool(search_context_size="high")] if research else [],
                 model_settings=ModelSettings(
@@ -88,7 +92,7 @@ class OpenAIExecutor:
                 input=json.dumps(
                     {
                         "channel_profile": request.channel.model_dump(mode="json"),
-                        "input": request.input,
+                        "input": reviewer_input(request),
                     },
                     ensure_ascii=False,
                 ),
@@ -110,7 +114,7 @@ class OpenAIExecutor:
                             web_sources.extend(collect_urls(data.get("action", {})))
                 if not web_sources:
                     raise ValueError("La investigación no produjo fuentes web verificables.")
-            validated = spec.output_type.model_validate(
+            validated = review_output_type(request, spec.output_type).model_validate(
                 raw.model_dump() if isinstance(raw, BaseModel) else raw
             )
             return AgentResult(

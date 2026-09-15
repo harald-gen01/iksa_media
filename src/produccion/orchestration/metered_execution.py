@@ -1,0 +1,111 @@
+"""Ejecutar texto con reserva y recibo recuperable ligados a entradas exactas."""
+
+from produccion.agents.contracts import AgentResult
+from produccion.domain.automation import AutomationFailure
+from produccion.domain.fingerprints import fingerprint
+from produccion.orchestration.consumption_budget import reserve, settle
+from produccion.storage.consumption_documents import load_ledger
+from produccion.storage.consumption_receipts import replay, stage_receipt, work_key
+
+
+def source_inaccessible(result):
+    return result.agent_id == "claim_auditor" and any(
+        c.get("verdict") == "FUENTE_INACCESIBLE" for c in result.output.get("claims", [])
+    )
+
+
+def consumption_resource_key(state, request):
+    return fingerprint(
+        {
+            "project": str(state.project_id),
+            "cycle": state.editorial_cycle,
+            "role": request.agent_id,
+            "instruction_sha256": request.instruction_sha256,
+            **(
+                {"resource": request.input["resource_key"]}
+                if request.agent_id == "production_reviewer"
+                else {}
+            ),
+        }
+    )
+
+
+def execute_metered(engine, state, request, executor, *, retry=False):
+    key = work_key(request)
+    ledger = load_ledger(state)
+    previous = next((a for a in reversed(ledger.attempts) if a.work_key == key), None)
+    result = None
+    if previous and previous.status == "received":
+        result = replay(state, request, previous)
+        if source_inaccessible(result):
+            result = None
+        elif retry:
+            try:
+                engine.validate_output(state, request, result)
+            except ValueError:
+                result = None
+    elif previous and previous.status == "consumed" and not retry:
+        raise AutomationFailure(
+            "RESULT_UNAVAILABLE", "Consumo resuelto sin salida; indica un reintento seguro."
+        )
+    if result is None:
+        resource_key = consumption_resource_key(state, request)
+        state, previous = reserve(
+            engine.store,
+            state,
+            work_key=key,
+            resource_key=resource_key,
+            agent_id=request.agent_id,
+            provider=request.executor,
+            resource=f"{request.executor}_calls",
+            quantity=3
+            if request.executor == "openai" and request.agent_id == "research_producer"
+            else 1,
+        )
+        request = engine.prepare(state, request.agent_id, request.input, executor)
+        try:
+            result = AgentResult.model_validate(executor.run(request).model_dump())
+        except Exception:
+            settle(engine.store, state, previous.attempt_id, "uncertain")
+            raise AutomationFailure(
+                "UNKNOWN_EXTERNAL_RESULT",
+                "La llamada terminó sin resultado cierto; revisa la reserva.",
+                agent_id=request.agent_id,
+                work_key=key,
+                attempt_id=str(previous.attempt_id),
+            ) from None
+        receipt_id, files = stage_receipt(state, request, result, previous)
+        state = settle(
+            engine.store, state, previous.attempt_id, "received", receipt_id=receipt_id, files=files
+        )
+        previous = load_ledger(state).attempts[-1]
+        result = replay(state, request, previous)
+    if source_inaccessible(result):
+        raise AutomationFailure(
+            "SOURCE_INACCESSIBLE",
+            "Una fuente del brief no es accesible; se conserva la auditoría pendiente.",
+            agent_id=request.agent_id,
+            work_key=key,
+            attempt_id=str(previous.attempt_id),
+        )
+    # Solo el sobre local cambia de revisión; el recibo conserva la solicitud enviada.
+    current = engine.prepare(state, request.agent_id, request.input, executor)
+    if (result.agent_id, result.executor, result.model) != (
+        current.agent_id,
+        current.executor,
+        current.model,
+    ):
+        raise AutomationFailure(
+            "OUTPUT_REJECTED", "La respuesta no corresponde al especialista solicitado."
+        )
+    result = result.model_copy(update={"request_id": current.request_id})
+    try:
+        return engine.apply_result(state, current, result)
+    except ValueError:
+        raise AutomationFailure(
+            "OUTPUT_REJECTED",
+            "La respuesta recibida no cumple el contrato; requiere revisión o reintento seguro.",
+            agent_id=request.agent_id,
+            work_key=key,
+            attempt_id=str(previous.attempt_id),
+        ) from None

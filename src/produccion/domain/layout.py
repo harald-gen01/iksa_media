@@ -1,7 +1,10 @@
 from pathlib import Path, PurePosixPath
 
 DIRECTORIES = (
+    "idea",
     "01_investigacion",
+    "01_investigacion/fuentes",
+    "01_investigacion/aportes",
     "02_guion",
     "02_guion/versiones",
     "02_guion/aprobado",

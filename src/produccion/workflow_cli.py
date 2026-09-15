@@ -3,9 +3,9 @@ from typing import Annotated
 import typer
 
 from produccion.agent_cli import ExecutorChoice
-from produccion.agents.executor import SimulatedExecutor
+from produccion.agents.factory import executor_for as executor_for
 from produccion.agents.registry import AgentRegistry
-from produccion.config import Settings, system_root
+from produccion.config import system_root
 from produccion.domain.layout import contained_path
 from produccion.orchestration.engine import WorkflowEngine
 from produccion.project_cli import RootOption, show, user_errors
@@ -15,21 +15,13 @@ approvals_app = typer.Typer(
 )
 
 
-def executor_for(choice: ExecutorChoice, registry: AgentRegistry):
-    if choice == ExecutorChoice.openai:
-        from produccion.agents.openai_executor import OpenAIExecutor
-
-        return OpenAIExecutor(registry, Settings.load(system_root()))
-    return SimulatedExecutor(registry)
-
-
 def execute_workflow(
     ruta: RootOption,
     ejecutor: Annotated[ExecutorChoice, typer.Option("--ejecutor")] = ExecutorChoice.simulated,
     hasta_checkpoint: Annotated[
         bool,
         typer.Option(
-            "--hasta-checkpoint", help="Compatibilidad: el flujo siempre respeta ambos checkpoints."
+            "--hasta-checkpoint", help="Respeta los checkpoints del modo del proyecto."
         ),
     ] = False,
 ) -> None:

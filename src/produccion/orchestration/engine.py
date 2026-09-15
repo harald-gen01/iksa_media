@@ -17,6 +17,7 @@ from produccion.domain.models import (
     TaskRecord,
 )
 from produccion.domain.states import WorkflowState
+from produccion.domain.workflow_mode import WorkflowMode
 from produccion.orchestration.claims import ClaimAuditCoordinator, audit_markdown
 from produccion.orchestration.departments import (
     EditorialCoordinator,
@@ -26,10 +27,13 @@ from produccion.orchestration.departments import (
     read_input,
     research_markdown,
 )
+from produccion.orchestration.execution_authorization import require_execution_authorization
 from produccion.orchestration.hito7 import ROLES as HITO7_ROLES
 from produccion.orchestration.hito7 import Hito7Coordinator
 from produccion.orchestration.invalidation import invalidate_script_derivatives
+from produccion.orchestration.promotion import promote_script
 from produccion.orchestration.visual import VisualCoordinator
+from produccion.storage.execution_profiles import check_execution, ensure_profile
 from produccion.storage.files import atomic_write, file_lock
 from produccion.storage.hito7_store import Hito7Store
 from produccion.storage.hito7_store import specification as hito7_specification
@@ -74,6 +78,8 @@ class WorkflowEngine:
             )
         if request.agent_id == "claim_auditor":
             ClaimAuditCoordinator().validate(project, result.output)
+            if result.executor == "gemini":
+                ClaimAuditCoordinator().validate_retrievals(project, result)
         if request.agent_id == "visual_producer":
             VisualCoordinator(self.registry, self.store).validate(project, result.output)
         if request.agent_id == "validator":
@@ -104,6 +110,8 @@ class WorkflowEngine:
                 )
 
     def approval_target(self, project: ProjectState, checkpoint: str) -> str:
+        if checkpoint == "guion" and project.workflow_mode == WorkflowMode.COMMERCIAL:
+            raise ValueError("El modo comercial usa promoción automática; no aprobación humana.")
         if checkpoint == "brief" and project.stage == WorkflowState.AWAITING_BRIEF_APPROVAL:
             return project.active_brief_id
         if checkpoint == "guion" and project.stage == WorkflowState.AWAITING_SCRIPT_APPROVAL:
@@ -145,6 +153,8 @@ class WorkflowEngine:
         )
         files = {}
         if checkpoint == "brief":
+            if candidate.workflow_mode == WorkflowMode.COMMERCIAL:
+                invalidate_script_derivatives(candidate)
             candidate.editorial_cycle += 1
             candidate.validator_round = 0
             candidate.active_script_id = None
@@ -174,6 +184,11 @@ class WorkflowEngine:
 
     def advance(self, root: Path, executor: AgentExecutor) -> ProjectState:
         """Continúa hasta un checkpoint o hasta producción; nunca registra aprobaciones."""
+        _, issues = self.store.verify(root)
+        if issues:
+            raise ValueError(
+                "El proyecto tiene archivos modificados; incorpora la enmienda o verifica."
+            )
         for _ in range(10):
             state = self.store.load(root)
             if state.stage == WorkflowState.PRODUCTION:
@@ -194,7 +209,9 @@ class WorkflowEngine:
                 raise ValueError("La etapa no tiene una acción válida; revisa entradas y rondas.")
             if actions[0].agent_id == "idea_producer":
                 raise ValueError("Primero ejecuta Idea Producer con la entrada inicial.")
-            self.run(root, actions[0].agent_id, None, executor)
+            state = self.run(root, actions[0].agent_id, None, executor)
+            if state.stage.name.startswith("AWAITING"):
+                return state
         raise ValueError("Límite de acciones por ejecución alcanzado; revisa el proyecto.")
 
     def next_actions(self, project: ProjectState) -> list[Action]:
@@ -292,10 +309,11 @@ class WorkflowEngine:
                         Action(agent_id=role, stage=project.stage, revision=project.revision)
                     )
             return actions
-        if project.stage == WorkflowState.IDEA and not any(
+        if project.stage == WorkflowState.IDEA and (
+            (project.execution_profile_id and not project.active_idea_id) or not any(
             t.agent_id == "idea_producer" and t.status == "completed"
             for t in project.tasks.values()
-        ):
+        )):
             return [
                 Action(agent_id="idea_producer", stage=project.stage, revision=project.revision)
             ]
@@ -335,14 +353,11 @@ class WorkflowEngine:
         executor: AgentExecutor,
     ) -> AgentRequest:
         spec = self.registry.get(agent_id)
+        require_execution_authorization(project, executor.name)
         if not any(a.agent_id == agent_id for a in self.next_actions(project)):
             raise ValueError("Agente no habilitado para esta etapa o aún no integrado.")
-        if any(
-            t.executor not in (None, "local", executor.name)
-            and not (t.executor == "elevenlabs" and executor.name == "openai")
-            for t in project.tasks.values()
-        ):
-            raise ValueError("No se mezclan resultados simulados y reales en el mismo proyecto.")
+        check_execution(project, executor.name, executor.model_for(agent_id), agent_id,
+                        self.registry.instruction_hash(agent_id))
         if agent_id != "idea_producer" and payload != self.build_payload(project, agent_id):
             raise ValueError("Las entradas deben proceder de los artefactos vigentes del proyecto.")
         validated = spec.input_type.model_validate(payload)
@@ -371,6 +386,14 @@ class WorkflowEngine:
         result: AgentResult,
     ) -> ProjectState:
         validate_request(self.registry, request)
+        consumption_provenance = {}
+        if project.workflow_mode == WorkflowMode.COMMERCIAL and request.executor != "simulated":
+            from produccion.storage.consumption_receipts import authorize_result
+
+            require_execution_authorization(project, request.executor)
+            consumption_provenance = authorize_result(project, request, result)
+        check_execution(project, request.executor, request.model, request.agent_id,
+                        request.instruction_sha256)
         if (request.project_id, request.revision, request.stage, request.channel) != (
             project.project_id,
             project.revision,
@@ -410,6 +433,8 @@ class WorkflowEngine:
             kind = "brief"
             InvestigationCoordinator().accept(candidate, output, artifact_id)
         elif role == "writer":
+            if candidate.workflow_mode == WorkflowMode.COMMERCIAL:
+                invalidate_script_derivatives(candidate)
             version = project.script_version + 1
             artifact_id = f"guion_v{version:03d}"
             path = f"02_guion/versiones/{artifact_id}.json"
@@ -431,20 +456,42 @@ class WorkflowEngine:
         elif role == "claim_auditor":
             version = project.script_version
             artifact_id = f"mapa_afirmaciones_v{version:03d}"
+            if artifact_id in project.artifacts and project.execution_profile_id:
+                artifact_id += f"_r{project.revision:06d}"
             path = f"02_guion/versiones/{artifact_id}.json"
             kind = "claim_audit"
             ClaimAuditCoordinator().accept(candidate, output, artifact_id)
         elif role in HITO7_ROLES:
             _, _, _, active = hito7_specification(role)
             previous = project.artifacts.get(getattr(project, active) or "")
-            version = (previous.version if previous else 0) + 1
+            version = max(
+                (a.version for a in project.artifacts.values() if a.producer == role),
+                default=previous.version if previous else 0,
+            ) + 1
             artifact_id, path, kind, _ = hito7_specification(role, version)
         else:
             version = project.script_version
             artifact_id = f"diagnostico_v{version:03d}"
+            if artifact_id in project.artifacts and project.execution_profile_id:
+                artifact_id += f"_r{project.revision:06d}"
             path = f"02_guion/versiones/{artifact_id}.json"
             kind = "diagnosis"
             EditorialCoordinator().accept_verdict(candidate, output, artifact_id)
+        provenance = dict(consumption_provenance)
+        if request.input.get("production_review"):
+            provenance["production_feedback_id"] = request.input["production_review"]["artifact_id"]
+        if project.execution_profile_id:
+            provenance["execution_profile_id"] = project.execution_profile_id
+        if result.executor == "gemini":
+            provenance["source_retrievals"] = [s.model_dump() for s in result.source_retrievals]
+        if project.workflow_mode == WorkflowMode.COMMERCIAL:
+            provenance["editorial_cycle"] = project.editorial_cycle
+            provenance["validator_round"] = candidate.validator_round
+            provenance["input_refs"] = {
+                name: {field: value[field] for field in ("artifact_id", "version", "sha256")}
+                for name, value in request.input.items()
+                if isinstance(value, dict) and "artifact_id" in value
+            }
         content = (
             canonical(
                 {
@@ -460,6 +507,7 @@ class WorkflowEngine:
                     "contract_version": request.contract_version,
                     "output": output.model_dump(mode="json"),
                     "web_sources": result.web_sources,
+                    **provenance,
                 }
             )
             + "\n"
@@ -508,6 +556,9 @@ class WorkflowEngine:
                 producer=role,
             )
             candidate.tasks[request.request_id].output_artifacts.append(display_id)
+            if (candidate.workflow_mode == WorkflowMode.COMMERCIAL
+                    and candidate.stage == WorkflowState.AWAITING_SCRIPT_APPROVAL):
+                promote_script(candidate, files)
             return self.store.save(candidate, project.revision, generated_files=files)
         if role != "idea_producer":
             if role == "research_producer":
@@ -627,6 +678,21 @@ class WorkflowEngine:
         lock = contained_path(project.root, ".execution.lock")
         with file_lock(lock):
             project = self.store.load(project.root)
+            if hasattr(executor, "for_role"):
+                executor = executor.for_role(project, agent_id)
+            if hasattr(executor, "execution_profile"):
+                project = ensure_profile(project, executor.execution_profile, self.store)
+            require_execution_authorization(project, executor.name)
+            if agent_id == "claim_auditor" and hasattr(executor, "prepare_sources"):
+                if payload is not None:
+                    raise ValueError("La auditoría documental usa entradas del proyecto.")
+                from produccion.orchestration.document_evidence import load_evidence
+
+                if not load_evidence(project) and not any(
+                    a.agent_id == agent_id for a in self.next_actions(project)
+                ):
+                    raise ValueError("Claim Auditor no está habilitado para preparar fuentes.")
+                project = executor.prepare_sources(self.store, project)
             if payload is None:
                 payload = self.build_payload(project, agent_id)
             validated = self.registry.get(agent_id).input_type.model_validate(payload)
@@ -644,12 +710,21 @@ class WorkflowEngine:
                         digest(canonical(payload).encode()),
                         self.registry.instruction_hash(agent_id),
                     ):
-                        return project
-                    if agent_id not in ("visual_producer", "claim_auditor", *HITO7_ROLES):
+                        active_ids = {value for name, value in project.model_dump().items()
+                                      if name.startswith("active_") and isinstance(value, str)}
+                        if active_ids.intersection(task.output_artifacts):
+                            return project
+                    if agent_id not in ("visual_producer", "claim_auditor", *HITO7_ROLES) and not (
+                        project.execution_profile_id and not project.active_idea_id
+                    ):
                         raise ValueError(
                             "La etapa ya se completó con otra entrada o configuración."
                         )
             request = self.prepare(project, agent_id, payload, executor)
+            if project.workflow_mode == WorkflowMode.COMMERCIAL and executor.name != "simulated":
+                from produccion.orchestration.metered_execution import execute_metered
+
+                return execute_metered(self, project, request, executor, retry=retry)
             attempts_dir = contained_path(project.root, "10_manifiestos/ejecuciones")
             attempts_dir.mkdir(exist_ok=True)
             attempt_path = contained_path(
@@ -682,11 +757,12 @@ class WorkflowEngine:
                 result = executor.run(request)
             except Exception as error:
                 attempt.status = (
-                    "UNKNOWN_EXTERNAL_RESULT" if executor.name == "openai" else "rejected"
+                    "UNKNOWN_EXTERNAL_RESULT"
+                    if executor.name in ("openai", "gemini") else "rejected"
                 )
                 attempt.diagnostic = (
                     error.diagnostic
-                    if type(error).__name__ == "OpenAIExecutionError"
+                    if type(error).__name__ in ("OpenAIExecutionError", "GeminiExecutionError")
                     else "executor_error"
                 )
                 atomic_write(attempt_path, attempt.model_dump_json(indent=2).encode())

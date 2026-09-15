@@ -1,8 +1,42 @@
 # Operación y mantenimiento
 
+## Modo del proyecto
+
+`proyecto crear --modo supervisado` conserva los checkpoints del Hito 9 y es el
+valor predeterminado. `--modo comercial_automatico` habilita en el Hito A el
+recorrido con una sola aprobación del brief, tanto en simulación como en ejecución
+real. El modo se fija al crear el proyecto; volver a ejecutar `crear` conserva el
+modo existente. Validator y Claim Auditor aprobatorios registran una promoción
+técnica que Control exige. `flujo automatico --ejecucion real` usa el perfil de
+proveedores y la política canónica registrada al crear el proyecto; reserva antes
+de llamar, conserva recibos y se detiene solo en el brief, bloqueos reales o límite
+de acciones. E produce y revisa; F controla y entrega; G confirmó el recorrido
+real completo en `READY_FOR_EDIT`. Ver [producción automática](produccion_automatica.md)
+y [operación BYOK y entrega](entrega_comercial.md).
+Ver [consumo y reanudación](consumo_automatico.md). Hito B integra Gemini y el router configurable;
+ver [enrutamiento de proveedores](enrutamiento_proveedores.md). Los comandos por
+departamento siguen disponibles para el modo supervisado.
+
 ## Iniciar o reanudar
 
-Cada video usa una raíz absoluta elegida por el usuario. Antes de trabajar:
+Cada video usa una raíz absoluta elegida por el usuario. Para un proyecto nuevo,
+el usuario proporciona ruta e idea; la entrada se guarda en `idea/idea.json`:
+
+```sh
+uv run produccion proyecto crear --ruta RUTA --titulo TITULO --perfil PERFIL_JSON --modo comercial_automatico
+uv run produccion perfil-ejecucion fijar --ruta RUTA
+uv run produccion flujo automatico --ruta RUTA --ejecucion real --entrada RUTA/idea/idea.json
+```
+
+El primer recorrido se detiene en `AWAITING_BRIEF_APPROVAL`. Tras revisar el
+archivo vigente, se registra el único checkpoint humano comercial y se reanuda:
+
+```sh
+uv run produccion aprobar brief --ruta RUTA --version VERSION --sha256 SHA256 --por usuario --confirmar
+uv run produccion flujo automatico --ruta RUTA --ejecucion real
+```
+
+Para iniciar una sesión o diagnosticar una reanudación:
 
 ```sh
 uv sync --locked
@@ -21,17 +55,18 @@ terminó y los pendientes mostrados corresponden al usuario.
 
 Idea, Research, Writer y Validator avanzan con `agente ejecutar` y `ejecutar`.
 Después de un veredicto aprobatorio, Claim Auditor genera el mapa factual; sólo
-si lo aprueba se abre el Checkpoint 2.
-Los checkpoints se registran exclusivamente con `aprobar brief` y `aprobar guion`
-después de revisar sus archivos y hashes. Ambos comandos preguntan `[y/N]` por
-defecto. Si la aprobación humana ya fue
-expresada al orquestador, este puede añadir `--confirmar`; versión, hash y
+si lo aprueba se abre el Checkpoint 2 en modo supervisado; en modo comercial se
+registra la promoción técnica sin aprobación humana adicional.
+Los checkpoints se registran exclusivamente después de revisar sus archivos y
+hashes. `aprobar brief` aplica a ambos modos; `aprobar guion` se usa solo en modo
+supervisado. Ambos comandos preguntan `[y/N]` por defecto. Si la aprobación humana
+ya fue expresada al orquestador, este puede añadir `--confirmar`; versión, hash y
 verificación siguen siendo obligatorios y no se infiere ninguna aprobación.
 
-En `PRODUCTION`, completar Audio, Visual, Contenido Humano, Música, Packaging y
-Metadata. Una corrección humana limitada al copy se versiona sin repetir al
-modelo; después de producir y registrar el PNG, su revisión se conserva contra el
-hash exacto:
+En modo supervisado, Audio, Visual, Contenido Humano, Música, Packaging y Metadata
+pueden operarse por separado. Una corrección humana limitada al copy se versiona
+sin repetir al modelo; después de producir y registrar el PNG, su revisión se
+conserva contra el hash exacto:
 
 ```sh
 uv run produccion youtube revisar-texto-miniatura --ruta RUTA --texto 'TEXTO EXACTO'
@@ -40,27 +75,33 @@ uv run produccion youtube aprobar-miniatura --ruta RUTA --confirmar
 uv run produccion youtube metadatos --ruta RUTA --ejecutor openai
 ```
 
-La aprobación de miniatura no es un tercer checkpoint y no modifica la imagen.
+La aprobación supervisada de miniatura no es un tercer checkpoint y no modifica
+la imagen. En `comercial_automatico`, el corredor produce la miniatura y Gemini la
+revisa; estos comandos no forman parte del camino normal.
 
-Cuando Audio termine, `produccion audio unir --ruta RUTA` crea opcionalmente una
-narración continua para revisión auditiva. Es un derivado local sin recodificación;
-los cortes permanecen como fuentes canónicas para el montaje. Después de escuchar
-el archivo vigente, registrar la decisión sin modificarlo:
+En operación aislada, `produccion audio unir --ruta RUTA` crea una narración
+continua para revisión auditiva. En comercial el corredor genera y verifica esa
+unión automáticamente. Es un derivado local sin recodificación; los cortes
+permanecen como fuentes canónicas para el montaje. Una escucha humana opcional se
+registra sin modificar el archivo:
 
 ```sh
 uv run produccion audio aprobar-union --ruta RUTA --confirmar
 ```
 
-Cuando las salidas vigentes estén listas, ejecutar:
+En operación manual, cuando las salidas vigentes estén listas, ejecutar:
 
 ```sh
 uv run produccion control validar --ruta RUTA
 uv run produccion entrega preparar --ruta RUTA
 ```
 
-Los ejecutores simulados son solo para proyectos de prueba. OpenAI y ElevenLabs
-son opciones explícitas; sus preflights, checkpoints y autorizaciones de lote no
-se infieren por tener credenciales configuradas.
+El corredor comercial ejecuta ambas operaciones por sí mismo y termina únicamente
+cuando el paquete publicado también supera la verificación de integridad.
+
+Los ejecutores simulados son solo para proyectos de prueba. OpenAI, Gemini y
+ElevenLabs son opciones explícitas del perfil; tener credenciales configuradas no
+crea checkpoints ni autoriza consumo fuera de la política registrada.
 
 ## Recuperación
 
@@ -68,6 +109,8 @@ Si existe `.project.pending.json`, ejecutar `proyecto recuperar` antes de cualqu
 otra escritura. Los intentos externos inciertos no se repiten automáticamente.
 Su registro conserva únicamente un diagnóstico seguro —clase y, cuando existan,
 estado HTTP, código y request ID— sin cuerpo remoto, prompt ni credenciales.
+`consumo resolver` exige autor, resultado (`not_sent` o `consumed`) y evidencia;
+ampliar la cuota nunca resuelve por sí solo una reserva incierta.
 Un temporal `.READY_FOR_EDIT.<HASH>.tmp` compatible se completa al reintentar;
 contenido divergente se conserva para revisión manual. No borrar journals,
 temporales divergentes ni modificar `project.json` para forzar una transición.

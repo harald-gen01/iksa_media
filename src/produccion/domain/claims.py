@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field, HttpUrl, field_validator, model_validator
+from pydantic import Field, HttpUrl, field_validator, model_serializer, model_validator
 
 from produccion.agents.contracts import InputArtifact
 from produccion.domain.models import Record, Text
@@ -11,6 +11,14 @@ from produccion.domain.models import Record, Text
 class ClaimAuditInput(Record):
     brief: InputArtifact
     script: InputArtifact
+    evidence: InputArtifact | None = None
+
+    @model_serializer(mode="wrap")
+    def compatible(self, handler):
+        data = handler(self)
+        if self.evidence is None:
+            data.pop("evidence", None)
+        return data
 
 
 class ScriptClaim(Record):
@@ -21,7 +29,7 @@ class ScriptClaim(Record):
     materiality: Literal["cifra", "fecha", "identidad", "causalidad", "otra"]
     source_ids: list[Text] = Field(min_length=1)
     source_urls: list[Text] = Field(min_length=1)
-    verdict: Literal["RESPALDADA", "EXAGERADA", "SIN_RESPALDO"]
+    verdict: Literal["RESPALDADA", "EXAGERADA", "SIN_RESPALDO", "FUENTE_INACCESIBLE"]
     rationale: Text
 
     @field_validator("source_urls")

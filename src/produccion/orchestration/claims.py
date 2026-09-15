@@ -1,11 +1,11 @@
 """Auditoría independiente de afirmaciones contra brief y fuentes aprobadas."""
 
 import json
-import re
 
 from produccion.agents.contracts import ResearchOutput
 from produccion.domain.claims import ClaimAudit, ClaimAuditInput
 from produccion.domain.states import WorkflowState as S
+from produccion.orchestration.claim_coverage import uncovered_numbers
 from produccion.orchestration.departments import read_input
 
 
@@ -18,10 +18,32 @@ class ClaimAuditViolation(ValueError):
 class ClaimAuditCoordinator:
     agent_id = "claim_auditor"
 
+    def validate_retrievals(self, state, result):
+        if state is not None:
+            from produccion.orchestration.document_evidence import load_evidence
+
+            load_evidence(state)
+        audit = self.validate(state, result.output)
+        brief = json.loads(self.payload(state)["brief"]["content"])["output"]
+        allowed = {s["url"] for s in brief["fuentes"]}
+        records = result.source_retrievals
+        if any(r.url not in allowed for r in records):
+            raise ClaimAuditViolation("claim_retrieval_not_in_brief")
+        failed = {r.url for r in records if r.status not in ("retrieved", "cited")}
+        observed = {r.url for r in records if r.status in ("retrieved", "cited")} - failed
+        for claim in audit.claims:
+            if claim.verdict == "RESPALDADA" and not set(claim.source_urls).issubset(observed):
+                raise ClaimAuditViolation("claim_source_not_retrieved")
+            if claim.verdict == "FUENTE_INACCESIBLE" and not set(claim.source_urls) & failed:
+                raise ClaimAuditViolation("claim_inaccessible_without_retrieval_failure")
+
     def payload(self, state):
+        from produccion.orchestration.document_evidence import load_evidence
+
         return ClaimAuditInput(
             brief=read_input(state, state.active_brief_id, approved=True),
             script=read_input(state, state.active_script_id),
+            evidence=load_evidence(state),
         ).model_dump(mode="json")
 
     def validate(self, state, raw):
@@ -40,9 +62,7 @@ class ClaimAuditCoordinator:
             expected = sorted({sources[source_id] for source_id in claim.source_ids})
             if sorted(set(claim.source_urls)) != expected:
                 raise ClaimAuditViolation("claim_url_mismatch")
-        mapped = "\n".join(claim.script_excerpt for claim in audit.claims)
-        numeric = set(re.findall(r"(?<!\w)\d[\d.,]*(?!\w)", script))
-        missing = sorted(token for token in numeric if token not in mapped)
+        missing = uncovered_numbers(script, [claim.script_excerpt for claim in audit.claims])
         if missing:
             raise ClaimAuditViolation("numeric_claim_not_mapped")
         return audit

@@ -5,10 +5,10 @@ import re
 from pydantic import model_validator
 
 from produccion.agents.contracts import InputArtifact, VisualOutput
-from produccion.domain.models import Record
+from produccion.domain.revisable_input import RevisableInput
 
 
-class VisualInput(Record):
+class VisualInput(RevisableInput):
     script: InputArtifact
     cuts: InputArtifact
     brief: InputArtifact
@@ -28,6 +28,11 @@ class VisualPlan(VisualOutput):
             names.add(visual.filename)
             if len(visual.cut_ids) != len(set(visual.cut_ids)):
                 raise ValueError("Un recurso no puede repetir cortes.")
+            if visual.act.strip().casefold() in {
+                "acto no identificado",
+                "sin acto identificado",
+            }:
+                raise ValueError("Cada recurso requiere un acto narrativo identificado.")
             if visual.status != "Pendiente":
                 raise ValueError("El plan no puede declarar recursos producidos o verificados.")
             if (

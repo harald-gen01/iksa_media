@@ -3,6 +3,8 @@
 El Hito 7 produce textos y guías verificables, sin generar videos, descargar
 música ni publicar en YouTube. Los cuatro especialistas usan el guion y brief
 aprobados y el mismo manifiesto de cortes que consumen Audio y Visual.
+En `comercial_automatico`, el corredor ejecuta estos especialistas, produce la
+miniatura mediante Visual Asset Producer y envía textos y PNG a revisión Gemini.
 
 ## Contenido humano
 
@@ -40,7 +42,9 @@ título, texto y composición de miniatura, complementariedad y defensa factual.
 El título admite hasta 60 caracteres; el texto de miniatura, hasta cuatro palabras;
 y `thumbnail_elements`, hasta tres elementos. La promesa debe comenzar pronto,
 usar lenguaje general y evitar urgencia o emociones no respaldadas. La miniatura
-queda pendiente en `09_empaque_youtube/miniatura_v001.png`.
+queda pendiente en `09_empaque_youtube/miniatura_v001.png` durante la operación
+aislada o supervisada. En comercial, el fondo se genera con el modelo de imágenes,
+el copy se compone una sola vez de forma local y Gemini revisa el PNG resultante.
 
 Si el usuario corrige únicamente ese texto, `youtube revisar-texto-miniatura`
 crea una versión local nueva del empaque, conserva intactas las anteriores,
@@ -53,20 +57,28 @@ Metadata guarda descripción, hashtags, etiquetas y notas. En esta etapa no hay
 tiempos finales, por lo que los capítulos deben quedar vacíos. Ningún componente
 autentica, publica o programa contenido en YouTube.
 
+Cada versión comercial de miniatura conserva el original generado, la composición,
+hashes y recibos. Si el rechazo corresponde al layout, puede recomponerse
+localmente desde el original ya recibido sin reservar otra imagen; el nuevo recibo
+enlaza al padre y Gemini revisa los bytes nuevos. Tres rechazos de una versión
+regresan el diagnóstico a Packaging Producer para crear otra propuesta, sin una
+cuarta revisión de los mismos bytes.
+
 ## Modelos, artefactos y recuperación
 
 Los modelos se eligen exclusivamente en `.env_modelos` mediante
 `OPENAI_MODEL_HOST_SEGMENTS_WRITER`, `OPENAI_MODEL_MUSIC_PRODUCER`,
 `OPENAI_MODEL_PACKAGING_PRODUCER` y `OPENAI_MODEL_METADATA_PRODUCER`. Elegir
-`--ejecutor openai` es la única forma de iniciar esas llamadas; la opción inicial
-es simulada. La clave sigue en `.env` y nunca se copia a un proyecto.
+`--ejecutor openai` inicia esas llamadas en operación aislada; el corredor
+comercial usa el perfil multiproveedor fijado. La opción manual inicial es
+simulada. La clave sigue en `.env` y nunca se copia a un proyecto.
 
 Cada JSON conserva ID del proyecto, artefacto, versión, estado, solicitud, agente,
 ejecutor, modelo, contrato y hash de instrucciones. `project.json` contiene el ID
 activo, tarea y pendientes. La respuesta del modelo se guarda antes de aplicar el
 artefacto: una repetición compatible recupera o conserva trabajo; un resultado
-externo incierto exige `--reintentar` explícito. No se mezclan modos reales y
-simulados en un proyecto.
+externo incierto exige reconciliar la reserva con autor y evidencia antes de un
+`--reintentar-seguro`. No se mezclan modos reales y simulados en un proyecto.
 
 Para un archivo externo ya colocado en su ruta, los comandos `humano registrar`,
 `musica registrar` y `youtube registrar-miniatura` reciben un JSON con
@@ -76,9 +88,11 @@ y atribución. El registro verifica archivo, tamaño, ruta y hash; crea un recib
 los reemplaza, ni certifica calidad, formato, derechos o fidelidad. Todo permanece
 pendiente de Control y Entrega.
 
-`youtube aprobar-miniatura --confirmar` registra la revisión humana sobre la
-miniatura vigente ya producida. Conserva versión, hash, persona y fecha en
-`10_manifiestos/`; no crea otro checkpoint, no altera la imagen y es idempotente.
+En modo supervisado, `youtube aprobar-miniatura --confirmar` registra la revisión
+humana sobre la miniatura vigente ya producida. Conserva versión, hash, persona y
+fecha en `10_manifiestos/`; no crea otro checkpoint, no altera la imagen y es
+idempotente. En comercial, la revisión independiente de Gemini sustituye ese paso
+operativo y no fabrica una aprobación humana.
 
 Los originales JSON/Markdown son inmutables. Una interrupción durante el registro
 se recupera mediante `produccion proyecto recuperar`. Repetir la misma salida o

@@ -33,6 +33,8 @@ class AudioStore:
             manifest.model_dump_json(indent=2) + "\n",
         )
         state.active_audio_id = key
+        if state.production_e_started:
+            state.active_audio_quality_id = None
         pending = []
         for item in manifest.batch.items:
             record = manifest.records[item.cut_id]
@@ -41,11 +43,17 @@ class AudioStore:
                 state.artifacts[artifact_key].status = "produced"
                 state.artifacts[artifact_key].sha256 = record.sha256
             else:
+                if record.status == "rejected":
+                    state.artifacts[artifact_key].status = "pending"
                 pending.append(f"Audio: {item.cut_id} — {record.status}")
             item_key = manifest.batch.item_key(item)
             state.tasks[f"audio_{item_key}"] = TaskRecord(
                 agent_id="audio_producer",
-                status="completed" if record.status == "complete" else record.status,
+                status="completed"
+                if record.status == "complete"
+                else "failed"
+                if record.status == "rejected"
+                else record.status,
                 input_artifacts=[manifest.batch.cuts_id, item.cut_id],
                 output_artifacts=[artifact_key] if record.status == "complete" else [],
                 request_id=item_key,

@@ -1,11 +1,13 @@
-# Departamento Visual — Hito 6
+# Departamento Visual — Hito 6 y producción comercial
 
-El motor diseña planes con cobertura completa, prepara instrucciones y fuentes pendientes,
-y registra archivos aportados. Dispone de comandos locales para renderizar comparaciones
-de barras y diagramas con Matplotlib, renderizar páginas PDF con `pypdfium2` y
-componer capturas de evidencia con Pillow. La generación narrativa se ejecuta mediante
-la herramienta API externa autorizada y después se registra; configurar
-`OPENAI_MODEL_IMAGE_GENERATOR` no activa un lote automático.
+El motor diseña planes con cobertura completa y tres vías excluyentes de producción.
+Dispone de render local determinístico con Matplotlib y Pillow, render de páginas
+PDF con `pypdfium2`, adquisición de evidencia exacta y generación narrativa mediante
+la API externa autorizada. En modo `supervisado`, estos trabajos se activan con
+comandos explícitos y también pueden registrar aportes. En `comercial_automatico`,
+el corredor produce el lote, solicita las revisiones Gemini y continúa sin añadir
+un checkpoint humano. Configurar `OPENAI_MODEL_IMAGE_GENERATOR` por sí solo no
+inicia producción fuera de ese corredor.
 
 ## Responsabilidades
 
@@ -21,9 +23,11 @@ ni demuestra automáticamente la afirmación. El plan se acepta por contrato; no
 se registra una tercera aprobación humana ni se aprueban recursos inexistentes.
 
 Visual Asset Producer es un especialista local: prepara instrucciones 16:9 desde
-la descripción del plan y solicitudes documentales para evidencia. Registra los
-archivos proporcionados con su procedencia; no altera la narrativa ni verifica su
-propio trabajo. El registro es una herramienta de apoyo, no un agente adicional.
+la descripción del plan y solicitudes documentales para evidencia. En supervisado
+registra los archivos proporcionados con su procedencia; en comercial, el
+Production Coordinator le encarga cada recurso y utiliza el adaptador o renderer
+correspondiente. No altera la narrativa ni verifica su propio trabajo. El registro
+es una herramienta de apoyo, no un agente adicional.
 Cada recurso declara una vía exclusiva: `Escena realista` usa
 `narrative_generation`, `Visual explicativo` usa `deterministic_render` y
 `Evidencia real` usa `source_only`. Evidencia carece de prompt y no puede aceptar
@@ -75,12 +79,14 @@ se valida dentro del esquema persistido, no solo en el comando de recepción.
 
 Registrar solo comprueba existencia, tamaño, ruta, hash y procedencia. El artefacto
 permanece `pending` para Control y Entrega mientras el recurso está `produced` en
-el manifiesto. Una revisión independiente del Coordinador Visual debe comprobar
+el manifiesto. En comercial, Production Reviewer usa Gemini para comprobar
 alineación con el plan, legibilidad, fidelidad a fuente, contexto y ausencia de
-evidencia sintética sobre ese mismo hash. Narrativa exige comprobar ausencia de
+evidencia sintética sobre ese mismo hash; el Coordinador Visual registra el
+veredicto sin tomarlo por cuenta propia. Narrativa exige comprobar ausencia de
 texto/datos/documentos falsos y estilo sobrio; explicación exige confirmar su
-composición determinística. Cuando hay dato exacto, registra también
-la URL, página o sección y el dato confirmado literalmente.
+composición determinística. Cuando hay dato exacto, registra también la URL,
+página o sección y el dato confirmado literalmente. En supervisado, el comando
+de verificación conserva la ruta explícita equivalente.
 
 Una revisión aprobada cambia el recurso a `verified` y habilita el artefacto como
 `produced`. Un rechazo lo cambia a `rejected`, mantiene el diagnóstico histórico
@@ -90,21 +96,25 @@ documenta la inspección: no sustituye el acto real de comparar imagen y fuente.
 
 ## Reanudación y pruebas
 
-La planificación reutiliza los intentos persistentes de WorkflowEngine: una
-respuesta guardada se aplica sin otra llamada; un resultado incierto exige
-`--reintentar` explícito. Cambiar entradas, instrucciones o modelo no sustituye un
-plan terminado. La preparación y recepción usan `.execution.lock` y ProjectStore.
-Si queda journal, ejecutar `proyecto recuperar`; no borrar el registro pendiente.
+La planificación y producción reutilizan intentos, respuestas y recibos
+persistentes: una respuesta guardada se aplica sin otra llamada; un resultado
+externo incierto exige resolver su consumo antes de reintentar. Cambiar entradas,
+instrucciones o modelo no sustituye un trabajo terminado. La preparación y
+recepción usan `.execution.lock` y ProjectStore. Si queda journal, ejecutar
+`proyecto recuperar`; no borrar el registro pendiente.
 
 Repetir planificación, preparación o un recibo idéntico conserva bytes y revisión.
 Archivos ausentes, modificados, vacíos, enlaces simbólicos, hashes incorrectos y
 mezcla de simulación/real producen errores. Las pruebas incluyen procesos nuevos
 con conexiones bloqueadas y el adaptador OpenAI con proveedor interceptado.
-El piloto real validó las tres vías con 35/35 recursos recibidos y revisados:
-11 narrativas, 12 explicativos y 12 evidencias. Esa ejecución no convierte la
-generación API en un paso automático del orquestador.
+El piloto comercial real validó las tres vías con 34/34 recursos producidos y
+verificados: 14 narrativos, 12 explicativos determinísticos y 8 evidencias reales.
+El corredor ejecutó el lote y sus revisiones como parte automática del recorrido
+hasta `READY_FOR_EDIT`.
 
 Código: `domain/visual.py`, `domain/visual_assets.py`, `orchestration/visual.py`,
+`orchestration/automatic_assets.py`, `orchestration/asset_jobs.py`,
+`orchestration/asset_production.py`, `orchestration/production_visual_review.py`,
 `storage/visual_store.py`, `agents/visual_asset_producer.py`,
 `agents/visual_simulated.py`, `visual_render.py`, `visual_diagram.py`,
 `pdf_render.py`, `evidence_render.py` y `visual_cli.py`.

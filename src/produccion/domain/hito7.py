@@ -6,9 +6,10 @@ from pydantic import Field, model_validator
 
 from produccion.agents.contracts import InputArtifact
 from produccion.domain.models import Record, Text
+from produccion.domain.revisable_input import RevisableInput
 
 
-class ProductionInput(Record):
+class ProductionInput(RevisableInput):
     script: InputArtifact
     brief: InputArtifact
     cuts: InputArtifact

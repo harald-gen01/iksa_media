@@ -85,6 +85,8 @@ def required_ids(state):
         artifact = state.artifacts[key]
         if artifact.kind not in {"host_video", "music_track", "youtube_thumbnail"}:
             continue
+        if state.workflow_mode == "comercial_automatico" and artifact.kind == "youtube_thumbnail":
+            continue  # La compuerta comercial comprueba el recibo binario y Gemini.
         receipt = f"recibo_{key}"
         if receipt in state.artifacts:
             ids.append(receipt)

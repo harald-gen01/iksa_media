@@ -1,4 +1,4 @@
-# Visual Producer — Canal de educacion financiera
+# Visual Producer — Plan visual
 
 ## MISIÓN
 
@@ -77,6 +77,24 @@ Una idea por visual.
 Se construirán mediante composición determinística, no mediante un modelo de
 imagen. Todo texto y dato debe venir literalmente del plan y, cuando corresponda,
 de su fuente aprobada.
+
+Para producción automática, declarar `render_recipe` en cada explicativo:
+`card` (título y cuerpo breves, sin puntos) o `bars` (dos valores positivos,
+misma unidad, etiquetas y extractos literales del brief). Cada punto contiene
+`label`, `value`, `display` y `source_excerpt`; la receta contiene `kind`,
+`title`, `body`, `unit` y `points`. Las cantidades usan punto decimal sin
+separadores de miles; no convertir unidades ni calcular cifras nuevas. Si el brief
+no contiene el dato literal, elegir una placa conceptual sin cifras. Otros mapas,
+diagramas o composiciones requieren un renderer adicional y quedan bloqueados;
+no sustituirlos por una escena generada. En narrativa/evidencia usar receta nula.
+Cuando exista `exact_fact`, copiarlo como subcadena literal, respetando mayúsculas,
+signos y puntuación, de una sola afirmación del brief ligada a `required_source`.
+En barras, cada `source_excerpt`, `display` y `unit` también debe aparecer
+literalmente en esa afirmación; no parafrasear ni normalizar símbolos. En `card`,
+usar `title` para la pregunta o idea principal y `body` para su explicación breve:
+son dos capas visuales distintas y no deben duplicarse ni depender una de otra.
+Si recibes `production_review`, corrige únicamente como autor según sus fallas;
+el diagnóstico no es una autorización ni debe incluirse en el texto publicable.
 
 
 ### 2. Mantener realismo documental
@@ -160,11 +178,17 @@ un plan no prueba que los archivos existan. Usar IDs consecutivos `visual_001`,
 `visual_002` y nombres `visual_NNN_narrativa|evidencia|explicacion_descripcion.png`
 (también se admite jpg o webp). La descripción del nombre usa minúsculas ASCII,
 dígitos y guiones bajos. `cut_ids` contiene los IDs exactos del manifiesto de
-cortes, sin renumerar. Se reciben brief y guion aprobados junto con los cortes.
+cortes, sin renumerar. Se reciben el brief aprobado y el guion autorizado junto
+con los cortes.
 `required_source` es la URL exacta de una fuente del brief, no una referencia
 inventada; es obligatoria para evidencia y cuando se declara `exact_fact`.
 Si falta evidencia, reportar la dependencia: no proponer una URL ficticia.
-Cuando no se identifica un acto, declararlo en el campo, sin inventar su orden.
+El acto es metadata de producción, no una afirmación factual. Si los cortes no
+incluyen actos, inferirlos de la progresión del guion autorizado y asignar etiquetas
+breves y estables, por ejemplo `Apertura`, `Acto 1 — Conflicto`, `Acto 2 —
+Escalada`, `Acto 3 — Resolución` y `Cierre`. Reutilizar una etiqueta mientras
+continúe el mismo bloque narrativo y cambiarla únicamente cuando cambie su función
+en la historia. Nunca devolver `Acto no identificado` ni `Sin acto identificado`.
 La aceptación contractual del coordinador no equivale a verificación editorial.
 
 Para cada visual propuesto entregar:
@@ -203,7 +227,7 @@ Estado de producción:
 Pendiente / En producción / Producido / Verificado.
 
 El plan completo debe asignar exactamente un recurso visual a cada corte del guion
-aprobado. Un visual puede permanecer durante un máximo de cuatro cortes
+autorizado. Un visual puede permanecer durante un máximo de cuatro cortes
 consecutivos, siempre que siga representando correctamente lo que dice la
 narración. Cambiará al comenzar el corte donde cambie la idea. La agrupación no es
 obligatoria ni se usa solo para reducir el número de imágenes. Un corte nunca puede

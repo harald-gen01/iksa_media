@@ -29,7 +29,11 @@ Todos los artefactos del video, incluido `project.json`, deben permanecer dentro
 ```text
 RUTA_ELEGIDA_POR_EL_USUARIO/
 ├── project.json
+├── idea/
+│   └── idea.json
 ├── 01_investigacion/
+│   ├── fuentes/
+│   └── aportes/
 ├── 02_guion/
 │   ├── versiones/
 │   └── aprobado/
@@ -55,7 +59,10 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | Ruta | Contenido |
 | :--- | :--- |
 | `project.json` | Estado, versiones, aprobaciones, rutas y pendientes |
+| `idea/idea.json` | Idea inicial y contexto de audiencia proporcionados literalmente por el usuario |
 | `01_investigacion/` | Idea elegida, Research Brief y registro de fuentes |
+| `01_investigacion/fuentes/` | Snapshots PDF/HTML, Markdown y PNG documentales con hashes |
+| `01_investigacion/aportes/` | PDFs descargados manualmente por el usuario, antes de validarse y registrarse como snapshot |
 | `02_guion/versiones/` | Versiones Writer 1, 2 y 3 y diagnósticos del Validator |
 | `02_guion/aprobado/` | Única versión final autorizada |
 | `03_cortes/` | Un archivo de texto por corte y su manifiesto |
@@ -70,6 +77,12 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `10_manifiestos/` | Inventarios de cortes, audio, visuales, música y entrega |
 | `READY_FOR_EDIT/` | Copia organizada de artefactos verificados para iMovie |
 | `video_final/` | Exportaciones realizadas por el usuario |
+
+`idea/idea.json` es la entrada canónica de Idea Producer. Debe vivir dentro de la
+ruta del proyecto y contener `ideas` y `audience_context`. El sistema no debe
+crear, buscar ni reutilizar esta entrada en una ruta temporal o externa al
+proyecto. Cada proyecto nuevo requiere que el usuario proporcione explícitamente
+su idea inicial antes de ejecutar el flujo.
 
 ---
 
@@ -124,6 +137,20 @@ El manifiesto debe señalar qué toma eligió el usuario. La introducción y el 
 
 ## Versiones y aprobaciones
 
+Desde el Hito A comercial, `workflow_mode` fija `supervisado` (predeterminado y
+heredado) o `comercial_automatico`. Los JSON históricos sin este campo conservan
+sus bytes al leerse o recuperarse. El modo no se cambia sobre un proyecto existente.
+En modo comercial, `active_promotion_id` referencia una autorización editorial en
+`10_manifiestos/promocion_guion_vNNN.json`. Registra brief, guion, diagnóstico y
+mapa factual con versiones, hashes, proveedores, modelos e instrucciones; conserva
+esas evidencias inmutables. La autoridad es `commercial_policy`, nunca el usuario.
+El TXT final mantiene `02_guion/aprobado/guion_vNNN.txt`. Cambiar el guion invalida
+la promoción activa y sus derivados, conservando todos los archivos históricos.
+El inventario comercial incluye modo y promoción; los inventarios supervisados
+anteriores conservan su serialización. Los Hitos B–G implementan perfil
+multiproveedor, revisiones Gemini, consumo, producción, Control y entrega real
+sin modificar esta compatibilidad.
+
 Desde el Hito 4, `active_brief_id`, `active_script_id` y `active_diagnosis_id`
 identifican las versiones vigentes. `editorial_cycle` y `validator_round` separan
 los ciclos de revisión del número global de versión del guion. Cada aprobación
@@ -140,6 +167,11 @@ Las vistas de lectura y los reportes de coordinación tienen también hashes.
 ---
 
 ## Manifiestos obligatorios
+
+Desde B, `execution_profile_id` referencia un perfil inmutable bajo
+`10_manifiestos/perfil_ejecucion_vNNN.json`, con proveedor, modelo e instrucciones
+por rol, sin secretos. La revisión explícita preserva versiones previas e invalida
+sus derivados; ver [enrutamiento de proveedores](enrutamiento_proveedores.md).
 
 Desde el Hito 5, `active_cuts_id` y `active_audio_id` en `project.json` señalan
 `10_manifiestos/cortes_vNNN.json` y el último `audio_vNNNNNN.json`, respectivamente.
@@ -172,6 +204,15 @@ archivos operativos del proyecto, no artefactos para incluir en la entrega.
 - manifiesto de empaque;
 - inventario final de entrega.
 
+Desde D, `consumption_policy_id` y `consumption_ledger_id` apuntan a
+`10_manifiestos/politica_consumo_vNNN.json` y `10_manifiestos/consumo_vNNNNNN.json`.
+Son versiones inmutables con hash; la política registra autor y motivo y el
+consumo conserva reservas y resoluciones. Los recibos estructurados de modelos
+viven en `10_manifiestos/recibo_consumo_UUID.json`. `automation` guarda el estado
+operativo y bloqueos dentro de `project.json`, separado de la etapa narrativa.
+Los manifiestos heredados conservan la ausencia de estos campos al serializar.
+Consultar [consumo automático](consumo_automatico.md).
+
 El plan visual puede entregarse como hoja de cálculo para uso humano, pero debe existir también en CSV o JSON para validación automática.
 
 Desde el Hito 6, `active_visual_plan_id` apunta al JSON canónico registrado en
@@ -184,7 +225,10 @@ se conservan. Este manifiesto actualiza los estados sin sobrescribir el plan.
 Contiene prompts, fuentes, pendientes, recibos y revisiones semánticas ligadas a
 los hashes de los archivos aportados
 bajo `06_visuales/`. Recibido no equivale a verificado. No se importan ediciones
-directas al CSV ni se generan imágenes automáticamente; consultar
+directas al CSV. En modo supervisado, la producción se activa con comandos
+explícitos; en `comercial_automatico`, el corredor genera escenas narrativas,
+renderiza explicativos, adquiere evidencia y solicita revisión Gemini de cada PNG.
+Consultar
 [Departamento Visual](./departamento_visual.md).
 
 `active_claim_audit_id` referencia el mapa factual vigente bajo
@@ -195,12 +239,16 @@ exige una auditoría aprobada sobre el brief y guion vigentes.
 Desde el Hito 7, `active_host_segments_id`, `active_music_id`,
 `active_packaging_id` y `active_metadata_id` señalan las salidas canónicas vigentes.
 Cada una tiene una vista Markdown. Los MP4 del conductor, MP3 elegidos por escena y
-la miniatura comienzan como artefactos pendientes en sus carpetas estándar.
-Cuando el usuario coloca y registra un archivo, `10_manifiestos/recibo_<ID>.json`
+la miniatura comienzan como artefactos pendientes en sus carpetas estándar. En
+comercial, el corredor produce y revisa la miniatura; los MP4 y pistas permanecen
+humanos. Cuando el usuario coloca y registra un archivo en la ruta supervisada,
+`10_manifiestos/recibo_<ID>.json`
 conserva ruta, hash y procedencia; el artefacto pasa a producido, nunca a aprobado
-o verificado. La revisión humana de la miniatura se conserva por separado en
+o verificado. La revisión humana supervisada de la miniatura se conserva por separado en
 `10_manifiestos/revision_miniatura_youtube_vNNN.json`, ligada a versión y hash;
-no cambia el estado del PNG ni crea otro checkpoint. Consultar
+no cambia el estado del PNG ni crea otro checkpoint. En comercial,
+`revision_produccion_*.json` conserva la revisión Gemini vigente sobre el hash del
+PNG y no crea aprobación humana. Consultar
 [Contenido Humano, Música y YouTube](./hito7_contenidos.md).
 
 Desde el Hito 8, `active_validation_id` identifica el último veredicto estructurado
@@ -214,6 +262,21 @@ Los pendientes humanos se enumeran en el inventario. Consultar
 ---
 
 ## Archivos del sistema
+
+Hito E: `10_manifiestos/produccion_assets/` conserva cada respuesta de imagen,
+original adquirido y recibo con hashes. `revision_produccion_*.json` conserva
+diagnósticos inmutables; `calidad_audio_*.json` registra controles técnicos.
+`production_reviews` enlaza revisiones vigentes y `active_audio_quality_id` el
+informe actual. Las respuestas MP3 se conservan en `10_manifiestos/sintesis/`.
+Solo se reemplazan copias de trabajo rechazadas; originales y veredictos quedan
+recuperables. Una recomposición local de miniatura registra una respuesta nueva,
+conserva el mismo hash de origen y enlaza el recibo padre de la imagen generada.
+Los nuevos campos se omiten al reserializar manifiestos heredados
+que no los contenían. Consultar [producción automática](produccion_automatica.md).
+
+Desde F, `10_manifiestos/entregas_anteriores/<id>/` conserva paquetes comerciales
+anteriores comprobados antes de una entrega nueva. No se mezcla ese archivo con
+el `READY_FOR_EDIT` actual, ni se copian rechazos/credenciales al inventario vigente.
 
 - `.DS_Store` y otros archivos temporales no forman parte del proyecto.
 - El ambiente virtual y el código del sistema nunca se copian a la carpeta del video.
@@ -229,7 +292,7 @@ Los agentes preparan y verifican el paquete `READY_FOR_EDIT`.
 El usuario:
 
 1. selecciona y descarga la música desde la Biblioteca de audio de YouTube;
-2. selecciona las tomas finales del conductor;
+2. graba o genera y selecciona las tomas finales del conductor;
 3. edita el documental en iMovie;
 4. exporta el archivo final;
 5. publica o programa el video en YouTube.

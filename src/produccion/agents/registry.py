@@ -18,6 +18,7 @@ from produccion.domain.hito7 import (
     ProductionInput,
 )
 from produccion.domain.models import Record
+from produccion.domain.production_review import ProductionReview, ProductionReviewInput
 from produccion.domain.visual import VisualInput, VisualPlan
 from produccion.domain.visual_assets import VisualAssets, VisualAssetsInput
 
@@ -73,6 +74,7 @@ def catalog() -> list[AgentSpec]:
             ("metadata_producer", MetadataInput, MetadataOutput, 7),
         ],
         "control_entrega": [
+            ("production_reviewer", ProductionReviewInput, ProductionReview, 12),
             ("production_validator", c.WorkInput, ProductionValidation, 8),
             ("production_packager", c.WorkInput, DeliveryManifest, 8),
         ],
@@ -87,7 +89,7 @@ def catalog() -> list[AgentSpec]:
                     output_type,
                     milestone,
                     contract_version=3
-                    if agent_id == "packaging_producer"
+                    if agent_id in ("packaging_producer", "validator", "claim_auditor")
                     else 2
                     if agent_id
                     in (
@@ -110,7 +112,7 @@ def catalog() -> list[AgentSpec]:
                     execution="local"
                     if agent_id.startswith("coordinador_")
                     or department == "audio"
-                    or department == "control_entrega"
+                    or (department == "control_entrega" and agent_id != "production_reviewer")
                     or agent_id == "visual_asset_producer"
                     else "model",
                 )

@@ -5,7 +5,9 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from dotenv import dotenv_values
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, Field, SecretStr
+
+from produccion.provider_config import RoleModel, load_roles
 
 OPENAI_MODEL_FIELDS = {
     "idea_producer": "openai_model_idea_producer",
@@ -23,6 +25,7 @@ MODEL_SETTING_FIELDS = {
     *OPENAI_MODEL_FIELDS.values(),
     "openai_model_image_generator",
     "elevenlabs_model_id",
+    "production_review_model",
 }
 
 
@@ -32,6 +35,8 @@ def system_root() -> Path:
 
 
 class Settings(BaseModel):
+    role_models: dict[str, RoleModel] = Field(default_factory=dict)
+    gemini_api_key: SecretStr | None = None
     channel_name: str | None = None
     openai_api_key: SecretStr | None = None
     openai_model_idea_producer: str | None = None
@@ -48,6 +53,7 @@ class Settings(BaseModel):
     elevenlabs_api_key: SecretStr | None = None
     elevenlabs_voice_id: str | None = None
     elevenlabs_model_id: str | None = None
+    production_review_model: str | None = None
 
     @classmethod
     def load(cls, root: Path, environ: Mapping[str, str] | None = None) -> "Settings":
@@ -55,18 +61,26 @@ class Settings(BaseModel):
         models = dotenv_values(root / ".env_modelos", interpolate=False)
         process = os.environ if environ is None else environ
         return cls(
+            role_models=load_roles(OPENAI_MODEL_FIELDS, models, process),
             **{
                 field: (
-                    process.get(field.upper())
-                    or (models if field in MODEL_SETTING_FIELDS else secrets).get(field.upper())
+                    process.get(
+                        field.upper(),
+                        (models if field in MODEL_SETTING_FIELDS else secrets).get(field.upper()),
+                    )
                     or ""
                 ).strip()
                 or None
                 for field in cls.model_fields
+                if field != "role_models"
             }
         )
 
     def model_for(self, agent_id: str) -> str:
+        if agent_id == "production_reviewer":
+            return self.production_review_model or self.model_for("validator")
+        if agent_id in self.role_models:
+            return self.role_models[agent_id].model
         try:
             field = OPENAI_MODEL_FIELDS[agent_id]
         except KeyError:
@@ -75,3 +89,10 @@ class Settings(BaseModel):
         if not model:
             raise ValueError(f"Configura {field.upper()} para usar {agent_id}.")
         return model
+
+    def provider_for(self, agent_id: str) -> str:
+        if agent_id == "production_reviewer":
+            return "gemini"
+        if agent_id not in OPENAI_MODEL_FIELDS:
+            raise ValueError("Rol sin proveedor LLM integrado.")
+        return self.role_models[agent_id].provider if agent_id in self.role_models else "openai"
