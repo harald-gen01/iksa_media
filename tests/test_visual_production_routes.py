@@ -1,10 +1,14 @@
 """Las tres familias visuales conservan métodos de producción incompatibles."""
 
+import json
+from types import SimpleNamespace
+
 import pytest
 
 from produccion.agents.contracts import Visual
 from produccion.domain.visual import VisualPlan
 from produccion.domain.visual_assets import VisualAssets, VisualReview, VisualReviewChecks
+from produccion.orchestration.production_targets import visual_author_revision
 from produccion.orchestration.visual_review import VisualReviewCoordinator
 
 
@@ -53,6 +57,16 @@ def test_prepare_assigns_exclusive_production_routes(visual_project):
     assert explanation.prompt is None and "42" in explanation.render_spec
     assert evidence.acquisition == "source_only"
     assert evidence.prompt is evidence.render_spec is None
+
+
+@pytest.mark.parametrize("route,expected", [("deterministic_render", True), ("source_only", False)])
+def test_visual_review_routes_correction_to_its_author(route, expected):
+    target = SimpleNamespace(
+        kind="image",
+        target_id="visual_003",
+        material=json.dumps({"resource": {"acquisition": route}}),
+    )
+    assert visual_author_revision(target) is expected
 
 
 def test_current_schema_rejects_legacy_generic_generation(visual_project):

@@ -1,5 +1,7 @@
 """Ejecutar texto con reserva y recibo recuperable ligados a entradas exactas."""
 
+import json
+
 from produccion.agents.contracts import AgentResult
 from produccion.domain.automation import AutomationFailure
 from produccion.domain.fingerprints import fingerprint
@@ -15,12 +17,19 @@ def source_inaccessible(result):
 
 
 def consumption_resource_key(state, request):
+    correction = request.input.get("production_review")
+    correction_scope = None
+    if request.agent_id == "visual_producer" and correction:
+        cause = json.loads(correction["content"])["input"]["resource_key"]
+        if cause != request.agent_id:
+            correction_scope = cause
     return fingerprint(
         {
             "project": str(state.project_id),
             "cycle": state.editorial_cycle,
             "role": request.agent_id,
             "instruction_sha256": request.instruction_sha256,
+            **({"correction_scope": correction_scope} if correction_scope else {}),
             **(
                 {"resource": request.input["resource_key"]}
                 if request.agent_id == "production_reviewer"

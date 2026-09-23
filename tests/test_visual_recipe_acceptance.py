@@ -7,6 +7,7 @@ from PIL import Image, ImageChops
 
 from produccion.agents.executor import SimulatedExecutor
 from produccion.integrations.production_render import explanation_card
+from produccion.integrations.recipe_render import render_recipe
 from produccion.orchestration.engine import WorkflowEngine
 
 
@@ -38,3 +39,63 @@ def test_explanation_card_renders_title_and_body_as_separate_layers():
         assert 300 <= occupied[1] < occupied[3] <= 780
         assert difference.crop((100, 480, 1500, 590)).getbbox()
         assert difference.crop((100, 600, 1500, 720)).getbbox()
+
+
+def test_card_uses_exact_fact_for_validation_without_printing_it_twice():
+    url = "https://example.com/report"
+    fact = "En 2025, 49% vivía con un padre."
+    spec = {
+        "recipe": {
+            "kind": "card",
+            "title": "49%",
+            "body": "vivía con un padre.",
+            "unit": "",
+            "points": [],
+        },
+        "brief": {
+            "fuentes": [{"source_id": "s1", "url": url}],
+            "datos_brutales": [{"statement": fact, "source_ids": ["s1"]}],
+        },
+        "source_url": url,
+        "fact": fact,
+    }
+    assert render_recipe(spec) == explanation_card("49%", "vivía con un padre.", source=url)
+
+
+def test_numeric_card_title_is_visibly_dominant():
+    raw = explanation_card("49%", "seis puntos porcentuales más", source="https://example.com")
+    with Image.open(io.BytesIO(raw)) as image:
+        background = Image.new("RGB", image.size, image.getpixel((0, 0)))
+        difference = ImageChops.difference(image, background)
+        title = difference.crop((100, 400, 700, 580)).getbbox()
+        footer = difference.crop((100, 1000, 900, 1080)).getbbox()
+        assert title and title[3] - title[1] >= 70
+        assert footer
+
+
+def test_bar_units_stay_with_values_without_a_loose_badge():
+    url = "https://example.com/report"
+    fact = "Grupo A: 63%; Grupo B: 73%."
+    spec = {
+        "recipe": {
+            "kind": "bars",
+            "title": "Comparación",
+            "body": "",
+            "unit": "%",
+            "points": [
+                {"label": "Grupo A", "value": 63, "display": "63%", "source_excerpt": fact},
+                {"label": "Grupo B", "value": 73, "display": "73%", "source_excerpt": fact},
+            ],
+        },
+        "brief": {
+            "fuentes": [{"source_id": "s1", "url": url}],
+            "datos_brutales": [{"statement": fact, "source_ids": ["s1"]}],
+        },
+        "source_url": url,
+        "fact": fact,
+    }
+    with Image.open(io.BytesIO(render_recipe(spec))) as opened:
+        image = opened.convert("RGB")
+        background = Image.new("RGB", image.size, image.getpixel((0, 0)))
+        difference = ImageChops.difference(image, background)
+        assert difference.crop((1650, 900, 1920, 1080)).getbbox() is None

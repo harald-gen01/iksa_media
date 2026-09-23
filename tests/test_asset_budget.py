@@ -1,5 +1,4 @@
 """Reservas binarias: recuperación, cuota y resultados inciertos sin red."""
-
 from types import SimpleNamespace
 
 import pytest
@@ -88,8 +87,11 @@ def test_image_quota_blocks_before_generation(tmp_path):
 def test_uncertain_image_blocks_even_explicit_retry(tmp_path):
     engine, state, images, jobs, spec = setup_job(tmp_path)
     images.fail = True
-    with pytest.raises(AutomationFailure):
+    with pytest.raises(AutomationFailure) as first_error:
         jobs.run(state, spec, "real")
+    assert first_error.value.block.attempt_id
+    assert "RuntimeError" in str(first_error.value)
+    assert "SECRET" not in str(first_error.value)
     for _ in range(2):
         with pytest.raises(AutomationFailure) as error:
             jobs.run(engine.store.load(state.root), spec, "real", retry=True)
@@ -98,10 +100,26 @@ def test_uncertain_image_blocks_even_explicit_retry(tmp_path):
     assert images.calls == 1
 
 
+def test_http_4xx_releases_image_reservation_with_evidence(tmp_path):
+    _, state, images, jobs, spec = setup_job(tmp_path)
+    RejectedRequest = type("RejectedRequest", (RuntimeError,), {"status_code": 400})
+    images.generate = lambda prompt: (_ for _ in ()).throw(RejectedRequest("SECRET"))
+    with pytest.raises(AutomationFailure) as error:
+        jobs.run(state, spec, "real")
+    attempt = load_ledger(jobs.store.load(state.root)).attempts[-1]
+    assert error.value.block.code == "OUTPUT_REJECTED"
+    assert attempt.status == "not_sent"
+    assert attempt.resolved_by == "visual_asset_producer"
+    assert "SECRET" not in str(error.value)
+
+
 def test_only_local_renderers_have_cache_identity():
     assert renderer_identity("source_only") == {"renderer_version": "pdf-evidence-crop-v5"}
     assert renderer_identity("deterministic_render") == {
         "renderer_version": "declarative-render-v2"
+    }
+    assert renderer_identity("deterministic_render", "bars") == {
+        "renderer_version": "declarative-bars-v3"
     }
     assert renderer_identity("narrative_generation") == {}
 

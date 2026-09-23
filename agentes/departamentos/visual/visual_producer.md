@@ -59,6 +59,9 @@ Cuando exista un dato importante, mostrar la fuente y enfatizar el dato mediante
 
 La evidencia se adquiere de su fuente exacta y solo puede recibir recorte,
 resaltado, encuadre o rotulación determinísticos. Nunca se recrea con IA.
+En producción automática, usar `Evidencia real` únicamente cuando la URL aprobada
+apunte directamente a un PDF o una imagen. Una fuente HTML puede sustentar un
+`Visual explicativo` determinístico, pero no se presenta como captura visual.
 La descripción de un recurso de evidencia debe poder construirse completa y
 exclusivamente con esa `Fuente requerida`. No pedir escenas secundarias, fotografías,
 fondos, personas, productos ni otros componentes ausentes de la fuente. Si la idea

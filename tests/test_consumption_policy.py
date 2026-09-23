@@ -1,5 +1,6 @@
 """Límites acumulados y registro inmutable de reservas económicas."""
 
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -84,3 +85,22 @@ def test_instruction_revision_starts_a_new_consumption_lineage(tmp_path, monkeyp
     request.instruction_sha256 = "b" * 64
     new = consumption_resource_key(state, request)
     assert old != new
+
+
+def test_visual_correction_uses_its_target_consumption_lineage(tmp_path, monkeypatch):
+    engine, root, _ = real_editorial(tmp_path, monkeypatch)
+    state = engine.store.load(root)
+    request = SimpleNamespace(
+        agent_id="visual_producer",
+        instruction_sha256="a" * 64,
+        input={},
+    )
+    general = consumption_resource_key(state, request)
+    request.input["production_review"] = {
+        "content": json.dumps({"input": {"resource_key": "image:visual_003"}})
+    }
+    visual = consumption_resource_key(state, request)
+    request.input["production_review"]["content"] = json.dumps(
+        {"input": {"resource_key": "image:visual_008"}}
+    )
+    assert general != visual != consumption_resource_key(state, request)

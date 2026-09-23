@@ -1,7 +1,12 @@
 """Entregar diagnósticos al autor conservando las entradas de cada versión."""
 
 from produccion.orchestration.departments import read_input
-from produccion.orchestration.production_targets import TEXT_FIELDS, review_targets, thumbnail_id
+from produccion.orchestration.production_targets import (
+    TEXT_FIELDS,
+    review_targets,
+    thumbnail_id,
+    visual_author_revision,
+)
 from produccion.storage.authorization import artifact_document
 from produccion.storage.production_reviews import (
     current_review,
@@ -24,7 +29,11 @@ def rejected_target(state, role):
     key = getattr(state, TEXT_FIELDS[role])
     candidates = [targets[key]] if key in targets else []
     if role == "visual_producer":
-        candidates += [t for t in targets.values() if t.resource_key.startswith("prompt:")]
+        candidates += [
+            target
+            for target in targets.values()
+            if target.resource_key.startswith("prompt:") or visual_author_revision(target)
+        ]
     for target in candidates:
         review = current_review(state, target)
         if review and review.verdict == "CORREGIR":

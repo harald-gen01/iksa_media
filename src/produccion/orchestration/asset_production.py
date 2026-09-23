@@ -19,6 +19,7 @@ def produce_asset(spec, mode, generator, state, services):
         output = thumbnail(
             source,
             spec["copy"],
+            highlight=spec.get("highlight"),
             flat_institution=any(
                 "institucional" in element.casefold() for element in spec["thumbnail_elements"]
             ),
@@ -57,7 +58,11 @@ def produce_asset(spec, mode, generator, state, services):
             "locator": "Dato literal del brief",
         }
     original = generator.generate(spec["prompt"])
-    output = thumbnail(original, spec["copy"]) if route == "thumbnail" else png(landscape(original))
+    output = (
+        thumbnail(original, spec["copy"], highlight=spec.get("highlight"))
+        if route == "thumbnail"
+        else png(landscape(original))
+    )
     return output, original, {
         **details,
         "model": generator.model,

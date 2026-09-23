@@ -58,14 +58,14 @@ def render_recipe(spec):
     recipe = RenderRecipe.model_validate(spec["recipe"])
     validate_recipe(recipe, spec["brief"], spec.get("source_url"), spec.get("fact"))
     if recipe.kind == "card":
-        return explanation_card(recipe.title, recipe.body, spec.get("fact"), spec.get("source_url"))
+        return explanation_card(recipe.title, recipe.body, source=spec.get("source_url"))
     from produccion.visual_render import Bar, BarComparison, render_bar_comparison
 
     comparison = BarComparison(
         kicker="",
         title=recipe.title,
         bars=[Bar(label=p.label, value=p.value, display=p.display) for p in recipe.points],
-        highlight=recipe.body or recipe.unit,
+        highlight=recipe.body,
         source=spec["source_url"],
     )
     with tempfile.TemporaryDirectory(prefix="produccion-render-") as directory:

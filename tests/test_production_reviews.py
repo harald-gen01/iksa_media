@@ -5,10 +5,14 @@ from types import SimpleNamespace
 import pytest
 from production_helpers import production_flow
 
-from produccion.integrations.thumbnail_prompt import thumbnail_background_prompt
+from produccion.integrations.thumbnail_prompt import (
+    thumbnail_background_prompt,
+    thumbnail_highlight,
+)
 from produccion.orchestration.production_targets import (
     prompt_review_required,
     review_targets,
+    text_review_resource_key,
     thumbnail_resource_key,
 )
 from produccion.storage.authorization import artifact_document
@@ -79,10 +83,12 @@ def test_rejected_image_keeps_original_response_and_review(tmp_path):
     assert state.automation.status == "complete"
     assert executor.calls["image:visual_001"] == 2
     assert rejection_count(state, "image:visual_001") == 1
-    assert not any(
+    assert any(
         request.agent_id == "visual_producer" and request.input.get("production_review")
         for request in executor.requests
     )
+    plan_target = review_targets(state)[state.active_visual_plan_id]
+    assert plan_target.resource_key == "visual_producer:image:visual_001"
     assert engine.store.verify(root)[1] == []
 
 
@@ -105,9 +111,14 @@ def test_three_thumbnail_rejections_create_packaging_v2(tmp_path):
 
 
 def test_thumbnail_prompt_never_forwards_copy_or_layout_commands():
-    option = {"thumbnail_elements": ["padres mayores", "hijo adulto", "cartera"]}
-    prompt = thumbnail_background_prompt(option)
-    assert "padres mayores" in prompt and "Sin texto" in prompt
+    option = {
+        "thumbnail_elements": ["padres mayores", "hijo adulto", "Texto: RESCATE"],
+        "thumbnail_spec": 'Resaltar “RESCATE” en amarillo.',
+    }
+    prompt = thumbnail_background_prompt(option, ["Miniaturas: texto enorme y fondo oscuro."])
+    assert "padres mayores" in prompt and "Sin texto" in prompt and "RESCATE" not in prompt
+    assert "texto enorme y fondo oscuro" in prompt
+    assert thumbnail_highlight(option) == "RESCATE"
 
 
 def test_existing_thumbnail_keeps_legacy_review_lineage(monkeypatch):
@@ -117,3 +128,19 @@ def test_existing_thumbnail_keeps_legacy_review_lineage(monkeypatch):
         lambda *_: {"input": {"resource_key": "thumbnail"}},
     )
     assert thumbnail_resource_key(state, "miniatura_v001") == "thumbnail"
+
+
+def test_visual_plan_inherits_rejected_asset_review_lineage(monkeypatch):
+    state = SimpleNamespace()
+    documents = {
+        "plan_visual_v005": {"production_feedback_id": "revision_visual_003"},
+        "revision_visual_003": {"input": {"resource_key": "image:visual_003"}},
+    }
+    monkeypatch.setattr(
+        "produccion.orchestration.production_targets.artifact_document",
+        lambda _, key: documents[key],
+    )
+    assert (
+        text_review_resource_key(state, "visual_producer", "plan_visual_v005")
+        == "visual_producer:image:visual_003"
+    )

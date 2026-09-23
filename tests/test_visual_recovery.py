@@ -1,10 +1,23 @@
 """Interrupciones, obsolescencia y transporte explícito sin llamadas remotas."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from produccion.agents.executor import SimulatedExecutor
 from produccion.orchestration.engine import WorkflowEngine
+from produccion.orchestration.production_coordinator import ProductionCoordinator
 from produccion.storage.project_store import ProjectStore
+
+
+def test_commercial_coordinator_replans_after_instruction_change():
+    coordinator = ProductionCoordinator.__new__(ProductionCoordinator)
+    coordinator.audio = SimpleNamespace(next_action=lambda *_: None)
+    coordinator.assets = SimpleNamespace(
+        visual=SimpleNamespace(plan_requires_revision=lambda _: True)
+    )
+    state = SimpleNamespace(production_e_started=True, active_visual_plan_id="plan_visual_v001")
+    assert coordinator.next_action(state, "real") == ("autor", "visual_producer")
 
 
 def test_response_saved_before_commit_reused(audio_project, monkeypatch):

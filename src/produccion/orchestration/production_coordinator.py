@@ -12,8 +12,10 @@ from produccion.orchestration.production_targets import (
     prompt_review_required,
     review_targets,
     thumbnail_id,
+    visual_author_revision,
 )
 from produccion.orchestration.production_visual_review import register_visual_review
+from produccion.orchestration.renderer_refresh import needs_renderer_refresh, refresh_renderers
 from produccion.storage.authorization import artifact_document
 from produccion.storage.files import file_lock
 from produccion.storage.production_reviews import current_review, require_review_budget
@@ -34,7 +36,7 @@ class ProductionCoordinator:
             require_review_budget(state, target.resource_key)
             if target.resource_key in TEXT_FIELDS:
                 return "autor", target.resource_key
-            if target.kind == "text":
+            if target.kind == "text" or visual_author_revision(target):
                 return "autor", "visual_producer"
             return "producir", target.target_id
         return None
@@ -45,15 +47,21 @@ class ProductionCoordinator:
         audio = self.audio.next_action(state, mode, retry)
         if audio:
             return "audio", audio
-        targets = review_targets(state)
         key = state.active_visual_plan_id
-        if not key or correction_required(state, "visual_producer"):
+        if (
+            not key
+            or self.assets.visual.plan_requires_revision(state)
+            or correction_required(state, "visual_producer")
+        ):
             return "autor", "visual_producer"
+        targets = review_targets(state)
         action = self._review_action(state, targets[key])
         if action:
             return action
         if not state.active_visual_assets_id:
             return "preparar", "visuales"
+        if needs_renderer_refresh(self.assets.visual, state):
+            return "refrescar_renderers", "visuales"
         manifest = artifact_document(state, state.active_visual_assets_id)
         for resource in manifest["resources"]:
             key = f"prompt_{manifest['plan_id']}_{resource['visual_id']}"
@@ -112,6 +120,8 @@ class ProductionCoordinator:
             return self.assets.visual.prepare(root)
         if kind == "prompts":
             return self.assets.prompts(root)
+        if kind == "refrescar_renderers":
+            return refresh_renderers(self.assets.visual, root)
         if kind == "registrar_revision":
             state = self.engine.store.load(root)
             entry = review_targets(state)[target]

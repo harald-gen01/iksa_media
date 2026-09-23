@@ -41,8 +41,8 @@ recorte, resaltado, encuadre y rotulación determinísticos.
 Su dato exacto debe ser demostrable íntegramente por la única fuente declarada; no
 puede fusionar hechos procedentes de URLs distintas.
 
-El renderer automático centra como conjunto las capas de una placa explicativa y
-no repite la unidad de una comparación de barras. La evidencia PDF localiza la
+El renderer automático centra como conjunto las capas de una placa explicativa;
+en barras integra la unidad en cada valor y no añade una insignia de unidad. La evidencia PDF localiza la
 banda de cifras y, cuando el plan pide gráfica, tabla, serie, renglón o recorte,
 prefiere la aparición documental inferior de un valor repetido antes que la prosa
 introductoria. El cuadro 16:9 conserva proporción, reserva un pie oscuro y escribe

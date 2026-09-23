@@ -5,7 +5,10 @@ from produccion.storage.authorization import artifact_document
 from produccion.storage.project_store import ProjectStore
 
 
-def prior_thumbnail_receipt(state, target_id, output_sha256):
+def prior_thumbnail_receipt(state, target_id, review):
+    if not review["checks"]["alignment"]:
+        return None
+    output_sha256 = state.artifacts[target_id].sha256
     for artifact_id, artifact in reversed(state.artifacts.items()):
         if artifact.kind != "asset_response":
             continue

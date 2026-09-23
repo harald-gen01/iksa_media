@@ -19,6 +19,22 @@ def prompt_review_required(resource):
     return resource["acquisition"] in ("generation", "narrative_generation")
 
 
+def visual_author_revision(target):
+    if target.kind != "image" or not target.target_id.startswith("visual_"):
+        return False
+    resource = json.loads(target.material)["resource"]
+    return resource["acquisition"] in ("deterministic_render", "narrative_generation")
+
+
+def text_review_resource_key(state, role, artifact_id):
+    document = artifact_document(state, artifact_id)
+    feedback_id = document.get("production_feedback_id")
+    if role != "visual_producer" or not feedback_id:
+        return role
+    cause = artifact_document(state, feedback_id)["input"]["resource_key"]
+    return role if cause == role else f"{role}:{cause}"
+
+
 def thumbnail_id(state):
     if not state.active_packaging_id:
         return None
@@ -48,7 +64,7 @@ def review_targets(state):
             targets[key] = ProductionReviewInput(
                 target_id=key,
                 target_sha256=ref.sha256,
-                resource_key=role,
+                resource_key=text_review_resource_key(state, role, key),
                 kind="text",
                 material=json.dumps(artifact_document(state, key)["output"], ensure_ascii=False),
                 context=context,

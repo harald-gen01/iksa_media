@@ -6,10 +6,13 @@ from produccion.domain.automation import AutomationFailure
 from produccion.domain.layout import contained_path
 from produccion.domain.visual_assets import VisualReceipt
 from produccion.integrations.renderer_versions import renderer_identity
-from produccion.integrations.thumbnail_prompt import thumbnail_background_prompt
+from produccion.integrations.thumbnail_prompt import (
+    thumbnail_background_prompt,
+    thumbnail_highlight,
+)
 from produccion.orchestration.asset_jobs import AssetJobs
 from produccion.orchestration.production_targets import thumbnail_resource_key
-from produccion.orchestration.thumbnail_reuse import prior_thumbnail_receipt
+from produccion.orchestration.thumbnail_reuse import prior_thumbnail_receipt as reusable_thumbnail
 from produccion.orchestration.visual import VisualCoordinator
 from produccion.storage.asset_publication import publish_asset
 from produccion.storage.authorization import artifact_document
@@ -109,18 +112,15 @@ class AutomaticAssets:
         )
         if thumbnail:
             packaging = artifact_document(state, state.active_packaging_id)
-            primary = packaging["output"]["primary"]
-            source_receipt = (
-                prior_thumbnail_receipt(state, target_id, state.artifacts[target_id].sha256)
-                if previous
-                else None
-            )
+            primary, rules = packaging["output"]["primary"], state.channel_profile.editorial_rules
+            source_receipt = reusable_thumbnail(state, target_id, previous) if previous else None
             return {
                 **common,
                 "route": "thumbnail_recomposition" if source_receipt else "thumbnail",
                 "packaging_sha256": state.artifacts[state.active_packaging_id].sha256,
                 "copy": primary["thumbnail_text"],
-                "prompt": thumbnail_background_prompt(primary),
+                "highlight": thumbnail_highlight(primary),
+                "prompt": thumbnail_background_prompt(primary, rules),
                 "thumbnail_elements": primary["thumbnail_elements"],
                 "source_receipt": source_receipt,
             }
@@ -130,7 +130,9 @@ class AutomaticAssets:
         visual = next(v for v in plan.plan.visuals if v.visual_id == target_id)
         return {
             **common,
-            **renderer_identity(resource.acquisition),
+            **renderer_identity(
+                resource.acquisition, visual.render_recipe.kind if visual.render_recipe else None
+            ),
             "route": resource.acquisition,
             "plan_sha256": assets.plan_sha256,
             "prompt": (

@@ -1,8 +1,11 @@
 """El renderer usa datos literales, resolución fija y escrituras no destructivas."""
 
+import io
+
 import pytest
 from PIL import Image
 
+from produccion.integrations.production_render import card, thumbnail
 from produccion.visual_render import BarComparison, render_bar_comparison
 
 
@@ -37,3 +40,9 @@ def test_renderer_rejects_overwrite_and_invalid_bar_count(tmp_path):
     data["bars"] = data["bars"][:1]
     with pytest.raises(ValueError):
         BarComparison.model_validate(data)
+
+
+def test_thumbnail_highlight_is_composed_locally():
+    raw = thumbnail(card("Fondo"), "¿APOYO O RESCATE?", highlight="RESCATE")
+    with Image.open(io.BytesIO(raw)).convert("RGB") as image:
+        assert (255, 209, 102) in image.get_flattened_data()

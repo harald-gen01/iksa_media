@@ -30,7 +30,7 @@ class BarComparison(Record):
     kicker: str = ""
     title: Text
     bars: list[Bar] = Field(min_length=2, max_length=2)
-    highlight: Text
+    highlight: str = ""
     source: Text
 
 
@@ -78,17 +78,18 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
         0.08, 0.79, fill(spec.title, 52), color="#f2f0ea", fontsize=31,
         fontweight="bold", va="top", linespacing=1.05,
     )
-    figure.text(
-        0.92,
-        0.075,
-        spec.highlight,
-        ha="right",
-        va="center",
-        color="#8ab9ff",
-        fontsize=19,
-        fontweight="bold",
-        bbox={"boxstyle": "round,pad=0.45", "facecolor": "#16253a", "edgecolor": "none"},
-    )
+    if spec.highlight:
+        figure.text(
+            0.92,
+            0.075,
+            spec.highlight,
+            ha="right",
+            va="center",
+            color="#8ab9ff",
+            fontsize=19,
+            fontweight="bold",
+            bbox={"boxstyle": "round,pad=0.45", "facecolor": "#16253a", "edgecolor": "none"},
+        )
     figure.text(0.08, 0.075, fill(spec.source, 70), color="#778391", fontsize=10)
     try:
         figure.savefig(temporary, dpi=120, facecolor=figure.get_facecolor(), metadata={})

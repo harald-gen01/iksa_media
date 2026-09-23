@@ -37,6 +37,23 @@ producirán ni serán requisito comercial.
 
 ## Progress
 
+- [x] 2026-09-22 — Separar el linaje económico de correcciones visuales por
+  recurso causal (`visual_producer:image:visual_NNN`) y reanudar el plan v5 sin
+  ampliar ni reiniciar la política de consumo. La regresión dirigida cerró con
+  37 pruebas y Ruff; el proyecto real resuelve `plan_visual_v005` como
+  `visual_producer:image:visual_003`, conserva política v1 con límite 3 y verifica
+  con cero errores. Con autorización posterior del usuario, una sola llamada de
+  Gemini revisó y aprobó el plan v5; consumo Gemini quedó en 16/150 y la siguiente
+  acción es `preparar:visuales`.
+- [x] 2026-09-22 — Hacer que el corredor comercial regenere un plan visual cuando
+  cambia el contrato de Visual Producer y prohibir evidencia `source_only` desde
+  HTML. Enrutar además los rechazos de escenas y placas al Visual Producer con el
+  diagnóstico, en vez de repetir un renderer que no puede cambiar la receta. La
+  placa local dejó de imprimir `exact_fact` como tercera capa duplicada, da escala
+  dominante a títulos numéricos y elevó la procedencia a 18 px. La regresión
+  dirigida cerró con 19 pruebas, Ruff y diff correctos; el proyecto
+  `finanzas_amor_hijos` conservó Investigación, Editorial y audio, generó el plan
+  v5 y quedó íntegro ante el límite de revisiones de su política.
 - [x] 2026-09-15 — Endurecer la producción visual a partir del piloto: placas
   explicativas con composición vertical adaptable, barras sin unidad duplicada,
   evidencia documental legible con procedencia visible y regresiones que midan
@@ -233,6 +250,24 @@ producirán ni serán requisito comercial.
 
 ## Surprises & Discoveries
 
+- 2026-09-22: Un plan comercial aceptó páginas HTML aprobadas como `Evidencia
+  real`; la adquisición documental las recuperó correctamente, pero el renderer
+  las rechazó porque solo PDF e imagen pueden convertirse en evidencia visual.
+  El motor general detectaba instrucciones visuales obsoletas, pero el coordinador
+  comercial de Producción no consultaba esa señal antes de seguir con recursos.
+- 2026-09-22: Una placa determinística rechazada volvió al renderer con la misma
+  receta y produjo bytes idénticos. El diagnóstico debe regresar al Visual
+  Producer; después de hacerlo, el plan v5 agotó correctamente el límite económico
+  de tres revisiones antes de otra llamada a Gemini.
+- 2026-09-22: El plan v5 había corregido el contenido de `visual_003`, pero el
+  renderer todavía imprimía el `exact_fact` completo como tercera capa. Además,
+  un título numérico usaba la misma escala editorial de cualquier título y la URL
+  permanecía en 16 px. La vista previa local permitió cerrar esos riesgos sin
+  registrar el PNG ni consumir proveedores.
+- 2026-09-22: `production_feedback_id` ya conservaba en el plan v5 la revisión
+  causal de `visual_003`; faltaba usarla al construir las claves económicas del
+  autor y del revisor. La procedencia existente permitió corregir la granularidad
+  sin migrar manifiestos ni reinterpretar recibos históricos.
 - 2026-09-15: La inspección humana del piloto encontró fallas que habían pasado
   contrato y revisión: el recortador de PDF solo conocía una banda vertical de
   cifras, las placas usaban coordenadas superiores fijas y las barras reutilizaban
@@ -399,6 +434,21 @@ producirán ni serán requisito comercial.
 
 ## Decision Log
 
+- 2026-09-22: Una nueva versión del plan causada por el rechazo de un PNG o prompt
+  hereda el `resource_key` de ese diagnóstico. Su autor y su revisión independiente
+  comparten un linaje compuesto por rol y recurso causal. Las correcciones generales
+  del plan permanecen en `visual_producer`; ningún recibo histórico se reclasifica.
+- 2026-09-22: Tratar HTML como soporte factual para visuales explicativos y nunca
+  como captura documental. Un cambio de instrucciones de Visual Producer debe
+  abrir una versión nueva del plan también dentro del corredor comercial; las
+  versiones y recursos históricos permanecen para auditoría.
+- 2026-09-22: Enrutar al Visual Producer las correcciones de escenas narrativas y
+  visuales explicativos. Conservar la regeneración local para evidencia PDF, cuyo
+  recortador sí interpreta el número de ronda. No ampliar límites de consumo sin
+  una autorización explícita del usuario.
+- 2026-09-22: Tratar `exact_fact` como prueba de procedencia de una tarjeta, no
+  como contenido adicional que deba imprimirse. Los títulos puramente numéricos
+  reciben 112 px y la procedencia 18 px; ambas reglas se validan antes de consumo.
 - 2026-09-15: Corregir la causa en renderers determinísticos y sus compuertas, no
   mediante instrucciones estéticas adicionales al modelo. La placa calculará el
   bloque completo antes de ubicarlo; una unidad de barras aparecerá una sola vez;
@@ -622,6 +672,17 @@ producirán ni serán requisito comercial.
   como trabajo humano no bloqueante. Fecha: 2026-09-08.
 
 ## Outcomes & Retrospective
+
+Corrección operativa 2026-09-22: el corredor comercial ahora comparte la misma
+compuerta de obsolescencia de instrucciones que el motor general. Esto permite
+replantear automáticamente recursos que una fuente HTML no puede materializar como
+evidencia visual, conservando la fuente para sustentar una placa determinística.
+Los rechazos visuales que requieren cambiar la receta vuelven a su autor. La
+producción real quedó pausada de forma íntegra antes de otra llamada. El linaje
+causal nuevo elimina el `REVISION_LIMIT` compartido sin ampliar la política:
+`plan_visual_v005` se revisó y aprobó bajo `visual_producer:image:visual_003`.
+La placa causante se renderizó en `/tmp` con el plan v5: cifra dominante, una sola
+capa explicativa y URL legible, sin llamadas externas.
 
 Cierre Hito H 2026-09-15: las correcciones manuales del piloto quedaron
 convertidas en comportamiento de origen. Las placas miden y centran el bloque
@@ -1270,6 +1331,41 @@ siendo fuentes canónicas; `requirements.txt` se regenerará al final mediante
 `uv export`, nunca se editará a mano.
 
 ## Revision Notes
+
+- 2026-09-22 — El perfil `Canal principal` avanzó a v2 con una identidad de
+  miniaturas tomada de tres referencias del usuario: composición cinematográfica,
+  contraste oscuro, sujetos recortados, texto condensado dominante y acentos
+  blancos/rojos o amarillos. Packaging debe trasladar esas reglas a su
+  especificación y el prompt local de fondo recibe las reglas del perfil sin
+  enviar el copy al generador. Se produjo una candidata v2 no destructiva para
+  `finanzas_amor_hijos`; el paquete aprobado anterior conserva su integridad.
+
+- 2026-09-22 — El proyecto `finanzas_amor_hijos` alcanzó `READY_FOR_EDIT` con
+  38/38 visuales producidos y verificados. Se corrigió la unidad suelta del
+  renderer de barras mediante `declarative-bars-v3`, invalidación selectiva y
+  una prueba visual. Los HTTP 4xx de imágenes ahora se resuelven como solicitudes
+  rechazadas sin consumir cuota interna. La miniatura dejó de enviar el copy al
+  generador, eliminó una instrucción fija de cartera, distingue fallas de fondo
+  de ajustes locales y compone el término destacado en amarillo. Validación
+  dirigida: 45 pruebas para recuperación visual y 27 para miniatura/transporte.
+
+- 2026-09-22 — La producción real del proyecto `finanzas_amor_hijos` avanzó con
+  el plan visual v5 aprobado hasta 8 de 38 recursos verificados. La solicitud de
+  `visual_009` quedó con resultado externo incierto y sin respuesta binaria;
+  no se repitió. Se añadió al bloqueo el UUID del intento y una clasificación
+  técnica segura del error para que las futuras reconciliaciones no pierdan esa
+  evidencia. Validación dirigida: 42 pruebas; integridad del proyecto correcta.
+
+- 2026-09-22 — Se documentó la recuperación de planes con evidencia HTML, la
+  compuerta comercial para regenerarlos tras un cambio de instrucciones y el
+  retorno de correcciones de escenas/placas a su autor. Se endureció además el
+  renderer de tarjetas contra duplicación y jerarquía insuficiente. Validación
+  dirigida: 19 pruebas; producción real pausada por el límite vigente.
+
+- 2026-09-22 — Se separó la contabilidad de correcciones del plan por recurso
+  causal usando la procedencia ya persistida. Validación dirigida: 37 pruebas y
+  Ruff; el plan v5 dejó de requerir ampliar la política. Una llamada Gemini
+  autorizada lo aprobó después; integridad del proyecto correcta.
 
 - 2026-09-15 — Hito H cerrado: renderers visuales v2/v5, composición adaptable,
   fuente documental visible y contrato de revisión ampliado. Validación final:

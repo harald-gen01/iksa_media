@@ -75,19 +75,40 @@ class AssetJobs:
                 output, source, details = produce_asset(
                     specification, mode, generator, state, self.services
                 )
-            except Exception:
+            except Exception as error:
+                rejected = paid and 400 <= getattr(error, "status_code", 0) < 500
                 if attempt:
-                    settle(self.store, state, attempt.attempt_id, "uncertain")
+                    settle(
+                        self.store,
+                        state,
+                        attempt.attempt_id,
+                        "not_sent" if rejected else "uncertain",
+                        actor="visual_asset_producer" if rejected else None,
+                        reason="El proveedor rechazó la solicitud con HTTP 4xx."
+                        if rejected
+                        else None,
+                    )
                 code = (
-                    "UNKNOWN_EXTERNAL_RESULT"
+                    "OUTPUT_REJECTED"
+                    if rejected
+                    else "UNKNOWN_EXTERNAL_RESULT"
                     if paid
                     else "SOURCE_INACCESSIBLE"
                     if route == "source_only"
                     else "RENDER_SPEC_REQUIRED"
                 )
+                prefix = (
+                    "El proveedor rechazó la solicitud sin devolver imagen. "
+                    if rejected
+                    else "No se obtuvo el recurso; se conserva su procedencia "
+                    "y el primer pendiente. "
+                )
+                status = getattr(error, "status_code", None)
                 raise AutomationFailure(
                     code,
-                    "No se obtuvo el recurso; se conserva su procedencia y el primer pendiente.",
+                    prefix + f"Diagnóstico: {type(error).__name__}"
+                    + (f" HTTP {status}." if status else "."),
+                    attempt_id=str(attempt.attempt_id) if attempt else None,
                 ) from None
             response = self.responses.receive(
                 state.root, response_key, specification, output, source, details

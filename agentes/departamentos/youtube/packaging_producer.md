@@ -25,6 +25,9 @@ Crear una promesa de clic coherente mediante un título y una miniatura que se c
 8. Mantener cada título en 60 caracteres o menos y concentrar su gancho en los primeros 30.
 9. Limitar el texto de miniatura a cuatro palabras y la composición a tres elementos visuales.
 10. Usar lenguaje inmediato y general; evitar jerga, saturación y urgencia no respaldada.
+11. Aplicar literalmente las reglas de estilo de miniatura declaradas en el perfil
+    del canal; describirlas en `thumbnail_spec` para que el productor visual pueda
+    ejecutarlas sin inferir una identidad gráfica genérica.
 
 ## SALIDA OBLIGATORIA
 

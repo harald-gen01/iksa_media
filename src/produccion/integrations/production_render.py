@@ -1,6 +1,7 @@
 """Composición local de placas, miniaturas y evidencia; los datos son literales."""
 
 import io
+import re
 from textwrap import wrap
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -76,7 +77,8 @@ def explanation_card(title, body, fact=None, source=None):
     body_lines = wrap(body, 52) if body else []
     if len(title_lines) > 3 or len(body_lines) > 6:
         raise ValueError("El título o cuerpo excede la composición de la placa.")
-    kicker_font, title_font, body_font = font(38), font(64), font(42)
+    numeric_title = re.fullmatch(r"\s*\d+(?:[.,]\d+)?\s*%?\s*", title)
+    kicker_font, title_font, body_font = font(38), font(112 if numeric_title else 64), font(42)
     title_text, body_text = "\n".join(title_lines), "\n".join(body_lines)
     title_box = draw.multiline_textbbox((0, 0), title_text, font=title_font, spacing=14)
     body_box = draw.multiline_textbbox((0, 0), body_text, font=body_font, spacing=14)
@@ -101,11 +103,11 @@ def explanation_card(title, body, fact=None, source=None):
             (110, 845), "\n".join(fact_lines), font=font(30), fill="#ffd166", spacing=7
         )
     if source:
-        draw.text((110, 1030), source[:160], font=font(16), fill="#c0cbd5")
+        draw.text((110, 1025), source[:160], font=font(18), fill="#c0cbd5")
     return png(image)
 
 
-def thumbnail(background, copy, *, flat_institution=False):
+def thumbnail(background, copy, *, flat_institution=False, highlight=None):
     image = landscape(background)
     draw = ImageDraw.Draw(image)
     if flat_institution:
@@ -114,6 +116,9 @@ def thumbnail(background, copy, *, flat_institution=False):
         draw.rectangle((1450, 410, 1750, 590), fill="#111820")
         draw.rectangle((1400, 590, 1800, 635), fill="#111820")
     lines = wrap(copy, 16)
+    if highlight and copy.casefold().rstrip("?¿!¡. ").endswith(highlight.casefold()):
+        prefix = copy[: copy.casefold().rfind(highlight.casefold())].strip()
+        lines = [line for line in (prefix, copy[len(prefix) :].strip()) if line]
     size = 112
     while size > 42 and (
         any(draw.textlength(line, font=font(size)) > 1650 for line in lines)
@@ -123,13 +128,10 @@ def thumbnail(background, copy, *, flat_institution=False):
     if (size + 16) * len(lines) > 180:
         raise ValueError("El copy no cabe de forma legible en la miniatura.")
     draw.rounded_rectangle((80, 35, 1840, 245), radius=24, fill="#101820")
-    bounds = draw.multiline_textbbox((0, 0), "\n".join(lines), font=font(size), spacing=8)
-    width, height = bounds[2] - bounds[0], bounds[3] - bounds[1]
-    draw.multiline_text(
-        ((1920 - width) / 2, 140 - height / 2),
-        "\n".join(lines),
-        font=font(size),
-        fill="white",
-        spacing=8,
-    )
+    height = (size + 8) * len(lines)
+    for index, line in enumerate(lines):
+        width = draw.textlength(line, font=font(size))
+        color = "#ffd166" if highlight and highlight.casefold() in line.casefold() else "white"
+        draw.text(((1920 - width) / 2, 140 - height / 2 + index * (size + 8)),
+                  line, font=font(size), fill=color)
     return png(image)

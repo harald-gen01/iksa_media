@@ -40,7 +40,12 @@ La composición determinística debe cumplir además estas invariantes visibles:
 
 - una placa calcula la altura conjunta de kicker, título y cuerpo y centra ese
   bloque en el área útil; no usa coordenadas superiores fijas;
-- una gráfica de barras muestra la unidad una sola vez fuera de los valores;
+- `exact_fact` valida la receta contra la fuente, pero no se imprime de nuevo
+  debajo de título y cuerpo ni crea una tercera capa duplicada;
+- un título formado únicamente por una cifra usa una escala claramente dominante
+  sobre el cuerpo, y la procedencia usa un tamaño mínimo legible a 1920×1080;
+- una gráfica de barras integra la unidad en cada valor y no añade símbolos,
+  unidades ni insignias sueltas fuera de los valores;
 - una evidencia ocupa el ancho útil sin deformarse, conserva título, categorías
   y valores necesarios, y muestra `Fuente:` con la URL exacta en un pie legible;
 - una página completa reducida hasta volver ilegible el dato no es una entrega

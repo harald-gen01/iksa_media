@@ -35,7 +35,8 @@ def rejection_count(state, resource_key):
             continue
         doc = artifact_document(state, key)
         same_resource = doc["input"]["resource_key"] == resource_key
-        author = profile.roles.get(resource_key) if profile else None
+        author_role = resource_key.split(":", 1)[0]
+        author = profile.roles.get(author_role) if profile else None
         target_doc = (
             artifact_document(state, doc["input"]["target_id"])
             if same_resource and author and doc["input"]["target_id"] in state.artifacts

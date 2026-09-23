@@ -12,6 +12,7 @@ from produccion.domain.layout import absolute_root
 from produccion.domain.visual_assets import VisualReceipt, VisualReview
 from produccion.evidence_render import EvidenceComposition, compose_evidence
 from produccion.orchestration.engine import WorkflowEngine
+from produccion.orchestration.renderer_refresh import refresh_renderers
 from produccion.orchestration.visual import VisualCoordinator
 from produccion.orchestration.visual_review import VisualReviewCoordinator
 from produccion.pdf_render import render_pdf_page
@@ -46,6 +47,14 @@ def prepare_visual(ruta: RootOption) -> None:
         department = VisualCoordinator(AgentRegistry(system_root()))
         show(department.prepare(ruta))
         typer.echo(department.report(ruta).model_dump_json(indent=2))
+
+
+@visual_app.command("refrescar-renderers")
+def refresh_visual_renderers(ruta: RootOption) -> None:
+    """Versiona recursos locales cuando cambia su renderer determinístico."""
+    with user_errors():
+        department = VisualCoordinator(AgentRegistry(system_root()))
+        show(refresh_renderers(department, ruta))
 
 
 @visual_app.command("estado")
