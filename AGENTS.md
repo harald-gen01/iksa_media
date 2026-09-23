@@ -338,7 +338,8 @@ Los dos últimos cambios de estado se registran cuando el usuario informa que te
 - Claim Auditor comprueba afirmaciones; no escribe, corrige ni aprueba el guion.
 - Script Cutter divide el texto; no lo reescribe ni sintetiza.
 - Host Segments Writer escribe introducción, salida y, cuando sean necesarias,
-  intervenciones personales intermedias.
+  intervenciones personales intermedias. La introducción y la salida duran como
+  máximo 11 segundos para ser compatibles con Google Flow.
 - Audio Producer sintetiza; no cambia el texto ni mezcla música.
 - El usuario escucha la narración continua opcional; el orquestador puede registrar
   esa revisión contra el hash sin convertirla en checkpoint editorial.

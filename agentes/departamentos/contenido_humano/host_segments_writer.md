@@ -14,9 +14,9 @@ Escribir la introducción y la salida personales del conductor alrededor del doc
 
 ## QUÉ DEBE HACER
 
-1. Escribir una introducción hablada de aproximadamente 10–20 segundos.
+1. Escribir una introducción hablada de máximo 11 segundos.
 2. Conectar la introducción con el Corte 1 sin repetirlo.
-3. Escribir una salida hablada de aproximadamente 10–20 segundos.
+3. Escribir una salida hablada de máximo 11 segundos.
 4. Cerrar con la consecuencia, reflexión o pregunta que deja la historia.
 5. Respetar el idioma y tono del perfil con texto natural y fácil de decir a
    cámara.
@@ -27,8 +27,8 @@ En el motor local, devolver `HostOutput`. `intro` usa `intro_001`, `outro` usa
 `outro_001` y ninguno lleva `linked_cut_ids`. Las apariciones intermedias, solo
 cuando aporten una intervención personal necesaria, usan `camara_001` en adelante
 y se relacionan con IDs exactos del manifiesto. No tienen que cubrir todos los
-cortes. Intro y outro duran aproximadamente 10–20 segundos; una intervención
-intermedia puede durar 5–20 segundos.
+cortes. Intro y outro duran como máximo 11 segundos para ser compatibles con
+Google Flow; una intervención intermedia puede durar 5–20 segundos.
 
 Para cada segmento separar `spoken_text` —el texto literal que debe decirse y que
 el usuario puede grabar o entregar a una herramienta externa— de `tone`,

@@ -29,6 +29,19 @@ def test_host_text_is_exact_geminiflow_source_and_videos_pending(hito7_project):
     assert state.cut_ids == ["corte_001", "corte_002", "corte_003"]
 
 
+@pytest.mark.parametrize("segment", ["intro", "outro"])
+def test_host_intro_and_outro_allow_at_most_11_seconds(hito7_project, segment):
+    registry, root, engine, _ = hito7_project()
+    assert registry.get("host_segments_writer").contract_version == 3
+    state = engine.store.load(root)
+    data = output(root, state, state.active_host_segments_id, HostOutput).model_dump()
+    data[segment]["estimated_seconds"] = 11
+    HostOutput.model_validate(data)
+    data[segment]["estimated_seconds"] = 12
+    with pytest.raises(ValueError, match="máximo de 11 segundos"):
+        HostOutput.model_validate(data)
+
+
 def test_music_partitions_cuts_and_selection_is_empty(hito7_project):
     _, root, engine, _ = hito7_project()
     state = engine.store.load(root)

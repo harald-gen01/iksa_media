@@ -1362,6 +1362,11 @@ siendo fuentes canónicas; `requirements.txt` se regenerará al final mediante
   renderer de tarjetas contra duplicación y jerarquía insuficiente. Validación
   dirigida: 19 pruebas; producción real pausada por el límite vigente.
 
+- 2026-09-23 — El contrato v3 de Contenido Humano limita intro y outro a 11
+  segundos por compatibilidad con Google Flow. Se actualizaron instrucciones,
+  arquitectura, simulación y pruebas; las intervenciones intermedias conservan
+  5–20 segundos.
+
 - 2026-09-22 — Se separó la contabilidad de correcciones del plan por recurso
   causal usando la procedencia ya persistida. Validación dirigida: 37 pruebas y
   Ruff; el plan v5 dejó de requerir ampliar la política. Una llamada Gemini

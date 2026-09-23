@@ -89,7 +89,13 @@ def catalog() -> list[AgentSpec]:
                     output_type,
                     milestone,
                     contract_version=3
-                    if agent_id in ("packaging_producer", "validator", "claim_auditor")
+                    if agent_id
+                    in (
+                        "host_segments_writer",
+                        "packaging_producer",
+                        "validator",
+                        "claim_auditor",
+                    )
                     else 2
                     if agent_id
                     in (
