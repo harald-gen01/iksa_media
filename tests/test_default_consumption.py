@@ -15,7 +15,7 @@ EXPECTED = {
     "openai_calls": 100,
     "gemini_calls": 150,
     "elevenlabs_characters": 20000,
-    "images": 25,
+    "images": 50,
     "max_attempts_per_work": 3,
     "max_resource_revisions": 3,
     "provider_terms_accepted": True,

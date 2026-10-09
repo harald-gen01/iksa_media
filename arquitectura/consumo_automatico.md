@@ -35,7 +35,7 @@ instantánea inmutable ligada al proyecto.
   "openai_calls": 100,
   "gemini_calls": 150,
   "elevenlabs_characters": 20000,
-  "images": 25,
+  "images": 50,
   "max_attempts_per_work": 3,
   "max_resource_revisions": 3,
   "provider_terms_accepted": true
@@ -152,7 +152,7 @@ integridad rota sin modificar ni autorizar el artefacto dañado.
 | `SOURCE_INACCESSIBLE` | Corregir disponibilidad; repetir intenta auditar bajo la cuota existente. |
 | `SOURCE_PREFLIGHT_EXHAUSTED` | Investigación agotó sus intentos de fuentes; requiere decisión humana, sin cuarto candidato automático. |
 | `UNKNOWN_EXTERNAL_RESULT` | Reconciliar la reserva con evidencia antes de otra llamada. |
-| `OUTPUT_REJECTED` | Revisar el contrato; un reintento cierto requiere `--reintentar-seguro`. |
+| `OUTPUT_REJECTED` | Revisar el contrato; un reintento cierto requiere `--reintentar-seguro`. Un brief con URLs ajenas a la búsqueda registrada no bloquea: vuelve a Research Producer con `rechazo_fuentes_cNNN_NNN.json`. |
 | `INTEGRITY_ERROR` | Restaurar o incorporar el cambio por el procedimiento del artefacto. |
 | `CONTROL_BLOCKED` | Consultar `control validar`, restaurar las entradas/revisiones indicadas y repetir. |
 | `RESOURCE_UNCHANGED` | La regeneración es idéntica al archivo rechazado: replantear el recurso. |

@@ -36,6 +36,14 @@ explícito y recuperable. No se automatizan iMovie ni la publicación en YouTube
 - [x] 2026-10-08 — El corredor comercial sustituye la aprobación humana del brief
   por `BriefAuthorization` (`10_manifiestos/autorizacion_brief_vNNN.json`),
   ligada a proyecto, versión y hash; en real exige preflight. 483 pruebas.
+- [x] 2026-10-09 — Primer video real sin aprobaciones humanas: `ia_quita_empleo`
+  llegó a `READY_FOR_EDIT` (12:55 de narración, 34 visuales, 0 `ApprovalRecord`).
+  Se detuvo cuatro veces por causas operativas, ya corregidas de forma general:
+  URLs no consultadas vuelven a Research con diagnóstico
+  (`orchestration/research_feedback.py`), Visual Producer conoce los límites de
+  la receta y la política canónica permite 50 imágenes.
+- [ ] Dar salida automática a `REVIEW_LIMIT`: tres rechazos de un recurso siguen
+  bloqueando el proyecto.
 - [ ] Añadir la revisión independiente del brief (conflicto, evidencia, límites)
   antes de Editorial; hoy los controles son contrato, hash y preflight.
 - [x] 2026-10-08 — La segunda tanda de Investigación se abre por política

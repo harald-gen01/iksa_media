@@ -130,7 +130,7 @@ class AutomationRunner:
                             agent_id=action,
                         ) from None
                 state = self.engine.run(root, action, payload, executor, retry=retry)
-                if execution == "real" and action == "research_producer":
+                if execution == "real" and state.stage.value == "AWAITING_BRIEF_APPROVAL":
                     preflight_with_policy_batch(self.store, state)
             state = self.store.load(root)
             if state.stage.value == "READY_FOR_EDIT":
