@@ -1,4 +1,4 @@
-"""Extraer texto HTML estático sin ejecutar código ni consultar enlaces."""
+"""Extraer texto de un HTML ya obtenido; este módulo no ejecuta código ni consulta enlaces."""
 
 from html.parser import HTMLParser
 
@@ -83,7 +83,7 @@ class DocumentParser(HTMLParser):
             self.parts.append(data.replace("|", "\\|"))
 
 
-def extract_html(data):
+def extract_html(data, *, rendered_sha256=None):
     if not data or len(data) > 2_000_000:
         raise ValueError("HTML_SIZE_LIMIT")
     try:
@@ -111,6 +111,12 @@ def extract_html(data):
         "Texto estático; no se ejecutó JavaScript ni se cargaron CSS o recursos externos. "
         "No demuestra integridad visual ni disponibilidad de contenido dinámico."
     )
+    if rendered_sha256:
+        note = (
+            "Texto derivado: el HTML original no lo contenía y se obtuvo del DOM tras ejecutar "
+            "JavaScript en un navegador aislado, sin sesión ni credenciales. No es el archivo "
+            f"original. SHA-256 del DOM renderizado: {rendered_sha256}."
+        )
     if parser.limited:
         note += " Hay imágenes, recursos embebidos o celdas combinadas sin representación completa."
     markdown = f"# Documento HTML\n\n{note}\n\n## Texto extraído\n\n{body}\n"

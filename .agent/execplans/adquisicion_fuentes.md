@@ -29,8 +29,12 @@ aporte ningún archivo.
 - [x] 2026-10-09 — Un PDF largo conserva las páginas donde aparecen los hechos
   del brief y sus vecinas (`integrations/pdf_pages.py`), no las primeras 100.
 - [ ] Definir `AcquisitionRequest`, `AcquisitionResult` y `SourceAcquisitionResolver`.
-- [ ] Envolver el downloader actual como estrategia `direct_download`.
-- [ ] Añadir estrategias de navegador aislado detrás de la misma interfaz.
+- [x] 2026-10-09 — Segundo intento con Chromium aislado para HTML cuyo texto
+  depende de JavaScript (`integrations/browser_fetch.py`, `browser_worker.py`);
+  snapshot `acquisition: browser`. Prueba real: 3 de 3 páginas de INEGI se
+  recuperan; 4 de 4 de gob.mx responden con un desafío anti-robot y no se evaden.
+- [ ] Unificar descarga directa y navegador detrás de `SourceAcquisitionResolver`.
+- [ ] Capturar PDF o recursos que solo se obtienen navegando.
 - [ ] Separar la vista de evidencia factual de la vista de evidencia visual.
 - [ ] Devolver a Research Producer un diagnóstico estructurado para sustituir la fuente.
 - [ ] Registrar tasa de adquisición automática y `manual_intervention_rate`.

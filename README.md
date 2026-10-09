@@ -95,9 +95,14 @@ Desde `/ruta/local/produccion3`, con uv instalado:
 
 ```sh
 uv sync --locked
+PLAYWRIGHT_BROWSERS_PATH=0 uv run python -m playwright install --only-shell chromium
 uv run produccion doctor
 uv run produccion --help
 ```
+
+El segundo comando descarga Chromium sin ventana dentro de `.venv` (no en la caché
+global del usuario). El motor lo usa únicamente para leer páginas públicas cuyo
+texto depende de JavaScript. Hay que repetirlo si `uv sync` reinstala Playwright.
 
 Todo Python y sus dependencias se ejecutan en `.venv`. No instalar con pip global
 ni usar `uv run --active` para apuntar a otro ambiente. La versión admitida es

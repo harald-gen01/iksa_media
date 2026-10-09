@@ -67,6 +67,23 @@ renderizan de nuevo desde ese original. Los PNG derivados conservan sus dimensio
 y usan una paleta adaptativa de 128 colores para respetar el límite agregado de la
 solicitud sin trasladar el peso de color completo a Gemini.
 
+### Segundo intento con navegador
+
+Cuando la descarga directa de una página HTML funciona pero su texto no existe
+sin ejecutar JavaScript (`HTML_CONTENT_UNAVAILABLE`), el motor abre la misma URL
+en Chromium sin ventana, en un subproceso sin credenciales, sin perfil del
+usuario y con acceso solo a direcciones públicas. Conserva `original.html` tal
+como lo entregó el servidor y deriva `contenido.md` del DOM renderizado; el
+snapshot queda con `acquisition: browser` y el texto declara que es derivado e
+incluye el SHA-256 del DOM. Claim Auditor recibe esa advertencia.
+
+El navegador no evade controles de acceso. Una respuesta 401, 403, 407, 429 o
+451, una redirección a inicio de sesión o una verificación que ocupa el lugar del
+contenido produce `SOURCE_ACCESS_CONTROL`, y una página de desafío anti-robot
+que no entrega texto sigue fallando; en ambos casos Investigación sustituye la
+fuente. Un 403 de la descarga directa no se reintenta con navegador. Los aportes
+manuales y los PDF no pasan por el navegador.
+
 Límites: 20 fuentes, 100 páginas por PDF, 200.000 caracteres por documento,
 dimensión máxima 2.000 puntos, 8 millones de píxeles por render, 10 MB de PNG por
 documento y 14 MB de derivados documentales por llamada.

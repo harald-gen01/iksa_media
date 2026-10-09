@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from produccion.domain.document_evidence import DocumentSource, EvidenceFile
 from produccion.domain.layout import contained_path
-from produccion.integrations.html_extract import extract_html
+from produccion.integrations.browser_fetch import BrowserRenderer, extract_html_source
 from produccion.integrations.pdf_extract import extract_pdf
 from produccion.integrations.source_fetch import SourceFetcher
 from produccion.storage.files import atomic_write, sync_directory
@@ -25,7 +25,7 @@ def read_verified(root, ref):
 
 def snapshot(
     root, brief_sha, source, fetcher=None, *, supplied=None, supplied_mime=None, provided_by=None,
-    facts=(),
+    facts=(), renderer=None,
 ):
     identity = brief_sha + "\n" + source.source_id + "\n" + source.url
     key = digest(identity.encode())
@@ -71,11 +71,14 @@ def snapshot(
     with TemporaryDirectory(prefix=".snapshot-", dir=parent) as temporary:
         staging = Path(temporary)
         atomic_write(staging / original_name, data)
-        pages, derived = (
-            extract_pdf(staging / original_name, facts)
-            if mime == "application/pdf"
-            else extract_html(data)
-        )
+        rendered = False
+        if mime == "application/pdf":
+            pages, derived = extract_pdf(staging / original_name, facts)
+        else:
+            # El navegador solo actúa sobre una descarga real hecha con el transporte por defecto.
+            if renderer is None and supplied is None and fetcher is None:
+                renderer = BrowserRenderer()
+            pages, derived, rendered = extract_html_source(data, source.url, renderer)
         header = f"# Fuente documental\n\nURL: {source.url}\nSHA-256: {digest(data)}\n\n"
         derived["contenido.md"] = header.encode() + derived["contenido.md"]
         refs = []
@@ -105,7 +108,7 @@ def snapshot(
             pages=pages,
             files=refs,
             mime_type=mime,
-            acquisition="manual" if supplied is not None else "download",
+            acquisition="manual" if supplied is not None else "browser" if rendered else "download",
             provided_by=provided_by,
         )
         atomic_write(staging / "snapshot.json", saved.model_dump_json(indent=2).encode())

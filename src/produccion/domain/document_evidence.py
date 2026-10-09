@@ -24,7 +24,7 @@ class DocumentSource(Record):
     pages: int = Field(ge=0, le=100)
     files: list[EvidenceFile] = Field(min_length=2, max_length=102)
     mime_type: Literal["application/pdf", "text/html"] = "application/pdf"
-    acquisition: Literal["download", "manual"] = "download"
+    acquisition: Literal["download", "manual", "browser"] = "download"
     provided_by: Text | None = None
 
 

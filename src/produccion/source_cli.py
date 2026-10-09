@@ -27,7 +27,9 @@ def status(ruta: RootOption):
             selected = latest_registered_document(state, source)
             if selected:
                 document, _ = selected
-                label = "APORTE_MANUAL" if document.acquisition == "manual" else "DESCARGADA"
+                label = {"manual": "APORTE_MANUAL", "browser": "NAVEGADOR"}.get(
+                    document.acquisition, "DESCARGADA"
+                )
             items.append(dict(source_id=source.source_id, url=source.url, status=label))
         typer.echo(json.dumps(dict(brief_sha256=brief.sha256, sources=items), ensure_ascii=False))
         typer.echo(

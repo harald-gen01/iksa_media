@@ -33,6 +33,12 @@ def claim_contents(request, root, payload):
                     text="Aporte manual: origen declarado por usuario, sin descarga comprobada."
                 )
             )
+        if source.acquisition == "browser":
+            parts.append(
+                types.Part.from_text(
+                    text="Texto derivado del DOM renderizado en navegador; no es el original."
+                )
+            )
         for file in source.files:
             if file.kind == "original":
                 continue
