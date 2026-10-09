@@ -14,7 +14,7 @@ class EvidenceFile(Record):
     sha256: Digest
     size: int = Field(gt=0, le=20_000_000)
     kind: Literal["original", "markdown", "page"]
-    page: int | None = Field(default=None, ge=1, le=100)
+    page: int | None = Field(default=None, ge=1, le=1000)
 
 
 class DocumentSource(Record):

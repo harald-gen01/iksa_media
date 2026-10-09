@@ -18,6 +18,16 @@ aporte ningún archivo.
 
 ## Progress
 
+- [x] 2026-10-08 — Un PDF que excede páginas, texto, píxeles o medios se reduce
+  de forma declarada en vez de rechazarse; el límite total de 14 MB retira
+  imágenes y conserva texto y fuentes (`orchestration/evidence_budget.py`).
+- [x] 2026-10-09 — Un PDF largo conserva las páginas donde aparecen los hechos
+  del brief y sus vecinas (`integrations/pdf_pages.py`), no las primeras 100.
+- [x] 2026-10-08 — Un PDF que excede páginas, texto, píxeles o medios se reduce
+  de forma declarada en vez de rechazarse; el límite total de 14 MB retira
+  imágenes y conserva texto y fuentes (`orchestration/evidence_budget.py`).
+- [x] 2026-10-09 — Un PDF largo conserva las páginas donde aparecen los hechos
+  del brief y sus vecinas (`integrations/pdf_pages.py`), no las primeras 100.
 - [ ] Definir `AcquisitionRequest`, `AcquisitionResult` y `SourceAcquisitionResolver`.
 - [ ] Envolver el downloader actual como estrategia `direct_download`.
 - [ ] Añadir estrategias de navegador aislado detrás de la misma interfaz.

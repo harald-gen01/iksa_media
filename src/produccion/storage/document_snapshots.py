@@ -24,7 +24,8 @@ def read_verified(root, ref):
 
 
 def snapshot(
-    root, brief_sha, source, fetcher=None, *, supplied=None, supplied_mime=None, provided_by=None
+    root, brief_sha, source, fetcher=None, *, supplied=None, supplied_mime=None, provided_by=None,
+    facts=(),
 ):
     identity = brief_sha + "\n" + source.source_id + "\n" + source.url
     key = digest(identity.encode())
@@ -71,7 +72,7 @@ def snapshot(
         staging = Path(temporary)
         atomic_write(staging / original_name, data)
         pages, derived = (
-            extract_pdf(staging / original_name)
+            extract_pdf(staging / original_name, facts)
             if mime == "application/pdf"
             else extract_html(data)
         )
@@ -94,7 +95,7 @@ def snapshot(
                     sha256=digest(content),
                     size=len(content),
                     kind=kind,
-                    page=int(name[7:10]) if kind == "page" else None,
+                    page=int(name[7:-4]) if kind == "page" else None,
                 )
             )
         saved = DocumentSource(

@@ -5,6 +5,7 @@ import json
 from produccion.agents.contracts import ResearchOutput
 from produccion.domain.layout import absolute_root, contained_path
 from produccion.domain.states import WorkflowState
+from produccion.orchestration.evidence_budget import source_facts
 from produccion.storage.authorization import artifact_document, require_brief_authorization
 from produccion.storage.document_records import register_document
 from produccion.storage.document_snapshots import snapshot
@@ -92,6 +93,7 @@ def import_document(store, root, *, source_id, brief_sha256, file, sha256, provi
             supplied=data,
             supplied_mime=mime,
             provided_by=provided_by,
+            facts=source_facts(brief.content, source_id),
         )
         candidate = state.model_copy(deep=True)
         register_document(candidate, document, metadata)

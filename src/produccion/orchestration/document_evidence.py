@@ -3,10 +3,11 @@
 import json
 
 from produccion.agents.contracts import ResearchOutput
-from produccion.domain.document_evidence import SOURCE_INPUT_LIMIT, DocumentEvidence
+from produccion.domain.document_evidence import DocumentEvidence
 from produccion.domain.models import ArtifactRecord
 from produccion.orchestration.departments import read_input
 from produccion.orchestration.document_selection import latest_registered_document
+from produccion.orchestration.evidence_budget import fit_input_budget, source_facts
 from produccion.storage.authorization import require_brief_authorization
 from produccion.storage.document_records import register_document
 from produccion.storage.document_snapshots import read_verified, snapshot
@@ -70,7 +71,10 @@ def prepare_evidence(store, state, fetcher=None, *, approved=True):
     for source in sources:
         try:
             existing = latest_registered_document(state, source)
-            document, metadata = existing or snapshot(state.root, brief.sha256, source, fetcher)
+            facts = source_facts(brief.content, source.source_id)
+            document, metadata = existing or snapshot(
+                state.root, brief.sha256, source, fetcher, facts=facts
+            )
         except (ValueError, OSError) as error:
             failures.append(safe_failure(source, error))
             continue
@@ -83,10 +87,8 @@ def prepare_evidence(store, state, fetcher=None, *, approved=True):
         project_id=str(state.project_id),
         brief_id=state.active_brief_id,
         brief_sha256=brief.sha256,
-        sources=collected,
+        sources=fit_input_budget(collected),
     )
-    if sum(f.size for s in collected for f in s.files if f.kind != "original") > SOURCE_INPUT_LIMIT:
-        raise ValueError("SOURCE_INPUT_LIMIT")
     key, content = evidence_id(state), evidence.model_dump_json(indent=2) + "\n"
     path = f"01_investigacion/{key}.json"
     candidate.artifacts[key] = ArtifactRecord(
@@ -112,11 +114,7 @@ def replace_evidence_source(state, document):
     if old_hash == new_hash:
         return {}
     evidence.sources[evidence.sources.index(current)] = document
-    if (
-        sum(f.size for s in evidence.sources for f in s.files if f.kind != "original")
-        > SOURCE_INPUT_LIMIT
-    ):
-        raise ValueError("SOURCE_INPUT_LIMIT")
+    evidence.sources = fit_input_budget(evidence.sources)
     version = ref.version + 1
     key = f"fuentes_{state.active_brief_id}_v{version:03d}"
     content = evidence.model_dump_json(indent=2) + "\n"

@@ -67,10 +67,30 @@ renderizan de nuevo desde ese original. Los PNG derivados conservan sus dimensio
 y usan una paleta adaptativa de 128 colores para respetar el límite agregado de la
 solicitud sin trasladar el peso de color completo a Gemini.
 
-Límites: 20 fuentes, 100 páginas por PDF, 100.000 caracteres por página, 200.000
-por documento, dimensión máxima 2.000 puntos, 8 millones de píxeles por render,
-10 MB de PNG por documento y 14 MB de derivados documentales por llamada. Superarlos bloquea;
-no se truncan páginas ni se omiten fuentes para obtener aprobación.
+Límites: 20 fuentes, 100 páginas por PDF, 200.000 caracteres por documento,
+dimensión máxima 2.000 puntos, 8 millones de píxeles por render, 10 MB de PNG por
+documento y 14 MB de derivados documentales por llamada.
+
+Un documento real que excede un límite no se rechaza: se reduce de forma
+declarada y se conserva todo el texto que cabe.
+
+- Más de 100 páginas o de 200.000 caracteres: se lee localmente el texto de hasta
+  1.000 páginas y se conservan primero las que contienen los hechos que el brief
+  atribuye a esa fuente (frase literal o todas sus cifras), después sus páginas
+  vecinas y por último las iniciales, hasta llenar el límite. No interviene
+  ningún modelo. `contenido.md` abre con `Documento truncado: se extrajeron las
+  páginas 1–8, 212–215 de 300`. Lo no extraído no puede sustentar afirmaciones.
+- Más de 10 MB de PNG aun a escala 0.75: se renderizan primero las páginas sin
+  texto suficiente, luego las que tienen imágenes y al final las posibles tablas.
+  Cada página sin render queda marcada `Imagen omitida por límite de medios`.
+- Una página que excede dimensión o píxeles baja de escala o queda sin imagen.
+- Más de 14 MB entre todas las fuentes: se retiran imágenes de página, de mayor a
+  menor, del manifiesto de evidencia; nunca texto ni fuentes.
+
+Solo bloquea un documento del que no queda evidencia utilizable: sin texto y sin
+ninguna página renderizable, o cuyo texto solo ya excede el límite de la llamada.
+Reducir evidencia nunca facilita una aprobación: Claim Auditor sigue exigiendo un
+extracto literal del material entregado y rechaza lo que no encuentra.
 
 La extracción corre en subproceso con entorno mínimo sin claves, límite de
 45 segundos totales, 30 de CPU, tamaño de archivos y core dumps desactivados.
