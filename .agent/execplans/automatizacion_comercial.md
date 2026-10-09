@@ -1229,7 +1229,7 @@ autoría, compatibilidad por rol, reanudación del flujo multiproveedor, revisi�
 explícita CLI, recuperación de journal e invalidación conservando archivos.
 Operación y comandos de perfiles: `arquitectura/enrutamiento_proveedores.md`.
 
-Todos los comandos se ejecutan desde `/ruta/local/produccion` y dentro
+Todos los comandos se ejecutan desde `/ruta/local/produccion3` y dentro
 de `.venv`, preferentemente con `uv run`.
 
 Validación implementada del Hito A (sin red ni consumo):

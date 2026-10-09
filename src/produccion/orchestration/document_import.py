@@ -5,7 +5,7 @@ import json
 from produccion.agents.contracts import ResearchOutput
 from produccion.domain.layout import absolute_root, contained_path
 from produccion.domain.states import WorkflowState
-from produccion.storage.authorization import artifact_document, require_human_approval
+from produccion.storage.authorization import artifact_document, require_brief_authorization
 from produccion.storage.document_records import register_document
 from produccion.storage.document_snapshots import snapshot
 from produccion.storage.files import file_lock
@@ -15,19 +15,18 @@ from produccion.storage.project_store import digest
 def approved_sources(state):
     from produccion.orchestration.departments import read_input
 
-    require_human_approval(state, state.active_brief_id, "brief")
+    require_brief_authorization(state, state.active_brief_id)
     ref = read_input(state, state.active_brief_id, approved=True)
     return ref, ResearchOutput.model_validate(json.loads(ref.content)["output"]).fuentes
 
 
 def contributable_sources(state):
     brief_artifact = state.artifacts[state.active_brief_id]
-    approved = any(
-        item.checkpoint == "brief"
-        and item.artifact_id == state.active_brief_id
-        and (item.version, item.sha256) == (brief_artifact.version, brief_artifact.sha256)
-        for item in state.approvals
-    )
+    try:
+        require_brief_authorization(state, state.active_brief_id)
+        approved = True
+    except ValueError:
+        approved = False
     if approved:
         brief, sources = approved_sources(state)
         return brief, sources, None
@@ -37,7 +36,7 @@ def contributable_sources(state):
         or not diagnosis
         or diagnosis.kind != "source_preflight"
     ):
-        require_human_approval(state, state.active_brief_id, "brief")
+        require_brief_authorization(state, state.active_brief_id)
     report = artifact_document(state, state.active_diagnosis_id)
     if (report["brief_id"], report["brief_sha256"]) != (
         state.active_brief_id,

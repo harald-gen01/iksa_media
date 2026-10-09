@@ -39,12 +39,10 @@ cambiar sus límites de forma explícita se usa `consumo registrar`; una nueva
 versión no reinicia el consumo acumulado.
 
 Consultar [perfiles](enrutamiento_proveedores.md) y [política de consumo](consumo_automatico.md)
-para opciones y formatos. El corredor investiga, valida fuentes y se detiene en el
-brief. Después de leerlo, el usuario registra el único checkpoint humano comercial
-con versión y hash exactos:
+para opciones y formatos. El corredor investiga, valida fuentes, autoriza técnicamente
+el brief y continúa sin checkpoint humano. Para reanudar tras un límite o bloqueo:
 
 ```sh
-uv run produccion aprobar brief --ruta RUTA_ABSOLUTA --version VERSION --sha256 SHA256 --por usuario --confirmar
 uv run produccion flujo automatico --ruta RUTA_ABSOLUTA --ejecucion real --max-acciones 100
 ```
 

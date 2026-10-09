@@ -129,4 +129,5 @@ recibe esa advertencia. Hash y parseo no prueban procedencia remota. El archivo
 de aportes permanece; solo el snapshot registrado integra la evidencia.
 Cuando todos los faltantes del candidato están aportados, la reanudación valida
 los snapshots sin repetir las descargas ni llamar de nuevo a Research Producer y
-devuelve el mismo brief a `AWAITING_BRIEF_APPROVAL`.
+devuelve el mismo brief a `AWAITING_BRIEF_APPROVAL`, donde el corredor comercial
+lo autoriza técnicamente y continúa.

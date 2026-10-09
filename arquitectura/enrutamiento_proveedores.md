@@ -81,7 +81,7 @@ perfil fijado o el router configurado. Control comprueba e inventaría el perfil
 OpenAI y Gemini reciben la misma vista tipada sin metadatos de autoría. El esquema
 de Validator restringe los veredictos por ronda; no existe una cuarta pasada.
 Un rechazo factual envía ambos diagnósticos al Writer si quedan rondas; agotadas
-las tres, vuelve a Research y solicita aprobación humana del brief nuevo.
+las tres, vuelve a Research; el brief nuevo recibe su autorización técnica.
 La cobertura numérica se comprueba por posiciones literales: `312` no cubre `12`,
 ni una aparición auditada cubre otra omitida. `FUENTE_INACCESIBLE` exige evidencia
 de fallo de recuperación para alguna URL de esa afirmación.

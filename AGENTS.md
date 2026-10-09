@@ -5,13 +5,20 @@ mover o eliminar archivos dentro de `/ruta/local`. Tiene prohibido
 tocar cualquier archivo o carpeta fuera de esa ruta, incluida
 `/Users/usuario/.codex`, salvo que el usuario lo autorice explícitamente.
 
+**CARPETA DE REFERENCIA, SOLO LECTURA:** `/ruta/local/produccion` (sin
+sufijo) es una copia de mera referencia. Está prohibido crear, modificar, mover o
+eliminar cualquier archivo ahí, y también ejecutar comandos desde esa carpeta o
+con su `.venv`. Todo el trabajo se hace en `/ruta/local/produccion3`.
+Las pruebas se ejecutan con `uv run python -m pytest`; `uv run pytest` usa el
+intérprete de la carpeta de referencia.
+
 **SEPARACIÓN OBLIGATORIA DE CÓDIGO Y ARTEFACTOS:** El código ejecutable, las
 pruebas, la configuración, las instrucciones de agentes y la documentación
-técnica del motor viven en `/ruta/local/produccion`. Todos los
+técnica del motor viven en `/ruta/local/produccion3`. Todos los
 proyectos de video y sus artefactos generados deben vivir en una carpeta propia
 dentro de `/ruta/local/proyectos_videos`. El motor no debe crear
 proyectos, fuentes, audios, visuales, manifiestos, miniaturas, shootlists ni
-paquetes `READY_FOR_EDIT` dentro de `/ruta/local/produccion`.
+paquetes `READY_FOR_EDIT` dentro de `/ruta/local/produccion3`.
 
 Este archivo define el catálogo de agentes, sus responsabilidades, los contratos de entrada y salida, el estado compartido y los puntos de control del sistema de producción de videos.
 
@@ -180,7 +187,16 @@ con una sola aprobación humana del Research Brief.
 
 ### Checkpoint 1 — Research Brief
 
-El usuario aprueba la historia, el conflicto, la evidencia y los límites antes de escribir el guion.
+En `comercial_automatico` no existe checkpoint humano del brief. Cuando el brief
+vigente cumple su contrato, conserva su hash y, en ejecución real, supera el
+preflight de fuentes, el corredor registra una autorización técnica de política
+en `10_manifiestos/autorizacion_brief_vNNN.json`, ligada al proyecto, versión y SHA-256, y abre el ciclo editorial. Esa
+autorización nunca se guarda como `ApprovalRecord` ni se atribuye al usuario.
+Validator, Claim Auditor, Production Reviewer y Production Validator siguen
+siendo las barreras independientes.
+
+Solo en modo `supervisado` el usuario aprueba la historia, el conflicto, la
+evidencia y los límites antes de escribir el guion.
 
 ### Checkpoint 2 — Guion final
 
@@ -188,8 +204,9 @@ Este checkpoint corresponde al modo `supervisado`. En `comercial_automatico`,
 Validator y Claim Auditor aprobatorios habilitan una promoción técnica atómica,
 ligada al proyecto, ciclo, versiones, hashes e instrucciones de los especialistas.
 El motor guarda `10_manifiestos/promocion_guion_vNNN.json` y el TXT de producción;
-no añade una aprobación humana del guion. Todo brief nuevo requiere aprobación
-humana en ambos modos. Esta promoción editorial no autoriza consumo externo.
+no añade una aprobación humana del guion. Un brief nuevo por replanteamiento
+recibe su propia autorización técnica. Esta promoción editorial no autoriza
+consumo externo.
 Desde C, la promoción multiproveedor v2 comprueba perfil, autor OpenAI, revisores
 Gemini y procedencia factual. Incorporar una edición del TXT comercial promovido
 restaura el original, versiona la enmienda, invalida derivados y repite Claim
@@ -311,7 +328,7 @@ Todos los agentes deben respetar [`arquitectura/estructura_proyecto.md`](./arqui
 
 Los proyectos de video no deben guardarse obligatoriamente dentro del repositorio del sistema.
 
-Al crear un video, el usuario debe proporcionar una ruta de proyecto. Esa ruta será la raíz exclusiva de sus artefactos y puede estar fuera de `/ruta/local/produccion`.
+Al crear un video, el usuario debe proporcionar una ruta de proyecto. Esa ruta será la raíz exclusiva de sus artefactos y puede estar fuera de `/ruta/local/produccion3`.
 
 El sistema no debe asumir una carpeta `proyectos/` interna ni elegir una ubicación permanente por cuenta propia. Puede sugerir un nombre de carpeta, pero la ruta final pertenece al usuario.
 

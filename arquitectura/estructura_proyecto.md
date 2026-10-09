@@ -18,7 +18,7 @@ administran el JSON reutilizable del perfil en una ruta elegida por el usuario.
 
 El usuario elige explícitamente la ruta raíz de cada video.
 
-La carpeta puede vivir fuera del repositorio `/ruta/local/produccion`. El sistema no debe usar una carpeta interna `proyectos/` como destino predeterminado ni seleccionar una ubicación permanente por cuenta propia.
+La carpeta puede vivir fuera del repositorio `/ruta/local/produccion3`. El sistema no debe usar una carpeta interna `proyectos/` como destino predeterminado ni seleccionar una ubicación permanente por cuenta propia.
 
 Todos los artefactos del video, incluido `project.json`, deben permanecer dentro de la ruta autorizada.
 

@@ -1,4 +1,4 @@
-"""Validar fuentes candidatas antes del único checkpoint humano del brief."""
+"""Validar fuentes candidatas antes de autorizar el brief."""
 
 import json
 

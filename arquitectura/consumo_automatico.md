@@ -2,8 +2,9 @@
 
 `flujo automatico` ejecuta una acción persistente a la vez en proyectos
 `comercial_automatico`. En real exige el perfil de proveedores y una política
-registrada. OpenAI escribe; Gemini valida y audita. El checkpoint humano sigue
-siendo el Research Brief, incluido cualquier brief nuevo por replanteamiento.
+registrada. OpenAI escribe; Gemini valida y audita. No hay checkpoint
+humano: cada brief, incluido el de un replanteamiento, recibe una autorización
+técnica de política ligada a su versión y hash.
 
 El recorrido implementado automatiza Investigación, Editorial, cortes, audio,
 visuales, contenidos de producción, revisiones, Control y entrega atómica hasta
@@ -97,9 +98,9 @@ por el usuario. Solo se requiere al ejecutar Idea Producer. Para pruebas sin ser
 puede cambiarse en el mismo proyecto.
 
 `--max-acciones` admite de 1 a 1000. Alcanzarlo deja estado `idle` y razón
-`ACTION_LIMIT`; repetir continúa con el primer pendiente. Llegar al brief también
-deja `idle`, con razón `AWAITING_BRIEF_APPROVAL`. Se usa el comando existente
-`aprobar brief` con la versión y hash revisados; después se repite el corredor.
+`ACTION_LIMIT`; repetir continúa con el primer pendiente. Llegar al brief no
+detiene el corredor: la acción `autorizar_brief` registra
+`10_manifiestos/autorizacion_brief_vNNN.json` y pasa a `WRITING`.
 
 En ejecución comercial real, cada brief candidato debe superar primero la
 adquisición y extracción determinística de todas sus fuentes. Un fallo genera un

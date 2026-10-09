@@ -7,7 +7,7 @@ from google.genai import types
 from produccion.domain.document_evidence import SOURCE_INPUT_LIMIT, DocumentEvidence
 from produccion.domain.source_retrieval import SourceRetrieval
 from produccion.orchestration.document_evidence import load_evidence
-from produccion.storage.authorization import require_human_approval
+from produccion.storage.authorization import require_brief_authorization
 from produccion.storage.document_snapshots import read_verified
 from produccion.storage.project_store import ProjectStore
 
@@ -16,7 +16,7 @@ def claim_contents(request, root, payload):
     if root is None or not request.input.get("evidence"):
         raise ValueError("SOURCE_SNAPSHOT_REQUIRED")
     state = ProjectStore().load(root)
-    require_human_approval(state, state.active_brief_id, "brief")
+    require_brief_authorization(state, state.active_brief_id)
     ref = load_evidence(state)
     if ref is None or ref.model_dump(mode="json") != request.input["evidence"]:
         raise ValueError("SOURCE_SNAPSHOT_MISMATCH")

@@ -77,21 +77,21 @@ uv run produccion perfil-ejecucion fijar --ruta RUTA
 uv run produccion flujo automatico --ruta RUTA --ejecucion real --entrada RUTA/idea/idea.json
 ```
 
-La primera ejecución investiga, valida las fuentes y se detiene en
-`AWAITING_BRIEF_APPROVAL`. Después de leer el brief, el usuario registra el único
-checkpoint humano del recorrido comercial:
+El recorrido comercial no pide validaciones humanas por video. El corredor
+investiga, valida las fuentes, registra la autorización técnica del brief en
+`10_manifiestos/autorizacion_brief_vNNN.json` y continúa con Writer, Validator, Claim Auditor, cortes, audio, visuales,
+revisiones, contenidos, empaque, miniatura, metadatos, Control y entrega hasta
+`READY_FOR_EDIT`, salvo un bloqueo real y recuperable. Repetir el mismo comando
+reanuda desde el primer pendiente:
 
 ```sh
-uv run produccion aprobar brief --ruta RUTA --version VERSION --sha256 SHA256 --por usuario --confirmar
-uv run produccion flujo automatico --ruta RUTA --ejecucion real
+uv run produccion flujo automatico --ruta RUTA --ejecucion real --max-acciones 100
 ```
 
-El segundo comando reanuda Writer, Validator, Claim Auditor, cortes, audio,
-visuales, revisiones, contenidos, empaque, miniatura, metadatos, Control y entrega
-hasta `READY_FOR_EDIT`, salvo un bloqueo real y recuperable. No solicita aprobación
-humana del guion, audio, plan visual o miniatura.
+Los bloqueos por credenciales, presupuesto, fuentes inaccesibles o resultado
+externo incierto son incidentes operativos, no aprobaciones editoriales.
 
-Desde `/ruta/local/produccion`, con uv instalado:
+Desde `/ruta/local/produccion3`, con uv instalado:
 
 ```sh
 uv sync --locked
@@ -142,7 +142,7 @@ de la raíz del sistema y conserva sus ajustes de síntesis.
 
 ```sh
 uv run ruff check .
-uv run pytest
+uv run python -m pytest
 ```
 
 Las pruebas son locales y no consumen APIs. Ruff revisa el código nuevo; el script
@@ -721,9 +721,7 @@ destino o el temporal contienen datos divergentes, el motor no los borra ni los
 sobrescribe. Ver [Control y Entrega](arquitectura/control_entrega.md).
 
 La secuencia de inicio, reanudación, recuperación y mantenimiento está reunida en
-[Operación y mantenimiento](arquitectura/operacion.md). La evidencia del recorrido
-simulado completo del Hito 9 vive en
-[`demo_hito9/TRANSCRIPCION.md`](demo_hito9/TRANSCRIPCION.md).
+[Operación y mantenimiento](arquitectura/operacion.md).
 
 Cada video tendrá una ruta elegida por el usuario. El ambiente y el código viven
 en este repositorio. El usuario selecciona música, edita en iMovie y publica.

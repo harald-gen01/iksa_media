@@ -1,7 +1,7 @@
 """Reanudación desde manifiestos nuevos, checkpoint y bloqueos económicos."""
 
 from autonomous_helpers import real_editorial
-from commercial_helpers import approve_brief, commercial_flow
+from commercial_helpers import commercial_flow
 from consumption_helpers import policy
 
 from produccion.orchestration.automation import AutomationRunner
@@ -9,14 +9,13 @@ from produccion.orchestration.engine import WorkflowEngine
 from produccion.storage.consumption_documents import load_ledger
 
 
-def test_simulated_checkpoint_and_action_limit_resume(tmp_path):
+def test_simulated_brief_authorization_and_action_limit_resume(tmp_path):
     engine, root, executor = commercial_flow(tmp_path)
     runner = AutomationRunner(engine, lambda _: executor)
-    state = runner.run(root)
-    assert state.automation.status == "idle"
-    assert state.automation.reason == "AWAITING_BRIEF_APPROVAL"
-    assert not state.approvals
-    approve_brief(engine, root)
+    state = runner.run(root, max_actions=1)
+    assert state.automation.reason == "ACTION_LIMIT" and state.stage == "WRITING"
+    authorization = state.artifacts["autorizacion_" + state.active_brief_id]
+    assert authorization.kind == "automatic_brief_authorization"
     for _ in range(4):
         runner = AutomationRunner(WorkflowEngine(engine.registry), lambda _: executor)
         state = runner.run(root, max_actions=1)
@@ -24,7 +23,7 @@ def test_simulated_checkpoint_and_action_limit_resume(tmp_path):
     state = runner.run(root, max_actions=100)
     assert state.stage == "READY_FOR_EDIT" and state.active_cuts_id
     assert state.automation.status == "complete"
-    assert [a.checkpoint for a in state.approvals] == ["brief"]
+    assert not state.approvals
     assert not state.consumption_ledger_id
 
 

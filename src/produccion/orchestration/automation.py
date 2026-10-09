@@ -84,6 +84,13 @@ class AutomationRunner:
 
                     automatic_delivery(self.store, root)
                     return self.record(root, execution, status="complete", reason="READY_FOR_EDIT")
+                if state.stage.value == "AWAITING_BRIEF_APPROVAL":
+                    from produccion.orchestration.brief_authorization import authorize_brief
+
+                    action = "autorizar_brief"
+                    self.record(root, execution, status="running", action=action)
+                    authorize_brief(self.store, self.store.load(root), execution)
+                    continue
                 if state.stage.name.startswith("AWAITING"):
                     return self.record(root, execution, status="idle", reason=state.stage.value)
                 actions = self.engine.next_actions(state)

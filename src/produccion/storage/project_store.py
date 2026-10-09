@@ -5,6 +5,7 @@ from produccion.domain.layout import DIRECTORIES, absolute_root, contained_path
 from produccion.domain.models import ProjectEvent, ProjectState, Transaction, utc_now
 from produccion.domain.states import WorkflowState, allowed_transitions
 from produccion.domain.workflow_mode import WorkflowMode
+from produccion.storage.authorization import technical_brief_authorization
 from produccion.storage.consumption_guards import validate_consumption_change
 from produccion.storage.event_log import EventLog
 from produccion.storage.execution_profiles import validate_profile_change
@@ -218,6 +219,9 @@ class ProjectStore:
                         and active_id is not None
                         and a.artifact_id == active_id
                         for a in candidate.approvals
+                    ) and not (
+                        checkpoint[1] == "brief"
+                        and technical_brief_authorization(candidate, active_id, generated_files)
                     ):
                         raise ValueError("Falta aprobación de la versión actual.")
             if candidate.validator_round < old.validator_round and not (

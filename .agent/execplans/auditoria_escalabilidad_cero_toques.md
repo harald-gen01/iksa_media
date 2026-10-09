@@ -1,6 +1,7 @@
 # Auditar y simplificar el motor para producir desde una idea sin checkpoints humanos
 
-Estado: **PLANIFICADO — auditoría técnica y rediseño pendientes de ejecución**.
+Estado: **EN CURSO — el checkpoint humano del brief ya no existe en el corredor
+comercial; auditoría, núcleo único, adquisición y entrada por idea pendientes**.
 
 Este ExecPlan es un documento vivo y debe mantenerse conforme a
 `.agent/PLANS.md`. Complementa el plan ya completado
@@ -37,7 +38,7 @@ comando debe reanudar sin duplicar llamadas ni gasto.
 
 La demostración final por video será una sola invocación equivalente a:
 
-    cd /ruta/local/produccion
+    cd /ruta/local/produccion3
     uv run produccion producir --idea "IDEA DEL VIDEO"
 
 La configuración persistente determina el perfil de canal, la ejecución real,
@@ -70,8 +71,16 @@ Este trabajo no automatiza iMovie ni la publicación en YouTube.
   `READY_FOR_EDIT` sin checkpoints editoriales humanos por video.
 - [ ] Construir un núcleo único de transición y reanudación y migrar el flujo
   comercial a él sin reescritura total.
-- [ ] Sustituir la aprobación humana del brief y la segunda tanda manual de
-  Investigación por decisiones técnicas acotadas y auditables.
+- [x] 2026-10-08 — El corredor comercial sustituye la aprobación humana del brief
+  por `BriefAuthorization` (`10_manifiestos/autorizacion_brief_vNNN.json`),
+  ligada a proyecto, versión y hash; en real exige preflight de fuentes. No crea
+  `ApprovalRecord`. 483 pruebas y Ruff pasan con `uv run python -m pytest`.
+- [ ] Añadir la revisión independiente del brief (conflicto, evidencia, límites)
+  antes de Editorial; hoy los controles son contrato, hash y preflight.
+- [ ] Volver decisión de política la segunda tanda de Investigación; sigue
+  requiriendo `flujo autorizar-segunda-investigacion`.
+- [ ] Decidir si el modo `supervisado`, `aprobar brief/guion` y
+  `ejecutar --hasta-checkpoint` se retiran o quedan como compatibilidad.
 - [ ] Sustituir el downloader único por un resolver escalonado de adquisición y
   sustitución de fuentes, con procedencia y estados explícitos.
 - [ ] Entregar la interfaz de una sola invocación con configuración inicial
@@ -105,6 +114,9 @@ Este trabajo no automatiza iMovie ni la publicación en YouTube.
   representación legítima y trazable. Un snapshot puede servir como derivado
   visual y aun así no ser el original descargado, mientras una referencia sin
   copia no basta para aprobar una afirmación material.
+- 2026-10-08: El script `.venv/bin/pytest` de una copia del repositorio conserva
+  el intérprete de la carpeta original, por lo que `uv run python -m pytest` prueba el
+  código de otra carpeta. Usar `uv run python -m pytest`.
 - 2026-10-05: El árbol de trabajo ya contiene cambios no relacionados en
   evidencia documental, visuales, documentación y pruebas. La ejecución de este
   plan debe preservarlos y partir del commit que el usuario decida consolidar;
@@ -136,6 +148,12 @@ Este trabajo no automatiza iMovie ni la publicación en YouTube.
 - Decisión: login, CAPTCHA, paywall, suscripción o permiso insuficiente no
   habilitan evasión. El resolver intenta primero sustitución aceptable y solo al
   agotarla produce un incidente de acción humana opcional. Fecha: 2026-10-05.
+- Decisión: la autorización técnica del brief se aplica en `AutomationRunner`, no
+  en `WorkflowEngine.advance`. Razón: el corredor es el recorrido comercial
+  canónico y así los proyectos supervisados e históricos no cambian. Un proyecto
+  comercial antiguo detenido en el brief se autoriza solo cuando alguien ejecuta
+  de nuevo `flujo automatico`; abrirlo o consultarlo no lo modifica. Fecha:
+  2026-10-08.
 - Decisión: el objetivo de la limpieza no será un número arbitrario de pruebas o
   módulos. Cada prueba sobreviviente debe proteger una conducta única; el éxito
   se medirá por matriz de conductas, caminos de ejecución, tiempo y facilidad de
@@ -148,8 +166,8 @@ Este trabajo no automatiza iMovie ni la publicación en YouTube.
 
 ## Outcomes & Retrospective
 
-La planeación y la línea base quedaron terminadas. No se ha modificado todavía
-el comportamiento del motor. Esta sección debe actualizarse al cerrar cada hito
+El recorrido comercial simulado llega de la idea a `READY_FOR_EDIT` con cero
+`ApprovalRecord`. Falta todo lo demás del plan. Esta sección debe actualizarse al cerrar cada hito
 con módulos eliminados o fusionados, pruebas retiradas, tiempos medidos, riesgos
 que permanecen y evidencia del recorrido extremo a extremo.
 
@@ -411,15 +429,15 @@ un único video no demuestra la meta de 5%.
 
 ## Concrete Steps
 
-Todos los comandos se ejecutan desde `/ruta/local/produccion` y dentro
+Todos los comandos se ejecutan desde `/ruta/local/produccion3` y dentro
 de `.venv` mediante `uv run`.
 
 Línea base repetible:
 
     uv sync --locked
     uv run produccion doctor
-    uv run pytest --collect-only -q
-    uv run pytest -q --durations=50
+    uv run python -m pytest --collect-only -q
+    uv run python -m pytest -q --durations=50
     uv run ruff check .
     git diff --check
 
@@ -430,9 +448,9 @@ abren proyectos reales.
 
 Durante la migración, ejecutar primero la familia tocada. Ejemplos mínimos:
 
-    uv run pytest -q tests/test_automation_runner.py tests/test_commercial_mode.py
-    uv run pytest -q tests/test_projects.py tests/test_consumption_recovery.py
-    uv run pytest -q tests/test_metered_production.py
+    uv run python -m pytest -q tests/test_automation_runner.py tests/test_commercial_mode.py
+    uv run python -m pytest -q tests/test_projects.py tests/test_consumption_recovery.py
+    uv run python -m pytest -q tests/test_metered_production.py
 
 Al final de cada hito ejecutar la suite completa. Registrar aquí el conteo y el
 tiempo, no solo “pasa”. Si un comando genera caché o temporales, debe mantenerlos

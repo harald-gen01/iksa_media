@@ -7,7 +7,7 @@ from produccion.domain.document_evidence import SOURCE_INPUT_LIMIT, DocumentEvid
 from produccion.domain.models import ArtifactRecord
 from produccion.orchestration.departments import read_input
 from produccion.orchestration.document_selection import latest_registered_document
-from produccion.storage.authorization import require_human_approval
+from produccion.storage.authorization import require_brief_authorization
 from produccion.storage.document_records import register_document
 from produccion.storage.document_snapshots import read_verified, snapshot
 from produccion.storage.project_store import digest
@@ -59,7 +59,7 @@ def load_evidence(state, *, approved=True):
 
 def prepare_evidence(store, state, fetcher=None, *, approved=True):
     if approved:
-        require_human_approval(state, state.active_brief_id, "brief")
+        require_brief_authorization(state, state.active_brief_id)
     if load_evidence(state, approved=approved):
         return state
     brief = read_input(state, state.active_brief_id, approved=approved)
