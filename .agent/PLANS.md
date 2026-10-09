@@ -108,6 +108,8 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
 
 - [`execplans/motor_produccion.md`](./execplans/motor_produccion.md) — cerrado.
 - [`execplans/automatizacion_comercial.md`](./execplans/automatizacion_comercial.md)
-  — cerrado; pendiente de reducir a acta.
+  — cerrado.
 - [`execplans/auditoria_escalabilidad_cero_toques.md`](./execplans/auditoria_escalabilidad_cero_toques.md)
   — activo.
+- [`execplans/adquisicion_fuentes.md`](./execplans/adquisicion_fuentes.md) —
+  planificado.
