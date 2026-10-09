@@ -71,7 +71,7 @@ rol, ciclo editorial y versión de instrucciones; en audio, por guion y corte.
 Una revisión explícita del perfil que cambia las instrucciones abre una línea de
 revisión nueva sin borrar ni liberar el consumo histórico. Las tres rondas de
 Validator siguen sujetas a su límite editorial independiente.
-Una segunda tanda de Investigación registrada explícitamente amplía solo el
+La segunda tanda de Investigación, que el corredor abre por política, amplía solo el
 espacio de versiones de Research Producer hasta completar los candidatos de esa
 tanda. No cambia el valor canónico ni amplía revisiones de otros especialistas.
 
@@ -106,8 +106,13 @@ En ejecución comercial real, cada brief candidato debe superar primero la
 adquisición y extracción determinística de todas sus fuentes. Un fallo genera un
 diagnóstico `source_preflight` y vuelve automáticamente a Research Producer. El
 máximo total de candidatos del ciclo es `max_attempts_per_work`, incluido el
-primero. Al agotarlo, `SOURCE_PREFLIGHT_EXHAUSTED` bloquea sin ejecutar un intento
-adicional ni presentar un brief inválido para aprobación. Cada diagnóstico
+primero. Al agotarlo, el corredor abre por política una única segunda tanda con
+el mismo límite y registra `autorizacion_preflight_cNNN_b002.json` con autoridad
+`commercial_policy`; no pide intervención humana. Solo al agotar también la
+segunda tanda `SOURCE_PREFLIGHT_EXHAUSTED` bloquea el proyecto, sin autorizar un
+brief inválido. Una fuente sustituta debe ser una URL consultada en la búsqueda
+web registrada de esa ejecución, descargarse y superar la extracción; nunca se
+acepta contenido generado ni una referencia recordada. Cada diagnóstico
 acumula las URLs rechazadas durante el ciclo; reutilizar una se rechaza localmente
 como `SOURCE_URL_PREVIOUSLY_REJECTED`, sin volver a descargarla.
 

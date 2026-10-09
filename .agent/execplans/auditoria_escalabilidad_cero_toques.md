@@ -38,8 +38,9 @@ explícito y recuperable. No se automatizan iMovie ni la publicación en YouTube
   ligada a proyecto, versión y hash; en real exige preflight. 483 pruebas.
 - [ ] Añadir la revisión independiente del brief (conflicto, evidencia, límites)
   antes de Editorial; hoy los controles son contrato, hash y preflight.
-- [ ] Volver decisión de política la segunda tanda de Investigación; sigue
-  requiriendo `flujo autorizar-segunda-investigacion`.
+- [x] 2026-10-08 — La segunda tanda de Investigación se abre por política
+  (`policy_batch_if_exhausted`, autoridad `commercial_policy`); solo agotar
+  ambas tandas bloquea.
 - [ ] Decidir si el modo `supervisado`, `aprobar brief/guion` y
   `ejecutar --hasta-checkpoint` se retiran o quedan como compatibilidad.
 - [ ] Publicar el inventario de módulos, transiciones y pruebas en
@@ -98,8 +99,9 @@ la autorización, incrementa `editorial_cycle` y pasa a `WRITING`.
 `storage/authorization.py` acepta esa autorización o una aprobación humana, y
 `ProjectStore` protege la transición. En modo supervisado,
 `WorkflowEngine.record_approval()` sigue registrando `ApprovalRecord`.
-`orchestration/research_authorization.py` todavía exige una autorización humana
-para la segunda tanda de fuentes.
+`orchestration/research_authorization.py` abre por política la única segunda
+tanda de fuentes; el comando `flujo autorizar-segunda-investigacion` queda solo
+para proyectos antiguos.
 
 El recorrido del usuario está fragmentado: crear perfil y proyecto, fijar
 ejecución, escribir un JSON de idea y ejecutar el corredor. La configuración
@@ -120,8 +122,8 @@ herramientas de solo lectura. No se elimina ningún archivo productivo.
 Añadir la revisión independiente del brief antes de Editorial y registrarla
 entre los `controls` de `BriefAuthorization`. Si falla, el diagnóstico vuelve a
 Research Producer dentro del presupuesto. La segunda tanda de Investigación se
-vuelve una decisión de política; al agotar el límite el proyecto queda bloqueado
-con evidencia y siguiente acción. Toda autorización se invalida si cambia el
+abre ya por política; al agotar ambas el proyecto queda bloqueado con evidencia
+y siguiente acción. Toda autorización se invalida si cambia el
 hash del brief, la política o el perfil.
 
 ### Hito 2 — Un solo núcleo de decisiones

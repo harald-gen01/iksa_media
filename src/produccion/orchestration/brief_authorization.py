@@ -21,10 +21,10 @@ def authorize_brief(store, state, execution):
     controls = ["contrato_research_output", "integridad_sha256"]
     if execution == "real":
         from produccion.orchestration.document_evidence import load_evidence
-        from produccion.orchestration.research_preflight import preflight_brief
+        from produccion.orchestration.research_authorization import preflight_with_policy_batch
 
         if not load_evidence(state, approved=False):
-            state = preflight_brief(store, state)
+            state = preflight_with_policy_batch(store, state)
             if state.stage != WorkflowState.AWAITING_BRIEF_APPROVAL:
                 return state
         controls.append("preflight_fuentes")

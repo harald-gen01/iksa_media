@@ -77,6 +77,13 @@ class AutomationRunner:
             from produccion.orchestration.manual_source_recovery import resume_if_available
 
             state = resume_if_available(self.store, state, execution, retry)
+            if execution == "real":
+                from produccion.orchestration.research_authorization import (
+                    policy_batch_if_exhausted,
+                    preflight_with_policy_batch,
+                )
+
+                policy_batch_if_exhausted(self.store, state)
             for _ in range(max_actions):
                 state = self.store.load(root)
                 if state.stage.value == "READY_FOR_EDIT":
@@ -124,9 +131,7 @@ class AutomationRunner:
                         ) from None
                 state = self.engine.run(root, action, payload, executor, retry=retry)
                 if execution == "real" and action == "research_producer":
-                    from produccion.orchestration.research_preflight import preflight_brief
-
-                    preflight_brief(self.store, state)
+                    preflight_with_policy_batch(self.store, state)
             state = self.store.load(root)
             if state.stage.value == "READY_FOR_EDIT":
                 return self.record(root, execution, status="complete", reason="READY_FOR_EDIT")

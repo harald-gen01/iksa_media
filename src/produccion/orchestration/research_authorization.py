@@ -1,13 +1,15 @@
-"""Autorizar una única segunda tanda tras agotar el preflight de Investigación."""
+"""Abrir la única segunda tanda de Investigación tras agotar el preflight de fuentes."""
 
 import json
 
+from produccion.domain.automation import AutomationFailure
 from produccion.domain.models import ArtifactRecord, utc_now
 from produccion.domain.states import WorkflowState
 from produccion.orchestration.research_preflight import (
     all_reports_for_cycle,
     attempt_limit,
     current_batch,
+    preflight_brief,
     rejected_urls,
     reports_for_cycle,
 )
@@ -58,3 +60,33 @@ def authorize_second_batch(store, state, *, authorized_by, reason):
     )
     candidate.active_diagnosis_id = key
     return store.save(candidate, state.revision, generated_files={path: content})
+
+
+POLICY_AUTHORITY = "commercial_policy"
+
+
+def policy_batch_if_exhausted(store, state):
+    """Sustituye fuentes por política: abre la segunda tanda sin intervención humana."""
+    if (
+        state.stage != WorkflowState.RESEARCH
+        or current_batch(state) != 1
+        or len(reports_for_cycle(state)) < attempt_limit(state)
+    ):
+        return state
+    return authorize_second_batch(
+        store,
+        state,
+        authorized_by=POLICY_AUTHORITY,
+        reason="Primera tanda agotada; sustituir por fuentes públicas consultadas y verificables.",
+    )
+
+
+def preflight_with_policy_batch(store, state):
+    try:
+        return preflight_brief(store, state)
+    except AutomationFailure as error:
+        current = store.load(state.root)
+        opened = policy_batch_if_exhausted(store, current)
+        if error.block.code != "SOURCE_PREFLIGHT_EXHAUSTED" or opened is current:
+            raise
+        return opened
