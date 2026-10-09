@@ -4,7 +4,7 @@ import json
 
 from google.genai import types
 
-from produccion.domain.document_evidence import DocumentEvidence
+from produccion.domain.document_evidence import SOURCE_INPUT_LIMIT, DocumentEvidence
 from produccion.domain.source_retrieval import SourceRetrieval
 from produccion.orchestration.document_evidence import load_evidence
 from produccion.storage.authorization import require_human_approval
@@ -38,7 +38,7 @@ def claim_contents(request, root, payload):
                 continue
             data = read_verified(root, file)
             total += len(data)
-            if total > 12_000_000:
+            if total > SOURCE_INPUT_LIMIT:
                 raise ValueError("SOURCE_INPUT_LIMIT")
             if file.kind == "markdown":
                 parts.append(types.Part.from_text(text=data.decode("utf-8")))

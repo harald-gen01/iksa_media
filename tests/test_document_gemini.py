@@ -19,7 +19,7 @@ from produccion.orchestration.document_evidence import load_evidence, prepare_ev
 def test_local_snapshots_are_sent_and_validated_without_url_tools(tmp_path, visual):
     engine, root, _ = awaiting_commercial_audit(tmp_path)
     state = prepare_evidence(
-        engine.store, engine.store.load(root), DocumentFetcher(text_pdf(vector=visual))
+        engine.store, engine.store.load(root), DocumentFetcher(text_pdf(numbers=visual))
     )
     registry, request, settings = request_for("claim_auditor")
     payload = ClaimAuditCoordinator().payload(state)

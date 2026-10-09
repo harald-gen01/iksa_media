@@ -1,5 +1,18 @@
 # Sistema multiagente de producción
 
+**REGLA OBLIGATORIA DE ARCHIVOS:** Codex solo puede leer, crear, modificar,
+mover o eliminar archivos dentro de `/ruta/local`. Tiene prohibido
+tocar cualquier archivo o carpeta fuera de esa ruta, incluida
+`/Users/usuario/.codex`, salvo que el usuario lo autorice explícitamente.
+
+**SEPARACIÓN OBLIGATORIA DE CÓDIGO Y ARTEFACTOS:** El código ejecutable, las
+pruebas, la configuración, las instrucciones de agentes y la documentación
+técnica del motor viven en `/ruta/local/produccion`. Todos los
+proyectos de video y sus artefactos generados deben vivir en una carpeta propia
+dentro de `/ruta/local/proyectos_videos`. El motor no debe crear
+proyectos, fuentes, audios, visuales, manifiestos, miniaturas, shootlists ni
+paquetes `READY_FOR_EDIT` dentro de `/ruta/local/produccion`.
+
 Este archivo define el catálogo de agentes, sus responsabilidades, los contratos de entrada y salida, el estado compartido y los puntos de control del sistema de producción de videos.
 
 `index.md` es el punto de entrada operativo. Este archivo es el contrato del sistema.
@@ -485,7 +498,7 @@ está disponible o no coincide, el recurso permanece pendiente o bloqueado.
 
 Claim Auditor acepta snapshots PDF y HTML estático con original, derivados y
 hashes. Solo procesa URLs del brief aprobado; una alternativa requiere nuevo
-brief y aprobación humana. No consulta APIs ni CSV. Un PDF aportado manualmente
+brief y aprobación humana. No consulta APIs ni CSV. Un PDF o HTML aportado manualmente
 exige declarar origen, autor y hash mediante `fuentes aportar`; se distingue
 del material descargado automáticamente y no implica aprobación factual ni
 verificación remota de su procedencia. La invitación al aporte es opcional;

@@ -6,6 +6,8 @@ from pydantic import Field
 
 from produccion.domain.models import Digest, Record, Text
 
+SOURCE_INPUT_LIMIT = 14_000_000
+
 
 class EvidenceFile(Record):
     path: Text

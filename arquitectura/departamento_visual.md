@@ -41,6 +41,17 @@ recorte, resaltado, encuadre y rotulación determinísticos.
 Su dato exacto debe ser demostrable íntegramente por la única fuente declarada; no
 puede fusionar hechos procedentes de URLs distintas.
 
+La evidencia real es obligatoria como sustento de todo dato material. `source_only`
+se usa cuando el original contiene una gráfica, tabla, diagrama u otra pieza visual
+que puede renderizarse y recortarse con calidad. Cuando el dato solo aparece en
+prosa, un resumen o una lista, o cuando la captura queda ilegible, mal encuadrada o
+visualmente pobre, el plan usa una explicación visual determinística construida
+con los datos verificados y muestra la fuente de origen. No se encadenan capturas
+cuando la visualización explicativa conserva mejor los datos y su procedencia.
+Portadas, autores, encabezados institucionales e identificación de expedientes no
+convierten la prosa en una pieza visual; el gráfico, tabla o diagrama debe contener
+por sí mismo el dato exacto que se pretende mostrar.
+
 El renderer automático centra como conjunto las capas de una placa explicativa;
 en barras integra la unidad en cada valor y no añade una insignia de unidad. La evidencia PDF localiza la
 banda de cifras y, cuando el plan pide gráfica, tabla, serie, renglón o recorte,
@@ -53,6 +64,11 @@ PNG sin transcribirla ni recrearla. `visual componer-evidencia` conserva la pág
 completa y admite `crop_box` o hasta tres `crop_boxes` del mismo origen para hacer
 legibles filas separadas. El recibo registra URL, hash del origen, especificación
 y hash final. Una captura bloqueada, negra o que no muestre el dato se rechaza.
+Una captura auténtica también se rechaza si queda ilegible, mal encuadrada o pobre
+como imagen final. El diagnóstico vuelve a Visual Producer, que puede reemplazar
+el recurso por un `Visual explicativo` determinístico construido con los datos
+literales verificados y un pie de fuente visible. Ese recurso nuevo no se registra
+como evidencia real ni imita la página original.
 
 ## Artefactos y estado
 

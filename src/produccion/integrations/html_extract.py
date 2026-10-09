@@ -97,6 +97,16 @@ def extract_html(data):
     body = "\n".join(line for line in lines if line)
     if not parser.html or len(body) < 80 or len(body) > 200_000:
         raise ValueError("HTML_CONTENT_UNAVAILABLE")
+    normalized = body.casefold()
+    challenge = (
+        "not a bot" in normalized
+        and ("javascript" in normalized or "checking" in normalized or "loading" in normalized)
+    ) or (
+        ("captcha" in normalized or "verify you are human" in normalized)
+        and ("javascript" in normalized or "browser" in normalized)
+    )
+    if challenge:
+        raise ValueError("HTML_ACCESS_CHALLENGE")
     note = (
         "Texto estático; no se ejecutó JavaScript ni se cargaron CSS o recursos externos. "
         "No demuestra integridad visual ni disponibilidad de contenido dinámico."

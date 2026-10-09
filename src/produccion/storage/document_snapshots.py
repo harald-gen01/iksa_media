@@ -23,8 +23,11 @@ def read_verified(root, ref):
     return data
 
 
-def snapshot(root, brief_sha, source, fetcher=None, *, supplied=None, provided_by=None):
-    key = digest((brief_sha + "\n" + source.source_id + "\n" + source.url).encode())
+def snapshot(
+    root, brief_sha, source, fetcher=None, *, supplied=None, supplied_mime=None, provided_by=None
+):
+    identity = brief_sha + "\n" + source.source_id + "\n" + source.url
+    key = digest(identity.encode())
     parent = contained_path(root, "01_investigacion/fuentes")
     parent.mkdir(exist_ok=True)
     destination = contained_path(root, f"01_investigacion/fuentes/{key}")
@@ -38,14 +41,26 @@ def snapshot(root, brief_sha, source, fetcher=None, *, supplied=None, provided_b
         if supplied is not None:
             original = next(f for f in saved.files if f.kind == "original")
             if original.sha256 != digest(supplied):
-                raise ValueError("SOURCE_SNAPSHOT_EXISTS")
+                key = digest((identity + "\nmanual\n" + digest(supplied)).encode())
+                destination = contained_path(root, f"01_investigacion/fuentes/{key}")
+                metadata = contained_path(root, f"{destination.relative_to(root)}/snapshot.json")
+            else:
+                return saved, metadata
+        else:
+            return saved, metadata
+    if destination.exists():
+        saved = DocumentSource.model_validate_json(metadata.read_bytes())
+        if (saved.url, saved.source_id) != (source.url, source.source_id):
+            raise ValueError("SOURCE_IDENTITY_CHANGED")
+        for ref in saved.files:
+            read_verified(root, ref)
         return saved, metadata
     if supplied is None:
         data, mime = (fetcher or SourceFetcher()).fetch(source.url, document_only=True)
     else:
         if not provided_by or not provided_by.strip():
             raise ValueError("SOURCE_MANUAL_AUTHOR_REQUIRED")
-        data, mime = supplied, "application/pdf"
+        data, mime = supplied, supplied_mime or "application/pdf"
     if not data or len(data) > 20_000_000 or mime not in ("application/pdf", "text/html"):
         raise ValueError("SOURCE_TYPE_INVALID")
     if mime == "application/pdf" and not data.startswith(b"%PDF-"):

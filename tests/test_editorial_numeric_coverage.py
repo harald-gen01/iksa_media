@@ -13,6 +13,7 @@ from produccion.orchestration.claim_coverage import uncovered_numbers
         ("Costó 12.5 millones.", ["Costó 12"], ["12.5"]),
         ("Costó 1,200.50 millones.", ["Costó 1,200.50"], []),
         ("Hubo 12. Luego 3.", ["Hubo 12", "Luego 3"], []),
+        ("Hubo 12.\n\nLuego 3.", ["Hubo 12. Luego 3."], []),
     ],
 )
 def test_each_complete_numeric_occurrence_is_mapped(script, excerpts, missing):

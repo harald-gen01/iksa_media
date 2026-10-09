@@ -38,6 +38,14 @@ def scanned_pdf(pages=1):
     return buffer.getvalue()
 
 
+def noisy_scanned_pdf(pages=30):
+    buffer = io.BytesIO()
+    image = Image.effect_noise((200, 200), 100).convert("RGB")
+    with image:
+        image.save(buffer, format="PDF", save_all=True, append_images=[image] * (pages - 1))
+    return buffer.getvalue()
+
+
 class DocumentFetcher:
     def __init__(self, data):
         self.data, self.calls = data, 0

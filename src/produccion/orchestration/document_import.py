@@ -1,4 +1,4 @@
-"""Aporte PDF explícito contra una fuente y un brief previamente aprobados."""
+"""Aporte documental explícito contra una fuente y un brief aprobados."""
 
 import json
 
@@ -51,7 +51,7 @@ def contributable_sources(state):
     return brief, sources, {item["source_id"] for item in report["failures"]}
 
 
-def import_pdf(store, root, *, source_id, brief_sha256, file, sha256, provided_by):
+def import_document(store, root, *, source_id, brief_sha256, file, sha256, provided_by):
     root = absolute_root(root)
     with file_lock(contained_path(root, ".execution.lock")):
         state, issues = store.verify(root)
@@ -81,15 +81,27 @@ def import_pdf(store, root, *, source_id, brief_sha256, file, sha256, provided_b
             raise ValueError("SOURCE_IMPORT_PATH")
         with path.open("rb") as stream:
             data = stream.read(20_000_001)
-        if len(data) > 20_000_000 or not data.startswith(b"%PDF-"):
-            raise ValueError("SOURCE_PDF_REQUIRED")
+        if len(data) > 20_000_000:
+            raise ValueError("SOURCE_DOWNLOAD_LIMIT")
+        mime = "application/pdf" if data.startswith(b"%PDF-") else "text/html"
         if digest(data) != sha256:
             raise ValueError("SOURCE_HASH_CHANGED")
         document, metadata = snapshot(
-            root, brief.sha256, source, supplied=data, provided_by=provided_by
+            root,
+            brief.sha256,
+            source,
+            supplied=data,
+            supplied_mime=mime,
+            provided_by=provided_by,
         )
         candidate = state.model_copy(deep=True)
         register_document(candidate, document, metadata)
+        from produccion.orchestration.document_evidence import replace_evidence_source
+
+        generated = replace_evidence_source(candidate, document)
         if candidate.artifacts == state.artifacts:
             return state
-        return store.save(candidate, state.revision)
+        return store.save(candidate, state.revision, generated_files=generated)
+
+
+import_pdf = import_document

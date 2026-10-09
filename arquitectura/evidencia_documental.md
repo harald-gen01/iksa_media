@@ -58,13 +58,18 @@ la página para producción. Un visual documental que la necesite sigue pendient
 
 Se reutiliza `pypdfium2` instalado. Markdown conserva texto y números de página,
 sin resúmenes LLM, OCR ni reconstrucción de tablas. Una página se renderiza entera
-si tiene menos de 160 caracteres, sustituciones de texto, objetos no textuales
-(incluidos vectores/formularios) o seis números o más. Es una heurística
+si tiene menos de 160 caracteres, sustituciones de texto, imágenes o seis números
+o más. Los trazos vectoriales ordinarios no bastan por sí solos. Es una heurística
 conservadora, no un detector perfecto de tablas. Un escaneo se envía como PNG.
+Los PNG de auditoría intentan escala 2 y bajan determinísticamente a 1 o 0.75 solo
+si el conjunto excede 10 MB. El PDF original no cambia y los recursos finales se
+renderizan de nuevo desde ese original. Los PNG derivados conservan sus dimensiones
+y usan una paleta adaptativa de 128 colores para respetar el límite agregado de la
+solicitud sin trasladar el peso de color completo a Gemini.
 
 Límites: 20 fuentes, 100 páginas por PDF, 100.000 caracteres por página, 200.000
 por documento, dimensión máxima 2.000 puntos, 8 millones de píxeles por render,
-10 MB de PNG por documento y 12 MB de derivados por llamada. Superarlos bloquea;
+10 MB de PNG por documento y 14 MB de derivados documentales por llamada. Superarlos bloquea;
 no se truncan páginas ni se omiten fuentes para obtener aprobación.
 
 La extracción corre en subproceso con entorno mínimo sin claves, límite de
@@ -91,7 +96,7 @@ rechazadas del ciclo y su reutilización falla localmente antes de otra descarga
 Cada URL exacta recibe un solo intento de descarga automática. Al agotarse la
 tanda, el bloqueo entrega las URLs fallidas y señala
 `01_investigacion/aportes/` para que el usuario pueda descargar y aportar los
-PDFs originales. Un brief nuevo sigue requiriendo aprobación.
+PDF o HTML originales. Un brief nuevo sigue requiriendo aprobación.
 
 `SOURCE_EVIDENCE_BLOCKED` informa fallo previo a reservar Gemini. No hay reintentos
 automáticos. PDF corrupto, HTML dinámico insuficiente, límites excedidos o tipos
@@ -107,10 +112,10 @@ acceso a una fuente remota concreta.
 El bloqueo `SOURCE_EVIDENCE_BLOCKED` invita a consultar `fuentes estado` antes
 de reservar Gemini. `SIN_SNAPSHOT` informa ausencia local, no inaccesibilidad
 remota demostrada. Una URL rechazada no se descarga automáticamente por segunda
-vez: el usuario puede aportar el PDF original o solicitar otra fuente mediante
+vez: el usuario puede aportar el PDF o HTML original o solicitar otra fuente mediante
 un brief nuevo que requiere aprobación. No se omiten fuentes.
 
-`fuentes aportar` recibe un PDF de `01_investigacion/aportes/`, ID de fuente,
+`fuentes aportar` recibe un PDF o HTML estático de `01_investigacion/aportes/`, ID de fuente,
 hash del brief vigente, hash del archivo, nombre del aportante y declaración
 explícita de que lo obtuvo de la URL declarada. Acepta el brief aprobado o el
 candidato vigente bloqueado por preflight; en este último caso solo admite las

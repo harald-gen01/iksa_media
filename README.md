@@ -12,20 +12,21 @@ Para empezar desde una idea o retomar después de cerrar VS Code, consultar la
 
 ## Preparación
 
-### Fuentes HTML y aportes PDF
+### Descarga automática y aportes manuales de PDF o HTML
 
-Claim Auditor acepta snapshots de PDF y HTML estático desde URLs del brief
-aprobado. No consulta APIs ni CSV. Si una fuente falla, puedes aportar su PDF
-original; esto declara su procedencia sin aprobar su contenido factual.
+Claim Auditor intenta descargar automáticamente PDF y HTML estático desde las URLs
+del brief aprobado. No consulta APIs ni CSV. Solo cuando una descarga falla, el
+usuario puede aportar el mismo PDF o HTML original; esto declara su procedencia
+sin aprobar su contenido factual.
 
 ```sh
 uv run produccion fuentes estado --ruta /ruta/absoluta/video
 mkdir -p /ruta/absoluta/video/01_investigacion/aportes
-# Coloca ahí el PDF original descargado desde la URL aprobada.
+# Coloca ahí el PDF o HTML original descargado desde la URL aprobada.
 shasum -a 256 /ruta/absoluta/video/01_investigacion/aportes/reporte.pdf
 uv run produccion fuentes aportar --ruta /ruta/absoluta/video \
   --fuente ID_DEL_BRIEF --brief-sha256 HASH_MOSTRADO_POR_ESTADO \
-  --archivo 01_investigacion/aportes/reporte.pdf --sha256 HASH_DEL_PDF \
+  --archivo 01_investigacion/aportes/reporte.pdf --sha256 HASH_DEL_ARCHIVO \
   --aportado-por 'Nombre del usuario' --confirmar-origen
 ```
 

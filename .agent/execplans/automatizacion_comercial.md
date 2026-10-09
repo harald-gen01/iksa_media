@@ -37,6 +37,40 @@ producirán ni serán requisito comercial.
 
 ## Progress
 
+- [x] 2026-10-03 — Replantear el plan visual de `negocio_formula_magica`. La
+  regla final exige evidencia real para todo dato material: se usa el original
+  cuando contiene una gráfica, tabla o diagrama legible; una página de prosa no
+  sirve como visual por ser auténtica y se transforma en una composición
+  determinística con dato y fuente exactos. El plan v7 cubre 46/46 cortes con 10
+  escenas narrativas y 36 explicativos, sin capturas documentales directas. Los
+  46 PNG quedaron producidos, inspeccionados y verificados contra sus hashes; el
+  proyecto regeneró empaque y metadatos, produjo `miniatura_v002.png`, aprobó
+  Control sin bloqueos y alcanzó `READY_FOR_EDIT` en la revisión 246. Los
+  recursos rechazados del plan v1 permanecen únicamente como historial.
+- [x] 2026-10-03 — Generalizar la recuperación documental para cualquier video:
+  descargar primero PDF o HTML de cada URL aprobada, detectar páginas anti-bot y
+  aceptar el original aportado solo después del fallo. Los aportes manuales ahora
+  pueden sustituir una captura defectuosa mediante una versión nueva, conservando
+  originales, manifiestos y hashes anteriores. El límite individual continúa en
+  10 MB y el conjunto documental subió de 12 a 14 MB: el piloto real necesitó
+  13,280,683 bytes. F1 y F11 quedaron como aportes manuales; las otras 17 fuentes
+  fueron descargadas. Claim Auditor aprobó 13 afirmaciones; el usuario aprobó el
+  guion v1 y el proyecto llegó a `PRODUCTION`, revisión 26. Quedaron preparados
+  46 cortes, plan visual de 37 recursos, segmentos del conductor, guía musical,
+  empaque y metadatos. El usuario autorizó después el lote ElevenLabs de 12,212
+  caracteres: los 46 MP3 quedaron completos y se unieron por stream copy en una
+  narración de 783.996 segundos, revisión 120. La suite completa aprobó 478 pruebas
+  y reveló una coordenada visual
+  obsoleta; corregida ésta, la regresión de 55 pruebas afectadas pasó, junto con
+  Ruff y `git diff --check`.
+- [x] 2026-10-03 — Recuperar snapshots PDF extensos sin elevar el límite de 10 MB
+  ni degradar originales. Las páginas con texto y trazos vectoriales ordinarios
+  dejaron de generar PNG; imágenes, escaneos y tablas siguen seleccionándose. El
+  renderer conserva escala 2 cuando cabe y reduce únicamente los derivados de
+  auditoría a 1 o 0.75 cuando el total lo exige. F2, F4, F8 y F16 del proyecto
+  `negocio_formula_magica` quedaron descargadas; F11 quedó entonces pendiente de
+  aporte humano por HTTP 403, sin llamada a Gemini. Regresión dirigida: 44 pruebas
+  y Ruff.
 - [x] 2026-09-22 — Separar el linaje económico de correcciones visuales por
   recurso causal (`visual_producer:image:visual_NNN`) y reanudar el plan v5 sin
   ampliar ni reiniciar la política de consumo. La regresión dirigida cerró con
@@ -250,6 +284,28 @@ producirán ni serán requisito comercial.
 
 ## Surprises & Discoveries
 
+- 2026-10-03: El contrato verificaba procedencia y fidelidad de `source_only`,
+  pero no impedía que Visual Producer usara documentos como cobertura ordinaria.
+  Un recurso puede ser factual y técnicamente correcto y aun así resultar pobre
+  para el espectador. La decisión de mostrar el original necesita una justificación
+  narrativa anterior al renderer.
+- 2026-10-03: Una respuesta HTTP válida puede contener únicamente una barrera
+  anti-bot. F1 había quedado registrado como HTML recuperado aunque su texto era
+  “Making sure you're not a bot”. El extractor ahora lo rechaza como
+  `HTML_ACCESS_CHALLENGE`. Al aportar después el PDF original, el manifiesto v2
+  sustituyó la fuente vigente sin alterar la captura histórica. Los derivados
+  totales crecieron 1,280,683 bytes sobre el límite de 12 MB.
+- 2026-10-03: Gemini respaldó todas las afirmaciones pero unió párrafos al copiar
+  tres extractos y dejó sin mapa apariciones repetidas de `2024`, `2025` y `500`.
+  La comparación literal ahora tolera únicamente diferencias de espacios y saltos
+  de línea; la cobertura por aparición siguió bloqueando el primer resultado. El
+  reintento produjo un mapa completo y aprobatorio.
+- 2026-10-03: Cuatro PDFs legítimos excedían 10 MB porque cualquier trazo
+  vectorial marcaba una página como visual. Tras corregirlo, tres documentos
+  necesitaron todavía reducción adaptativa y F2 exigió escala 0.75: son derivados
+  para auditoría; el original verificado continúa siendo la fuente de cualquier
+  recurso visual final. La página HTML F11 de SEC responde 403 al transporte
+  local y queda pendiente de aporte humano, sin sustituir su URL aprobada.
 - 2026-09-22: Un plan comercial aceptó páginas HTML aprobadas como `Evidencia
   real`; la adquisición documental las recuperó correctamente, pero el renderer
   las rechazó porque solo PDF e imagen pueden convertirse en evidencia visual.
@@ -434,6 +490,49 @@ producirán ni serán requisito comercial.
 
 ## Decision Log
 
+- 2026-10-03: La evidencia real es obligatoria como base de todo dato material.
+  Primero se intenta mostrar el original como `source_only`, bien renderizado y
+  recortado. Si no produce una imagen clara, los mismos datos verificados pasan a
+  un visual explicativo determinístico con la fuente de origen visible; la
+  evidencia no se sustituye ni se aproxima.
+- 2026-10-03: Una captura documental debe superar fidelidad y calidad visual. Si
+  el recorte contextual no logra una composición 16:9 clara, Visual Asset Producer
+  bloquea y devuelve el diagnóstico; Visual Producer lo reclasifica como explicación
+  determinística con datos literales y fuente visible. La reconstrucción no se
+  registra como evidencia real ni pretende imitar el documento.
+- 2026-10-03: Una revisión de perfil describió por error `Evidencia real` como una
+  opción no predeterminada. Esa interpretación quedó revocada antes de producir
+  recursos: la obligatoriedad factual anterior gobierna las revisiones siguientes.
+- 2026-10-03: La inspección de los recursos históricos confirmó que ampliar prosa,
+  resúmenes o listas de un PDF produce las capturas rechazadas. La evidencia real
+  continúa siendo obligatoria, pero `source_only` se limita a gráficas, tablas,
+  diagramas u otras piezas visuales originales que admiten un encuadre terminado;
+  los datos alojados en prosa pasan a composición determinística con fuente visible.
+- 2026-10-03: El plan v006 todavía trató encabezados de expediente, portada/autores
+  y un pasaje editorial como evidencia visual directa. Se cerró la ambigüedad:
+  `source_only` exige que una gráfica, tabla o diagrama original contenga por sí
+  mismo el dato exacto; la identidad documental no vuelve visual a la prosa.
+- 2026-10-03: Corregir instrucciones con un manifiesto visual cuyos recursos siguen
+  pendientes no debe invalidar guion, cortes ni audio. El motor confundía el
+  manifiesto producido con archivos visuales producidos, regresó el piloto a
+  `RESEARCH` y se reparó con una transición auditada. La condición ahora exige al
+  menos un `visual_asset` físico no pendiente; la regresión tiene prueba dedicada.
+- 2026-10-03: Aplicar la misma política documental a todos los proyectos y tipos
+  admitidos: intentar descarga automática de PDF o HTML estático; ante fallo de
+  transporte, tipo o barrera de acceso, solicitar exactamente la URL aprobada.
+  El aporte manual conserva autor, hash y origen declarado y crea una versión
+  vigente nueva si ya había snapshot o manifiesto, sin sobrescribir el historial.
+  Elevar solo el límite agregado de derivados documentales a 14 MB; mantener 10 MB
+  por PDF y 12 MB para otros adjuntos de Production Reviewer.
+- 2026-10-03: Tratar un extracto del guion como literal cuando sus caracteres y
+  puntuación coinciden y solo varía el espacio en blanco. La cobertura numérica
+  calcula los intervalos sobre el guion original y sigue exigiendo cada aparición.
+- 2026-10-03: Mantener el presupuesto documental en 10 MB por PDF. Seleccionar
+  PNG solo para imagen, texto insuficiente o posible tabla y aplicar escalas
+  determinísticas 2, 1 y 0.75 hasta cumplir el límite. Nunca recomprimir ni
+  modificar el PDF original; los visuales finales vuelven a renderizarlo. Un 403
+  documental se comunica para aporte humano en vez de disfrazar el transporte o
+  cambiar la URL aprobada.
 - 2026-09-22: Una nueva versión del plan causada por el rechazo de un PNG o prompt
   hereda el `resource_key` de ese diagnóstico. Su autor y su revisión independiente
   comparten un linaje compuesto por rol y recurso causal. Las correcciones generales
@@ -1331,6 +1430,30 @@ siendo fuentes canónicas; `requirements.txt` se regenerará al final mediante
 `uv export`, nunca se editará a mano.
 
 ## Revision Notes
+
+- 2026-10-03 — `negocio_formula_magica` cerró Producción en modo supervisado con
+  el plan visual v7: 46/46 cortes cubiertos, 10 escenas narrativas, 36
+  explicativos determinísticos y ninguna captura de prosa usada como visual.
+  Todos los PNG quedaron ligados a recibo, hash, fuente cuando corresponde y
+  revisión explícita del Coordinador Visual. Se corrigió además la regresión que
+  enviaba un proyecto a `RESEARCH` cuando el manifiesto visual solo contenía
+  pendientes. Empaque y metadatos v2, miniatura v2 y Control quedaron vigentes;
+  la entrega publicó 503 archivos en `READY_FOR_EDIT` con 12 pendientes humanos
+  no bloqueantes. Verificación del proyecto: cero errores.
+
+- 2026-10-03 — Se completó la recuperación documental genérica PDF/HTML con
+  detección anti-bot, reemplazo manual versionado, selección del snapshot vigente,
+  límite agregado de 14 MB y literalidad estable ante saltos de párrafo. El piloto
+  real incorporó F1 y F11, aprobó Claim Auditor y recibió aprobación humana del
+  guion. En Producción quedaron listos cortes y planes de Audio, Visual, Conductor,
+  Música y YouTube. El lote ElevenLabs autorizado produjo 46 cortes y una unión
+  de 13:03.996 sin recodificar; siguen pendientes los recursos visuales y aportes
+  humanos admitidos por el modo supervisado.
+
+- 2026-10-03 — Se documentó la recuperación de PDFs extensos observada en
+  `negocio_formula_magica`: selección visual precisa, reducción adaptativa solo
+  para snapshots, límite de 10 MB intacto y originales preservados. Cuatro fuentes
+  reales quedaron resueltas; F11 espera aporte humano por 403.
 
 - 2026-09-22 — El perfil `Canal principal` avanzó a v2 con una identidad de
   miniaturas tomada de tres referencias del usuario: composición cinematográfica,

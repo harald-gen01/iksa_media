@@ -62,7 +62,7 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `idea/idea.json` | Idea inicial y contexto de audiencia proporcionados literalmente por el usuario |
 | `01_investigacion/` | Idea elegida, Research Brief y registro de fuentes |
 | `01_investigacion/fuentes/` | Snapshots PDF/HTML, Markdown y PNG documentales con hashes |
-| `01_investigacion/aportes/` | PDFs descargados manualmente por el usuario, antes de validarse y registrarse como snapshot |
+| `01_investigacion/aportes/` | PDF o HTML descargados manualmente cuando falla la adquisición automática, antes de validarse y registrarse como snapshot |
 | `02_guion/versiones/` | Versiones Writer 1, 2 y 3 y diagnósticos del Validator |
 | `02_guion/aprobado/` | Única versión final autorizada |
 | `03_cortes/` | Un archivo de texto por corte y su manifiesto |

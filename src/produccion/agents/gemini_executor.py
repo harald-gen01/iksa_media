@@ -50,7 +50,7 @@ class GeminiExecutor:
                 "SOURCE_EVIDENCE_BLOCKED",
                 f"No se pudo preparar una fuente del brief: {error}. "
                 "No se reservó la llamada. "
-                "Consulta fuentes estado --ruta RUTA. Puedes aportar el PDF original con "
+                "Consulta fuentes estado --ruta RUTA. Puedes aportar el PDF o HTML original con "
                 "fuentes aportar, o proponer otra URL en un nuevo brief para aprobación.",
                 agent_id="claim_auditor",
             ) from None

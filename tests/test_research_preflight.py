@@ -48,7 +48,7 @@ def test_preflight_returns_to_research_and_stops_after_policy_limit(tmp_path, mo
     assert report["manual_download"] == {
         "directory": "01_investigacion/aportes/",
         "urls": ["https://example.com/report.pdf"],
-        "instruction": "Descarga el PDF original y apórtalo en la carpeta indicada.",
+        "instruction": "Descarga el PDF o HTML original y apórtalo en la carpeta indicada.",
     }
 
     state = reject_candidate(engine.store, state, failure())
