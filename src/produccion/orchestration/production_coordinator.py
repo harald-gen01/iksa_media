@@ -1,5 +1,6 @@
 """Coordinar autores, especialistas locales y revisiones; detenerse antes de F."""
 
+from produccion.domain.automation import AutomationFailure
 from produccion.domain.layout import contained_path
 from produccion.orchestration.automatic_assets import AutomaticAssets
 from produccion.orchestration.hito7 import Hito7Coordinator
@@ -16,6 +17,7 @@ from produccion.orchestration.production_targets import (
 )
 from produccion.orchestration.production_visual_review import register_visual_review
 from produccion.orchestration.renderer_refresh import needs_renderer_refresh, refresh_renderers
+from produccion.orchestration.review_reframing import open_reframing, reframable
 from produccion.storage.authorization import artifact_document
 from produccion.storage.files import file_lock
 from produccion.storage.production_reviews import current_review, require_review_budget
@@ -42,6 +44,15 @@ class ProductionCoordinator:
         return None
 
     def next_action(self, state, mode, retry=False):
+        try:
+            return self._next_action(state, mode, retry)
+        except AutomationFailure as error:
+            resource = error.block.work_key
+            if error.block.code != "REVIEW_LIMIT" or not reframable(state, resource):
+                raise
+            return "replantear", resource
+
+    def _next_action(self, state, mode, retry=False):
         if not state.production_e_started:
             return "iniciar", "produccion"
         audio = self.audio.next_action(state, mode, retry)
@@ -105,6 +116,8 @@ class ProductionCoordinator:
             from produccion.orchestration.automatic_delivery import automatic_delivery
 
             return automatic_delivery(self.engine.store, root)
+        if kind == "replantear":
+            return open_reframing(self.engine.store, root, target)
         if kind == "iniciar":
             with file_lock(contained_path(root, ".execution.lock")):
                 state = self.engine.store.load(root)

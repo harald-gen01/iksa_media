@@ -156,7 +156,7 @@ integridad rota sin modificar ni autorizar el artefacto dañado.
 | `INTEGRITY_ERROR` | Restaurar o incorporar el cambio por el procedimiento del artefacto. |
 | `CONTROL_BLOCKED` | Consultar `control validar`, restaurar las entradas/revisiones indicadas y repetir. |
 | `RESOURCE_UNCHANGED` | La regeneración es idéntica al archivo rechazado: replantear el recurso. |
-| `REVIEW_LIMIT` / `AUDIO_QUALITY_LIMIT` | Tres rechazos; replantear el recurso, sin aprobarlo automáticamente. |
+| `REVIEW_LIMIT` / `AUDIO_QUALITY_LIMIT` | Tres rechazos. En textos, prompts e imágenes que vuelven a un autor, el corredor concede antes un único replanteamiento automático; el bloqueo aparece al agotar también esa segunda ronda. Nunca se aprueba automáticamente. |
 | `RENDER_SPEC_REQUIRED` | Corregir el plan con una receta determinística compatible. |
 
 Una reserva `reserved` tras una caída se trata como incierta. Ampliar presupuesto,

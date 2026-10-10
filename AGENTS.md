@@ -420,7 +420,8 @@ límites de imágenes se aplican a generación narrativa y miniatura en E. Consu
 [`arquitectura/consumo_automatico.md`](./arquitectura/consumo_automatico.md).
 
 Hito E incorpora `production_reviewer` como rol 21. Gemini revisa textos, prompts
-y bytes visuales; el autor original corrige. Tres rechazos del recurso bloquean.
+y bytes visuales; el autor original corrige. Tres rechazos abren un único
+replanteamiento automático del autor; tres rechazos más bloquean el recurso.
 Audio se controla técnicamente (no certifica pronunciación ni identidad vocal).
 La política sustituye autorización de lote solo en el corredor comercial.
 No se inventan aprobaciones humanas de audio o miniatura. Control/Delivery final

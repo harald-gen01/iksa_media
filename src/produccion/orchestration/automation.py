@@ -100,13 +100,13 @@ class AutomationRunner:
                     continue
                 if state.stage.name.startswith("AWAITING"):
                     return self.record(root, execution, status="idle", reason=state.stage.value)
-                actions = self.engine.next_actions(state)
                 if state.stage.value == "PRODUCTION" and state.active_cuts_id:
                     step = self.production.next_action(state, execution, retry)
                     action = ":".join(step)
                     self.record(root, execution, status="running", action=action)
                     self.production.run(root, step, execution, retry)
                     continue
+                actions = self.engine.next_actions(state)
                 if not actions:
                     raise AutomationFailure("NO_ACTION", "La etapa no tiene una acción habilitada.")
                 action = actions[0].agent_id

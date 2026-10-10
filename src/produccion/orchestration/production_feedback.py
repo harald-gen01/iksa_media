@@ -10,6 +10,7 @@ from produccion.orchestration.production_targets import (
 from produccion.storage.authorization import artifact_document
 from produccion.storage.production_reviews import (
     current_review,
+    reframing_id,
     rejection_count,
     require_review_budget,
 )
@@ -50,6 +51,10 @@ def feedback(state, role):
         return {}
     target = rejected_target(state, role)
     if target:
+        marker = reframing_id(state, target.resource_key)
+        if marker and rejection_count(state, target.resource_key) == 0:
+            # Primera corrección tras el replanteamiento: el autor recibe el diagnóstico acumulado.
+            return {"production_review": read_input(state, marker)}
         return {"production_review": read_input(state, state.production_reviews[target.target_id])}
     inherited = artifact_document(state, key).get("production_feedback_id")
     return {"production_review": read_input(state, inherited)} if inherited else {}

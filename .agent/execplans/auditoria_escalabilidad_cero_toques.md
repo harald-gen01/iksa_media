@@ -42,8 +42,9 @@ explícito y recuperable. No se automatizan iMovie ni la publicación en YouTube
   URLs no consultadas vuelven a Research con diagnóstico
   (`orchestration/research_feedback.py`), Visual Producer conoce los límites de
   la receta y la política canónica permite 50 imágenes.
-- [ ] Dar salida automática a `REVIEW_LIMIT`: tres rechazos de un recurso siguen
-  bloqueando el proyecto.
+- [x] 2026-10-09 — `REVIEW_LIMIT` tiene salida automática: tres rechazos abren un
+  único replanteamiento del autor (`orchestration/review_reframing.py`); solo
+  agotar la segunda ronda bloquea.
 - [ ] Añadir la revisión independiente del brief (conflicto, evidencia, límites)
   antes de Editorial; hoy los controles son contrato, hash y preflight.
 - [x] 2026-10-08 — La segunda tanda de Investigación se abre por política

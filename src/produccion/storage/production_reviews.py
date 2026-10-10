@@ -27,10 +27,31 @@ def current_review(state, target):
     return ProductionReview.model_validate(doc["output"])
 
 
+REFRAMING = "review_reframing"
+
+
+def _reframes(state, key, resource_key):
+    doc = artifact_document(state, key)
+    return doc["input"]["resource_key"] == resource_key and doc["script_id"] == (
+        state.active_script_id
+    )
+
+
+def reframing_id(state, resource_key):
+    """Único replanteamiento automático concedido a un recurso del guion vigente."""
+    for key, ref in state.artifacts.items():
+        if ref.kind == REFRAMING and _reframes(state, key, resource_key):
+            return key
+    return None
+
+
 def rejection_count(state, resource_key):
+    """Rechazos vigentes; el replanteamiento abre una segunda y última ronda desde cero."""
     count = 0
     profile = load_profile(state)
     for key, ref in state.artifacts.items():
+        if ref.kind == REFRAMING and _reframes(state, key, resource_key):
+            count = 0
         if ref.kind != "production_review":
             continue
         doc = artifact_document(state, key)
@@ -56,7 +77,9 @@ def require_review_budget(state, resource_key):
     if rejection_count(state, resource_key) >= 3:
         raise AutomationFailure(
             "REVIEW_LIMIT",
-            "El recurso acumuló tres rechazos; requiere replanteamiento.",
+            "El recurso acumuló tres rechazos; requiere replanteamiento."
+            if reframing_id(state, resource_key) is None
+            else "El recurso agotó también su replanteamiento automático; requiere intervención.",
             agent_id="production_reviewer",
             work_key=resource_key,
         )

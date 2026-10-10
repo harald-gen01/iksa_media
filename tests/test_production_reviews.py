@@ -53,16 +53,48 @@ def test_rejected_text_goes_back_to_original_author(tmp_path, resource):
     assert executor.calls[resource] == 2
 
 
-def test_three_rejections_block_across_restarts(tmp_path):
+def test_three_rejections_reframe_once_and_then_block_across_restarts(tmp_path):
     _, root, executor, runner = production_flow(
         tmp_path, resource="host_segments_writer", rejections=9
     )
     state = runner.run(root, max_actions=100)
     assert state.automation.block.code == "REVIEW_LIMIT"
-    assert executor.calls["host_segments_writer"] == 3
+    assert "agotó también su replanteamiento" in state.automation.block.safe_message
+    assert executor.calls["host_segments_writer"] == 6
+    assert sum(a.kind == "review_reframing" for a in state.artifacts.values()) == 1
     count = len(executor.requests)
     state = runner.run(root, max_actions=100)
     assert state.automation.block.code == "REVIEW_LIMIT" and len(executor.requests) == count
+
+
+def test_reframing_gives_the_author_the_accumulated_diagnosis_and_can_finish(tmp_path):
+    engine, root, executor, runner = production_flow(
+        tmp_path, resource="host_segments_writer", rejections=4
+    )
+    state = runner.run(root, max_actions=100)
+    assert state.automation.status == "complete"
+    assert executor.calls["host_segments_writer"] == 5
+    marker = next(k for k, a in state.artifacts.items() if a.kind == "review_reframing")
+    document = artifact_document(state, marker)
+    assert document["output"]["rationale"].startswith("REPLANTEAR")
+    assert len(document["rejected_reviews"]) == 3
+    received = [
+        r.input["production_review"]["artifact_id"]
+        for r in executor.requests
+        if r.agent_id == "host_segments_writer" and r.input.get("production_review")
+    ]
+    assert received.count(marker) == 1 and received.index(marker) == 2
+    assert rejection_count(state, "host_segments_writer") == 1
+    assert engine.store.verify(root)[1] == []
+
+
+@pytest.mark.parametrize("resource", ["visual_producer", "image:visual_001", "metadata_producer"])
+def test_other_authored_resources_also_recover_after_three_rejections(tmp_path, resource):
+    _, root, executor, runner = production_flow(tmp_path, resource=resource, rejections=4)
+    state = runner.run(root, max_actions=200)
+    assert state.automation.status == "complete"
+    assert executor.calls[resource] == 5
+    assert sum(a.kind == "review_reframing" for a in state.artifacts.values()) == 1
 
 
 def test_revised_author_instructions_start_a_new_review_lineage(tmp_path, monkeypatch):

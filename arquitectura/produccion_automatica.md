@@ -106,3 +106,21 @@ Las pruebas interceptan HTTP del SDK y ejecutan un recorrido multiproveedor con
 servicios ficticios. El Hito G se cerró además con un piloto real en
 `READY_FOR_EDIT`; la suite final aprobó 461 pruebas y la verificación del proyecto
 reportó cero errores.
+
+## Replanteamiento automático tras tres rechazos
+
+Cuando un recurso acumula tres rechazos del revisor, el corredor no se detiene de
+inmediato. Si la corrección de ese recurso corresponde a un autor (plan visual,
+prompts, imágenes narrativas o explicativas, textos del conductor, música,
+empaque o metadatos), registra `10_manifiestos/replanteamiento_<hash>.json` y
+abre una segunda ronda de hasta tres revisiones. Ese archivo reúne los
+diagnósticos de los tres rechazos y es lo que recibe el autor en su siguiente
+intento, con la instrucción de proponer un enfoque distinto en vez de ajustar la
+versión anterior.
+
+Topes: un solo replanteamiento por recurso y guion; al agotar la segunda ronda el
+proyecto queda en `REVIEW_LIMIT`. El contador vive en el manifiesto del proyecto,
+así que reiniciar el corredor no lo reinicia, y toda llamada sigue contando
+contra la política de consumo. La evidencia de fuente (`source_only`) no se
+replantea, y la miniatura conserva su propia salida: tres rechazos devuelven la
+propuesta a Packaging Producer.
