@@ -12,6 +12,7 @@ from produccion.cut_cli import cuts_app
 from produccion.doctor import diagnose
 from produccion.execution_profile_cli import profiles_app
 from produccion.hito7_cli import human_app, music_app, youtube_app
+from produccion.produce_cli import configure, produce
 from produccion.project_cli import channels, projects
 from produccion.source_cli import sources_app
 from produccion.visual_cli import visual_app
@@ -35,6 +36,8 @@ app.add_typer(youtube_app, name="youtube")
 app.add_typer(control_app, name="control")
 app.add_typer(delivery_app, name="entrega")
 app.command("ejecutar")(execute_workflow)
+app.command("configurar")(configure)
+app.command("producir")(produce)
 
 
 @app.callback()

@@ -55,7 +55,9 @@ explícito y recuperable. No se automatizan iMovie ni la publicación en YouTube
 - [ ] Publicar el inventario de módulos, transiciones y pruebas en
   `.agent/audits/escalabilidad_cero_toques/`.
 - [ ] Construir un núcleo único de transición y reanudación.
-- [ ] Entregar `produccion producir --idea` con configuración inicial reusable.
+- [x] 2026-10-09 — `produccion configurar` y `produccion producir --idea` crean el
+  proyecto y corren hasta `READY_FOR_EDIT` o un bloqueo
+  (`orchestration/idea_production.py`, `produce_cli.py`). Sin prueba real todavía.
 - [ ] Consolidar módulos y pruebas según la auditoría.
 - [ ] Validar con recorrido simulado, multiproveedor interceptado y piloto real.
 

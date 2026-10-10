@@ -17,3 +17,4 @@ build/
 !.env_modelos.example
 .DS_Store
 *.log
+.produccion.json

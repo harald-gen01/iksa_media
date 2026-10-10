@@ -10,6 +10,38 @@ GeminiFlow, descarga de música, edición y publicación no están conectados.
 Para empezar desde una idea o retomar después de cerrar VS Code, consultar la
 [rutina conversacional para un video nuevo](arquitectura/operacion.md#rutina-conversacional-para-un-video-nuevo).
 
+## Producir un video desde una idea
+
+Configuración inicial, una sola vez por máquina. No guarda credenciales; queda en
+`.produccion.json`, que Git ignora:
+
+```sh
+uv run produccion configurar --raiz /ruta/absoluta/proyectos_videos \
+  --perfil /ruta/absoluta/canal.json --contexto 'Audiencia y tratamiento del canal'
+```
+
+Después, cada video es un solo comando:
+
+```sh
+uv run produccion producir --idea 'La idea del video'
+uv run produccion producir --archivo /ruta/absoluta/idea.txt --titulo 'Título provisional'
+```
+
+El motor crea una carpeta nueva y exclusiva dentro de la raíz configurada
+(`AAAAMMDD-HHMMSS-titulo`), registra el proyecto comercial, la política de
+consumo, la idea y el perfil de ejecución, y avanza hasta `READY_FOR_EDIT` o hasta
+un bloqueo operativo. No pide aprobaciones. La salida muestra la ruta, la etapa y,
+si se detuvo, el código del bloqueo. Para continuar el mismo video:
+
+```sh
+uv run produccion producir --reanudar /ruta/absoluta/del/video
+```
+
+Código de salida: `0` terminado o en curso, `2` bloqueado, `1` error local.
+`--contexto` sustituye la audiencia por defecto para un video, `--ejecucion
+simulada` ensaya sin consumir APIs y `--json` imprime el resumen como JSON.
+`--archivo` acepta texto libre o un JSON con `ideas` y `audience_context`.
+
 ## Preparación
 
 ### Descarga automática y aportes manuales de PDF o HTML
