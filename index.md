@@ -27,6 +27,7 @@ Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
 
 | Necesidad | Documento |
 | :--- | :--- |
+| Comandos de uso diario, en una hoja | [`GUIA.md`](./GUIA.md) |
 | Rutina de un video, reanudación y recuperación | [`arquitectura/operacion.md`](./arquitectura/operacion.md) |
 | Comandos de cada etapa por separado y modo supervisado | [`arquitectura/comandos_por_etapa.md`](./arquitectura/comandos_por_etapa.md) |
 | Orden, dependencias y ciclos entre agentes | [`arquitectura/flujo_produccion.md`](./arquitectura/flujo_produccion.md) |

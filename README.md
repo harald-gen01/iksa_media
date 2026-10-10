@@ -118,6 +118,7 @@ responsabilidad clara; véase [AGENTS.md](AGENTS.md).
 
 ## Documentación
 
+- [GUIA.md](GUIA.md): hoja rápida con los comandos de uso diario.
 - [index.md](index.md): punto de entrada operativo.
 - [AGENTS.md](AGENTS.md): contrato del sistema, agentes y reglas de trabajo.
 - [Operación y mantenimiento](arquitectura/operacion.md): rutina de un video,
