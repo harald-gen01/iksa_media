@@ -60,5 +60,17 @@ def feedback(state, role):
     return {"production_review": read_input(state, inherited)} if inherited else {}
 
 
+def visual_feedback(state):
+    """Corregir exige el plan vigente: el autor cambia lo señalado y devuelve el plan entero."""
+    review = feedback(state, "visual_producer")
+    if not review:
+        return review
+    inherited = artifact_document(state, state.active_visual_plan_id).get("previous_plan_id")
+    previous = (
+        state.active_visual_plan_id if rejected_target(state, "visual_producer") else inherited
+    )
+    return {**review, "previous_plan": read_input(state, previous)} if previous else review
+
+
 def correction_required(state, role):
     return bool(state.production_e_started and rejected_target(state, role))

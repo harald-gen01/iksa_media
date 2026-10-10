@@ -63,7 +63,8 @@ externa. Las herramientas alojadas del proveedor no tienen cuotas independientes
 en esta política. `elevenlabs_characters` suma el texto exacto de cada corte
 intentado. `images` cuenta cada generación externa reservada; renders
 determinísticos, adquisición de evidencia y recomposición local no consumen esa
-cuota. `max_resource_revisions` limita nuevas versiones del mismo recurso.
+cuota. `max_resource_revisions` limita nuevas versiones del mismo recurso. La política
+canónica lo fija en 3; una política registrada para un video admite hasta 10.
 
 `max_attempts_per_work` limita intentos de las mismas entradas, modelo y rol.
 `max_resource_revisions` limita versiones nuevas adicionales a la inicial, por
@@ -151,13 +152,20 @@ integridad rota sin modificar ni autorizar el artefacto dañado.
 | `ATTEMPT_LIMIT` / `REVISION_LIMIT` | Revisar entradas o ampliar explícitamente el límite pertinente. |
 | `SOURCE_INACCESSIBLE` | Corregir disponibilidad; repetir intenta auditar bajo la cuota existente. |
 | `SOURCE_PREFLIGHT_EXHAUSTED` | Investigación agotó sus intentos de fuentes; requiere decisión humana, sin cuarto candidato automático. |
-| `UNKNOWN_EXTERNAL_RESULT` | Reconciliar la reserva con evidencia antes de otra llamada. |
+| `UNKNOWN_EXTERNAL_RESULT` | Reconciliar la reserva con evidencia antes de otra llamada. El campo `diagnostic` del bloqueo nombra el tipo de falla. |
 | `OUTPUT_REJECTED` | Revisar el contrato; un reintento cierto requiere `--reintentar-seguro`. Un brief con URLs ajenas a la búsqueda registrada no bloquea: vuelve a Research Producer con `rechazo_fuentes_cNNN_NNN.json`. |
 | `INTEGRITY_ERROR` | Restaurar o incorporar el cambio por el procedimiento del artefacto. |
 | `CONTROL_BLOCKED` | Consultar `control validar`, restaurar las entradas/revisiones indicadas y repetir. |
 | `RESOURCE_UNCHANGED` | La regeneración es idéntica al archivo rechazado: replantear el recurso. |
 | `REVIEW_LIMIT` / `AUDIO_QUALITY_LIMIT` | Tres rechazos. En textos, prompts e imágenes que vuelven a un autor, el corredor concede antes un único replanteamiento automático; el bloqueo aparece al agotar también esa segunda ronda. Nunca se aprueba automáticamente. |
 | `RENDER_SPEC_REQUIRED` | Corregir el plan con una receta determinística compatible. |
+
+Una falla con resultado conocido no bloquea: si el proveedor respondió sin salida
+aplicable (`ModelBehaviorError` de OpenAI, `gemini_invalid_result` o un 500, 502,
+503 o 504 de Gemini), el corredor marca el intento como `consumed`, conserva su
+cargo y repite la llamada mientras no se alcance `max_attempts_per_work`. Al
+agotarlo, el último intento queda `uncertain` y bloquea. Los tiempos de espera y
+los errores de conexión siguen siendo inciertos y nunca se repiten solos.
 
 Una reserva `reserved` tras una caída se trata como incierta. Ampliar presupuesto,
 cambiar configuración o usar `--reintentar-seguro` no autoriza repetirla.

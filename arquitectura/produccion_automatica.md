@@ -27,6 +27,9 @@ del usuario; no se llama a Gemini Flow ni se edita o publica por su cuenta.
 - OpenAI conserva todos los autores. Gemini ejecuta `production_reviewer` con
   `PRODUCTION_REVIEW_MODEL` o, si está vacío, el modelo configurado de Validator.
   El rol y sus instrucciones se fijan en el perfil de ejecución.
+- Al corregir, Visual Producer recibe en `previous_plan` su plan vigente y
+  devuelve el plan completo, cambiando solo los recursos que el diagnóstico
+  señala. El plan corregido registra `previous_plan_id` en su procedencia.
 - `OPENAI_MODEL_IMAGE_GENERATOR` fija el modelo de imágenes compatible con Images
   API y salida PNG. Generación narrativa y fondo de miniatura reservan una imagen
   antes de llamar, sin reintentos automáticos del SDK. Solo los prompts generativos

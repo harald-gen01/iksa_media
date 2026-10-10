@@ -12,6 +12,7 @@ class VisualInput(RevisableInput):
     script: InputArtifact
     cuts: InputArtifact
     brief: InputArtifact
+    previous_plan: InputArtifact | None = None
 
 
 class VisualPlan(VisualOutput):

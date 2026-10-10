@@ -19,7 +19,7 @@ class ConsumptionLimits(Record):
     elevenlabs_characters: int = Field(ge=0)
     images: int = Field(ge=0)
     max_attempts_per_work: int = Field(ge=1, le=10)
-    max_resource_revisions: int = Field(ge=0, le=3)
+    max_resource_revisions: int = Field(ge=0, le=10)
     provider_terms_accepted: Literal[True]
 
     @model_validator(mode="after")

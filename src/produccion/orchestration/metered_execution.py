@@ -6,7 +6,9 @@ from produccion.agents.contracts import AgentResult
 from produccion.domain.automation import AutomationFailure
 from produccion.domain.fingerprints import fingerprint
 from produccion.orchestration.consumption_budget import reserve, settle
-from produccion.storage.consumption_documents import load_ledger
+from produccion.orchestration.known_failures import diagnostic_of, known_failure
+from produccion.orchestration.plan_correction import scoped_plan
+from produccion.storage.consumption_documents import load_ledger, load_policy
 from produccion.storage.consumption_receipts import replay, stage_receipt, work_key
 
 
@@ -57,7 +59,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
         raise AutomationFailure(
             "RESULT_UNAVAILABLE", "Consumo resuelto sin salida; indica un reintento seguro."
         )
-    if result is None:
+    while result is None:
         resource_key = consumption_resource_key(state, request)
         state, previous = reserve(
             engine.store,
@@ -75,6 +77,19 @@ def execute_metered(engine, state, request, executor, *, retry=False):
         try:
             result = AgentResult.model_validate(executor.run(request).model_dump())
         except Exception as error:
+            reason = known_failure(error)
+            attempts = sum(1 for a in load_ledger(state).attempts if a.work_key == key)
+            if reason and attempts < load_policy(state).limits.max_attempts_per_work:
+                # Falla conocida: se cobra el intento y se repite dentro del límite de la política.
+                state = settle(
+                    engine.store,
+                    state,
+                    previous.attempt_id,
+                    "consumed",
+                    actor="corredor_automatico",
+                    reason=reason,
+                )
+                continue
             settle(engine.store, state, previous.attempt_id, "uncertain")
             raise AutomationFailure(
                 "UNKNOWN_EXTERNAL_RESULT",
@@ -82,7 +97,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
                 agent_id=request.agent_id,
                 work_key=key,
                 attempt_id=str(previous.attempt_id),
-                diagnostic=getattr(error, "diagnostic", None) or type(error).__name__,
+                diagnostic=diagnostic_of(error),
             ) from None
         receipt_id, files = stage_receipt(state, request, result, previous)
         state = settle(
@@ -108,7 +123,8 @@ def execute_metered(engine, state, request, executor, *, retry=False):
         raise AutomationFailure(
             "OUTPUT_REJECTED", "La respuesta no corresponde al especialista solicitado."
         )
-    result = result.model_copy(update={"request_id": current.request_id})
+    output = scoped_plan(current, result.output)
+    result = result.model_copy(update={"request_id": current.request_id, "output": output})
     try:
         return engine.apply_result(state, current, result)
     except ValueError as error:

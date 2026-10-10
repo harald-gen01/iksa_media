@@ -478,6 +478,8 @@ class WorkflowEngine:
         provenance = dict(consumption_provenance)
         if request.input.get("production_review"):
             provenance["production_feedback_id"] = request.input["production_review"]["artifact_id"]
+        if request.input.get("previous_plan"):
+            provenance["previous_plan_id"] = request.input["previous_plan"]["artifact_id"]
         if project.execution_profile_id:
             provenance["execution_profile_id"] = project.execution_profile_id
         if result.executor == "gemini":

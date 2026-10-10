@@ -29,13 +29,13 @@ class VisualCoordinator:
 
     def payload(self, state):
         self.inputs.cuts(state)
-        from produccion.orchestration.production_feedback import feedback
+        from produccion.orchestration.production_feedback import visual_feedback
 
         return VisualInput(
             script=read_input(state, state.active_script_id, approved=True),
             cuts=read_input(state, state.active_cuts_id),
             brief=read_input(state, state.active_brief_id, approved=True),
-            **feedback(state, "visual_producer"),
+            **visual_feedback(state),
         ).model_dump(mode="json")
 
     def validate(self, state, output):

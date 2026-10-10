@@ -116,7 +116,9 @@ def test_rejected_image_keeps_original_response_and_review(tmp_path):
     assert executor.calls["image:visual_001"] == 2
     assert rejection_count(state, "image:visual_001") == 1
     assert any(
-        request.agent_id == "visual_producer" and request.input.get("production_review")
+        request.agent_id == "visual_producer"
+        and request.input.get("production_review")
+        and request.input["previous_plan"]["artifact_id"] == "plan_visual_v001"
         for request in executor.requests
     )
     plan_target = review_targets(state)[state.active_visual_plan_id]

@@ -12,6 +12,7 @@ class RevisableInput(Record):
     @model_serializer(mode="wrap")
     def preserve_legacy(self, handler):
         value = handler(self)
-        if "production_review" not in self.model_fields_set:
-            value.pop("production_review", None)
+        for name in ("production_review", "previous_plan"):
+            if name not in self.model_fields_set:
+                value.pop(name, None)
         return value

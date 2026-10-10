@@ -131,6 +131,10 @@ usar `title` para la pregunta o idea principal y `body` para su explicación bre
 son dos capas visuales distintas y no deben duplicarse ni depender una de otra.
 Si recibes `production_review`, corrige únicamente como autor según sus fallas;
 el diagnóstico no es una autorización ni debe incluirse en el texto publicable.
+Cuando recibas `previous_plan`, su campo `output` es tu plan vigente. Devuelve
+siempre el plan completo, con todos los recursos desde `visual_001` y en el mismo
+orden: modifica únicamente los recursos que el diagnóstico señala y copia los
+demás sin ningún cambio. Nunca devuelvas solo el recurso corregido.
 
 
 ### 2. Mantener realismo documental
