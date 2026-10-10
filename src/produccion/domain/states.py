@@ -32,7 +32,8 @@ def allowed_transitions(state: WorkflowState, *, commercial: bool = False) -> se
         s.AWAITING_SCRIPT_APPROVAL: {s.PRODUCTION, s.RESEARCH, s.WRITING, s.AUDITING_CLAIMS},
         s.PRODUCTION: {s.WRITING, s.READY_FOR_EDIT}
         | ({s.AUDITING_CLAIMS} if commercial else set()),
-        s.READY_FOR_EDIT: {s.EDITING_BY_USER},
+        # Una corrección del usuario al empaque reabre producción sin tocar guion ni audio.
+        s.READY_FOR_EDIT: {s.EDITING_BY_USER} | ({s.PRODUCTION} if commercial else set()),
         s.EDITING_BY_USER: {s.READY_TO_PUBLISH},
         s.READY_TO_PUBLISH: {s.PUBLISHED_BY_USER},
         s.PUBLISHED_BY_USER: set(),

@@ -1,10 +1,11 @@
-"""Revisión humana local del texto principal de miniatura."""
+"""Revisión humana local del título o del texto principal de miniatura."""
 
 import json
 
 from produccion.domain.hito7 import PackagingOutput
 from produccion.domain.layout import absolute_root, contained_path
 from produccion.domain.models import ArtifactRecord, TaskRecord
+from produccion.domain.states import WorkflowState
 from produccion.storage.hito7_views import packaging_view
 from produccion.storage.project_store import ProjectStore, digest
 
@@ -13,7 +14,11 @@ def canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def revise_thumbnail_text(root, text):
+def revise_title(root, title):
+    return revise_thumbnail_text(root, None, title=title)
+
+
+def revise_thumbnail_text(root, text, *, title=None):
     store = ProjectStore()
     state, issues = store.verify(absolute_root(root))
     if issues:
@@ -25,19 +30,21 @@ def revise_thumbnail_text(root, text):
     document = json.loads(contained_path(state.root, source.path).read_text())
     output = PackagingOutput.model_validate(document["output"])
     old_text = output.primary.thumbnail_text
-    if old_text == text:
+    text, title = text or old_text, title or output.primary.title
+    if (old_text, output.primary.title) == (text, title):
         return state
     elements = [item.replace(old_text, text) for item in output.primary.thumbnail_elements]
-    if elements == output.primary.thumbnail_elements:
+    if elements == output.primary.thumbnail_elements and old_text != text:
         elements[-1] = f"Texto «{text}»"
     specification = output.primary.thumbnail_spec
     specification = (
         specification.replace(old_text, text)
-        if old_text in specification
+        if old_text in specification or old_text == text
         else specification + f" Texto exacto: «{text}»."
     )
     primary = output.primary.model_copy(
         update={
+            "title": title,
             "thumbnail_text": text,
             "thumbnail_elements": elements,
             "thumbnail_spec": specification,
@@ -49,7 +56,7 @@ def revise_thumbnail_text(root, text):
     version = source.version + 1
     artifact_id = f"empaque_youtube_v{version:03d}"
     path = f"09_empaque_youtube/empaque_v{version:03d}.json"
-    request_id = digest(f"{source.sha256}:{text}".encode())
+    request_id = digest(f"{source.sha256}:{text}:{title}".encode())
     instruction_hash = digest(b"revision-humana-texto-miniatura-v1")
     envelope = {
         **document,
@@ -66,6 +73,9 @@ def revise_thumbnail_text(root, text):
     candidate = state.model_copy(deep=True)
     candidate.active_packaging_id = artifact_id
     candidate.active_metadata_id = None
+    if state.stage == "READY_FOR_EDIT" and state.workflow_mode == "comercial_automatico":
+        candidate.active_validation_id = candidate.active_delivery_id = None
+        candidate.stage = WorkflowState.PRODUCTION
     candidate.artifacts[artifact_id] = ArtifactRecord(
         path=path,
         kind="youtube_packaging",

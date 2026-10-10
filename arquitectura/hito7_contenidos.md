@@ -53,6 +53,16 @@ crea una versión local nueva del empaque, conserva intactas las anteriores,
 invalida los metadatos derivados y abre una miniatura pendiente con el mismo
 número de versión. La operación no llama a un modelo ni modifica un PNG.
 
+`youtube revisar-titulo --titulo 'TÍTULO'` hace lo mismo con el título elegido
+por el usuario. En `comercial_automatico` ambas correcciones funcionan también
+sobre un video ya entregado: el proyecto vuelve a `PRODUCTION` solo para empaque,
+miniatura, metadatos, Control y Entrega; guion, audio y visuales no se tocan.
+Packaging Producer no sobrescribe una revisión local. Si la escena de la
+miniatura no cambió, el motor recompone el copy sobre el fondo ya producido, sin
+generar otra imagen. Gemini revisa igualmente el empaque y el PNG resultantes, y
+Control valida la procedencia siguiendo la revisión hasta el empaque que escribió
+el modelo.
+
 La pareja principal alimenta Metadata Producer como propuesta vigente; no se
 registra una tercera aprobación humana ni se afirma que el usuario la eligió.
 Metadata guarda descripción, hashtags, etiquetas y notas. En esta etapa no hay
