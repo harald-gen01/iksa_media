@@ -76,7 +76,7 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `09_empaque_youtube/` | Título, miniatura, descripción, hashtags y etiquetas |
 | `10_manifiestos/` | Inventarios de cortes, audio, visuales, música y entrega |
 | `READY_FOR_EDIT/` | Copia organizada de artefactos verificados para iMovie |
-| `video_final/` | Exportaciones realizadas por el usuario |
+| `video_final/` | Video base ensamblado por el motor, su guía de escenas y las exportaciones del usuario |
 
 `idea/idea.json` es la entrada canónica de Idea Producer. Debe vivir dentro de la
 ruta del proyecto y contener `ideas` y `audience_context`. El sistema no debe

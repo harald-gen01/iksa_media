@@ -38,6 +38,7 @@ Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
 | Plan y recursos visuales | [`arquitectura/departamento_visual.md`](./arquitectura/departamento_visual.md) |
 | Conductor, música, título, miniatura y metadatos | [`arquitectura/hito7_contenidos.md`](./arquitectura/hito7_contenidos.md) |
 | Producción, revisiones y replanteamiento | [`arquitectura/produccion_automatica.md`](./arquitectura/produccion_automatica.md) |
+| Video ensamblado, Ken Burns y mezcla de música | [`arquitectura/video_base.md`](./arquitectura/video_base.md) |
 | Control, entrega e instalación comercial | [`arquitectura/control_entrega.md`](./arquitectura/control_entrega.md), [`arquitectura/entrega_comercial.md`](./arquitectura/entrega_comercial.md) |
 | Trabajo de ingeniería amplio y planes vigentes | [`.agent/PLANS.md`](./.agent/PLANS.md) |
 

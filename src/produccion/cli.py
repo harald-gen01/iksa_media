@@ -15,6 +15,7 @@ from produccion.hito7_cli import human_app, music_app, youtube_app
 from produccion.produce_cli import configure, produce
 from produccion.project_cli import channels, projects
 from produccion.source_cli import sources_app
+from produccion.video_cli import video_app
 from produccion.visual_cli import visual_app
 from produccion.workflow_cli import approvals_app, execute_workflow
 
@@ -30,6 +31,7 @@ app.add_typer(audio_app, name="audio")
 app.add_typer(flow_app, name="flujo")
 app.add_typer(consumption_app, name="consumo")
 app.add_typer(visual_app, name="visual")
+app.add_typer(video_app, name="video")
 app.add_typer(human_app, name="humano")
 app.add_typer(music_app, name="musica")
 app.add_typer(youtube_app, name="youtube")

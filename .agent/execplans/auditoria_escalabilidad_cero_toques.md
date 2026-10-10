@@ -45,6 +45,9 @@ explícito y recuperable. No se automatizan iMovie ni la publicación en YouTube
 - [x] 2026-10-09 — `REVIEW_LIMIT` tiene salida automática: tres rechazos abren un
   único replanteamiento del autor (`orchestration/review_reframing.py`); solo
   agotar la segunda ronda bloquea.
+- [x] 2026-10-09 — Video base ensamblado localmente tras `READY_FOR_EDIT`, con
+  Ken Burns por reglas, guía de escenas y mezcla nivelada de las pistas que
+  coloque el usuario (`arquitectura/video_base.md`). Probado con un video real.
 - [ ] Añadir la revisión independiente del brief (conflicto, evidencia, límites)
   antes de Editorial; hoy los controles son contrato, hash y preflight.
 - [x] 2026-10-08 — La segunda tanda de Investigación se abre por política

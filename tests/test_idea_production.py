@@ -100,6 +100,7 @@ def test_command_runs_from_idea_and_resumes_the_same_project(tmp_path, monkeypat
     assert result.exit_code == 0, result.output
     summary = json.loads(result.output)
     assert summary["etapa"] == "READY_FOR_EDIT" and summary["bloqueo"] is None
+    assert summary["video"].endswith("video_final/video_base_v001.mp4")
     assert summary["ruta"].startswith(str((tmp_path / "videos").resolve()))
     resumed = cli.invoke(app, ["producir", "--reanudar", summary["ruta"], "--json"])
     assert resumed.exit_code == 0 and json.loads(resumed.output)["ruta"] == summary["ruta"]

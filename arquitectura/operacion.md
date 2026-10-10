@@ -42,6 +42,7 @@ JSON y `--archivo` acepta texto libre o un JSON con `ideas` y `audience_context`
 `.env`, `.env_modelos` y la política canónica pertenecen al sistema; no se copian
 al proyecto ni se redefinen en cada ejecución.
 
+Al terminar ensambla además el [video base](video_base.md) en `video_final/`.
 El comando termina con la ruta del video, la etapa y, si se detuvo, el código y
 el mensaje del bloqueo. Sale con `0` si terminó, `2` si quedó bloqueado y `1` si
 hubo un error local. Un bloqueo es un incidente operativo (credenciales,

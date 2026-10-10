@@ -34,6 +34,10 @@ si se detuvo, el código del bloqueo. Para continuar el mismo video:
 uv run produccion producir --reanudar /ruta/absoluta/del/video
 ```
 
+Al llegar a `READY_FOR_EDIT` también ensambla `video_final/video_base_vNNN.mp4`,
+con la narración y los visuales, y una guía de escenas para añadir música; véase
+[video base](arquitectura/video_base.md). `--sin-video` lo omite.
+
 Código de salida: `0` terminado o en curso, `2` bloqueado, `1` error local.
 `--contexto` sustituye la audiencia por defecto para un video, `--ejecucion
 simulada` ensaya sin consumir APIs y `--json` imprime el resumen como JSON.

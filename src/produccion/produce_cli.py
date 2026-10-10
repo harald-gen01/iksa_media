@@ -23,6 +23,7 @@ from produccion.orchestration.idea_production import (
 )
 from produccion.project_cli import user_errors
 from produccion.storage.execution_profiles import ensure_profile
+from produccion.video_cli import assemble_video
 
 EXIT_BLOCKED = 2
 
@@ -53,6 +54,7 @@ def produce(
     titulo: Annotated[str | None, typer.Option("--titulo")] = None,
     contexto: Annotated[str | None, typer.Option("--contexto")] = None,
     ejecucion: Annotated[str | None, typer.Option("--ejecucion")] = None,
+    sin_video: Annotated[bool, typer.Option("--sin-video", help="No ensamblar el MP4.")] = False,
     as_json: Annotated[bool, typer.Option("--json")] = False,
 ) -> None:
     """Crea el proyecto desde una idea y avanza hasta READY_FOR_EDIT o un bloqueo."""
@@ -85,8 +87,14 @@ def produce(
                 engine, defaults, entry, title, pin_profile=pin if execution == "real" else None
             )
         state = run_until_done(runner, root, execution, defaults.max_actions, payload)
+        video = None
+        if state.stage.value == "READY_FOR_EDIT" and not sin_video:
+            # Ensamblado local, sin APIs; si hay pistas en 07_musica entrega la versión con música.
+            state, base, music = assemble_video(state.root)
+            video = str(state.root / (music or base).output_path)
         summary = {
             "ruta": str(state.root),
+            "video": video,
             "etapa": state.stage.value,
             "estado": state.automation.status,
             "bloqueo": state.automation.block.code if state.automation.block else None,
