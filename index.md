@@ -1,90 +1,50 @@
 # Cómo debe trabajar Codex
 
+`index.md` es el punto de entrada operativo de **producción de videos**.
+[`AGENTS.md`](./AGENTS.md) contiene el contrato completo del sistema.
+
+## Producir un video
+
 Un video nuevo se produce con un solo comando, sin aprobaciones humanas:
-`uv run produccion producir --idea 'IDEA'`, y se continúa con
-`uv run produccion producir --reanudar RUTA`. La configuración inicial se hace una
-vez con `produccion configurar`. La rutina completa está en
-[operación](arquitectura/operacion.md#rutina-para-un-video-nuevo). Los comandos por
-etapa que se describen abajo siguen disponibles para diagnóstico y para el modo
-supervisado.
 
-Para instalar y usar el motor local, consultar [`README.md`](./README.md). El motor
-proporciona `produccion doctor`, `produccion canal crear/renombrar` y
-`produccion proyecto crear/estado/verificar/recuperar`, siempre mediante `uv run`.
+```sh
+uv run produccion producir --idea 'IDEA'
+uv run produccion producir --reanudar /RUTA/ABSOLUTA/DEL/VIDEO
+```
 
-Desde el Hito 4, `produccion ejecutar --ruta RUTA --hasta-checkpoint` continúa
-Investigación y Editorial hasta una aprobación humana o producción. `produccion
-aprobar brief/guion` requiere versión, SHA-256 y confirmación en terminal. El
-catálogo y las etapas aisladas se consultan mediante `produccion agente`.
-La simulación se reserva para proyectos de prueba.
+La configuración inicial se hace una vez con `produccion configurar`. El motor
+crea la carpeta del video dentro de la raíz configurada, autoriza el brief por
+política y avanza hasta `READY_FOR_EDIT` o hasta un bloqueo operativo
+(credenciales, presupuesto, fuentes inaccesibles o límite de revisiones). La
+rutina completa está en
+[operación](./arquitectura/operacion.md#rutina-para-un-video-nuevo). Instalación y
+configuración: [`README.md`](./README.md).
 
-Hito A comercial: `proyecto crear --modo comercial_automatico` fija un modo
-distinto del `supervisado` predeterminado. Después del brief aprobado,
-Validator y Claim Auditor aprobatorios
-crean una promoción técnica con hashes y abren `PRODUCTION` sin aprobación humana
-del guion. Los proyectos históricos conservan su modo supervisado. Consultar
-el [ExecPlan comercial](.agent/execplans/automatizacion_comercial.md) para la
-implementación y evidencia final.
+Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
+`uv run`. Las pruebas se ejecutan con `uv run python -m pytest`.
 
-Hito B implementado: `--ejecutor configurado` enruta por rol; Gemini integra
-Validator y Claim Auditor. `perfil-ejecucion estado/fijar/revisar` administra
-configuración versionada. Hito C incorpora autonomía editorial, promoción ligada
-al perfil y reauditoría de enmiendas. Hito D exige política registrada para consumo
-real y añade `flujo automatico --ejecucion simulada|real`. Hito E continúa con
-audio, visuales, textos y miniatura revisados. F añade Control comercial y entrega
-`READY_FOR_EDIT` únicamente con recursos y revisiones vigentes. G quedó validado
-con un piloto comercial real; desde entonces el brief se autoriza por política y
-el recorrido comercial no pide ninguna aprobación humana.
-Consultar [entrega comercial](arquitectura/entrega_comercial.md) y
-[producción automática](arquitectura/produccion_automatica.md).
-Consultar [consumo automático](arquitectura/consumo_automatico.md).
-Detalles: [enrutamiento de proveedores](arquitectura/enrutamiento_proveedores.md).
+## Dónde está cada cosa
 
-Desde el Hito 5, `ejecutar` sobre un guion aprobado delega los cortes al Departamento
-de Audio. `produccion cortes crear` permite pedir esa etapa por separado.
-`produccion audio preflight/generar --ruta RUTA --sintetizador simulado|elevenlabs`
-prepara o ejecuta la síntesis por lote. Estos comandos manuales conservan su
-confirmación de consumo; el corredor comercial usa la política registrada sin
-pedir otra aprobación de lote. Los pendientes conservan su autorización al reanudar.
-Consultar [la implementación de Audio](./arquitectura/departamento_audio.md) para
-responsabilidades, recuperación y el límite de 150 líneas por módulo nuevo.
+| Necesidad | Documento |
+| :--- | :--- |
+| Rutina de un video, reanudación y recuperación | [`arquitectura/operacion.md`](./arquitectura/operacion.md) |
+| Comandos de cada etapa por separado y modo supervisado | [`arquitectura/comandos_por_etapa.md`](./arquitectura/comandos_por_etapa.md) |
+| Orden, dependencias y ciclos entre agentes | [`arquitectura/flujo_produccion.md`](./arquitectura/flujo_produccion.md) |
+| Carpetas y artefactos obligatorios de un video | [`arquitectura/estructura_proyecto.md`](./arquitectura/estructura_proyecto.md) |
+| Proveedores, modelos y perfil de ejecución | [`arquitectura/enrutamiento_proveedores.md`](./arquitectura/enrutamiento_proveedores.md) |
+| Política de consumo, bloqueos y reanudación | [`arquitectura/consumo_automatico.md`](./arquitectura/consumo_automatico.md) |
+| Fuentes, snapshots, navegador y aportes | [`arquitectura/evidencia_documental.md`](./arquitectura/evidencia_documental.md) |
+| Audio | [`arquitectura/departamento_audio.md`](./arquitectura/departamento_audio.md) |
+| Plan y recursos visuales | [`arquitectura/departamento_visual.md`](./arquitectura/departamento_visual.md) |
+| Conductor, música, título, miniatura y metadatos | [`arquitectura/hito7_contenidos.md`](./arquitectura/hito7_contenidos.md) |
+| Producción, revisiones y replanteamiento | [`arquitectura/produccion_automatica.md`](./arquitectura/produccion_automatica.md) |
+| Control, entrega e instalación comercial | [`arquitectura/control_entrega.md`](./arquitectura/control_entrega.md), [`arquitectura/entrega_comercial.md`](./arquitectura/entrega_comercial.md) |
+| Trabajo de ingeniería amplio y planes vigentes | [`.agent/PLANS.md`](./.agent/PLANS.md) |
 
-Desde el Hito 6, `produccion visual planificar --ruta RUTA --ejecutor simulado|openai`
-genera el plan con cobertura validada. `visual preparar` crea prompts y fuentes
-pendientes sin imágenes ni consumo; `visual registrar --recibo RUTA_JSON` recibe
-archivos aportados con hash y procedencia, sin aprobarlos. Los comandos
-`visual renderizar-barras`, `visual renderizar-diagrama`,
-`visual renderizar-pagina-pdf` y `visual componer-evidencia` producen capas
-determinísticas locales; ninguno genera evidencia con IA. `visual verificar`
-registra la revisión independiente contra el mismo hash y `visual estado` consulta
-el avance. Ver [Departamento Visual](./arquitectura/departamento_visual.md).
-
-Desde el Hito 7, `produccion humano generar`, `musica generar`, `youtube empaque`
-y `youtube metadatos` permiten operar cada especialidad por separado. Los comandos
-`registrar` reciben MP4, pistas y miniatura aportados con hash y procedencia; la
-revisión humana de miniatura corresponde a esa ruta supervisada. En
-`comercial_automatico`, el corredor genera y revisa con Gemini los textos y la
-miniatura sin aprobación humana adicional. Ninguna ruta llama a GeminiFlow,
-descarga música ni publica. Ver
-[Contenido Humano, Música y YouTube](./arquitectura/hito7_contenidos.md).
-
-Desde el Hito 8, `produccion control validar` comprueba aprobaciones, contratos,
-cobertura y hashes. `produccion entrega preparar` publica por renombrado una copia
-inventariada en `READY_FOR_EDIT`. En comercial, solo los MP4 del conductor y las
-pistas musicales pueden seguir `pending` sin bloquear; audio, visuales y miniatura
-deben estar producidos y revisados. Ver [Control y Entrega](./arquitectura/control_entrega.md).
-
-Para abrir un proyecto en otro proceso, identificar su primer pendiente y aplicar
-los protocolos de recuperación, consultar
-[Operación y mantenimiento](./arquitectura/operacion.md).
-
-`index.md` es el punto de entrada operativo de **producción de videos**. `AGENTS.md` contiene el contrato completo del sistema.
-
-El mapa visual del sistema está en [`arquitectura/flujo_produccion.md`](./arquitectura/flujo_produccion.md).
-
-La estructura obligatoria de cada video está en [`arquitectura/estructura_proyecto.md`](./arquitectura/estructura_proyecto.md).
-
-Las reglas para trabajo de ingeniería amplio están en [`.agent/PLANS.md`](./.agent/PLANS.md). El plan vivo del motor de producción está en [`.agent/execplans/motor_produccion.md`](./.agent/execplans/motor_produccion.md).
+El modo `comercial_automatico` es el recorrido vigente y no pide aprobaciones
+humanas. El modo `supervisado` conserva las aprobaciones del brief y del guion y
+sigue disponible mediante los comandos por etapa. Ninguna ruta llama a
+GeminiFlow, descarga música, edita ni publica.
 
 Antes de comenzar:
 
@@ -93,8 +53,9 @@ Antes de comenzar:
 3. Leer `arquitectura/estructura_proyecto.md` cuando se creen o administren artefactos.
 4. Leer `agentes/orchestrator_general.md` cuando la solicitud abarque más de una etapa.
 5. Identificar si la solicitud corresponde a una etapa aislada o al flujo completo.
-6. Obtener del usuario la ruta donde vivirá el proyecto, si es un video nuevo.
-7. Buscar `project.json` dentro de esa ruta, si el proyecto ya existe.
+6. Para un video nuevo, usar `produccion producir`; la carpeta se crea dentro de
+   la raíz que el usuario configuró.
+7. Para un video existente, obtener su ruta y buscar ahí `project.json`.
 8. Cargar únicamente las instrucciones del rol requerido.
 9. Ejecutar la etapa y registrar su resultado.
 
@@ -126,7 +87,9 @@ Especialista: `agentes/departamentos/investigacion/research_producer.md`.
 
 Entrada: idea inicial.
 
-Salida: Research Brief de 10 secciones y estado `AWAITING_BRIEF_APPROVAL`.
+Salida: Research Brief de 10 secciones y estado `AWAITING_BRIEF_APPROVAL`. En
+comercial, el corredor lo autoriza por política y continúa; en supervisado espera
+la aprobación del usuario.
 
 No escribir el guion durante esta etapa.
 
@@ -138,7 +101,7 @@ Coordinación: `agentes/departamentos/editorial/coordinador_editorial.md`.
 
 Especialista: `agentes/departamentos/editorial/writer.md`.
 
-Entrada: Research Brief aprobado. Para una corrección, agregar el diagnóstico más reciente del Validator.
+Entrada: Research Brief autorizado. Para una corrección, agregar el diagnóstico más reciente del Validator.
 
 Salida: nueva versión del guion y estado `VALIDATING`.
 
@@ -205,19 +168,20 @@ La edición en iMovie y la publicación en YouTube corresponden al usuario.
 
 Cuando el usuario solicite desarrollar un video completo, seguir el diagrama canónico de [`arquitectura/flujo_produccion.md`](./arquitectura/flujo_produccion.md).
 
-En modo supervisado, Codex respeta los dos checkpoints editoriales y las
-autorizaciones de consumo aplicables. En `comercial_automatico`, recibe del usuario
-la ruta y la idea, conserva `idea/idea.json`, se detiene únicamente para aprobar
-cada Research Brief nuevo y después ejecuta `flujo automatico` hasta
-`READY_FOR_EDIT`, salvo un bloqueo real. La política registrada sustituye las
-confirmaciones rutinarias de lotes. Al reanudar, continúa desde el manifiesto sin
-repetir etapas válidas ni llamadas recibidas.
+En `comercial_automatico`, Codex recibe la idea, ejecuta `produccion producir` y
+no se detiene para pedir aprobaciones: el brief se autoriza por política y la
+política de consumo registrada sustituye las confirmaciones de lotes. Solo un
+bloqueo operativo detiene el recorrido; Codex informa su código y mensaje, y tras
+corregir la causa continúa con `--reanudar` desde el manifiesto, sin repetir
+etapas válidas ni llamadas recibidas. En modo supervisado respeta los dos
+checkpoints editoriales y las autorizaciones de consumo aplicables.
 
 ---
 
 ## Regla de reanudación
 
-La carpeta del video puede vivir fuera de este repositorio y siempre debe ser elegida por el usuario.
+La carpeta del video vive fuera de este repositorio, dentro de la raíz que el
+usuario configuró o en la ruta que él indique.
 
 Si la ruta elegida ya contiene `project.json`:
 
