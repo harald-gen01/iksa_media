@@ -1,5 +1,13 @@
 # Cómo debe trabajar Codex
 
+Un video nuevo se produce con un solo comando, sin aprobaciones humanas:
+`uv run produccion producir --idea 'IDEA'`, y se continúa con
+`uv run produccion producir --reanudar RUTA`. La configuración inicial se hace una
+vez con `produccion configurar`. La rutina completa está en
+[operación](arquitectura/operacion.md#rutina-para-un-video-nuevo). Los comandos por
+etapa que se describen abajo siguen disponibles para diagnóstico y para el modo
+supervisado.
+
 Para instalar y usar el motor local, consultar [`README.md`](./README.md). El motor
 proporciona `produccion doctor`, `produccion canal crear/renombrar` y
 `produccion proyecto crear/estado/verificar/recuperar`, siempre mediante `uv run`.
@@ -25,7 +33,8 @@ al perfil y reauditoría de enmiendas. Hito D exige política registrada para co
 real y añade `flujo automatico --ejecucion simulada|real`. Hito E continúa con
 audio, visuales, textos y miniatura revisados. F añade Control comercial y entrega
 `READY_FOR_EDIT` únicamente con recursos y revisiones vigentes. G quedó validado
-con un piloto comercial real y una sola aprobación humana del Research Brief.
+con un piloto comercial real; desde entonces el brief se autoriza por política y
+el recorrido comercial no pide ninguna aprobación humana.
 Consultar [entrega comercial](arquitectura/entrega_comercial.md) y
 [producción automática](arquitectura/produccion_automatica.md).
 Consultar [consumo automático](arquitectura/consumo_automatico.md).

@@ -8,7 +8,7 @@ aportes humanos no bloqueantes. Las pruebas automatizadas no consumen APIs.
 GeminiFlow, descarga de música, edición y publicación no están conectados.
 
 Para empezar desde una idea o retomar después de cerrar VS Code, consultar la
-[rutina conversacional para un video nuevo](arquitectura/operacion.md#rutina-conversacional-para-un-video-nuevo).
+[rutina para un video nuevo](arquitectura/operacion.md#rutina-para-un-video-nuevo).
 
 ## Producir un video desde una idea
 

@@ -9,60 +9,54 @@ real. El modo se fija al crear el proyecto; volver a ejecutar `crear` conserva e
 modo existente. Validator y Claim Auditor aprobatorios registran una promoción
 técnica que Control exige. `flujo automatico --ejecucion real` usa el perfil de
 proveedores y la política canónica registrada al crear el proyecto; reserva antes
-de llamar, conserva recibos y se detiene solo en el brief, bloqueos reales o límite
-de acciones. E produce y revisa; F controla y entrega; G confirmó el recorrido
+de llamar, conserva recibos y se detiene solo en bloqueos reales o al agotar el
+límite de acciones. E produce y revisa; F controla y entrega; G confirmó el recorrido
 real completo en `READY_FOR_EDIT`. Ver [producción automática](produccion_automatica.md)
 y [operación BYOK y entrega](entrega_comercial.md).
 Ver [consumo y reanudación](consumo_automatico.md). Hito B integra Gemini y el router configurable;
 ver [enrutamiento de proveedores](enrutamiento_proveedores.md). Los comandos por
 departamento siguen disponibles para el modo supervisado.
 
-## Rutina conversacional para un video nuevo
+## Rutina para un video nuevo
 
-Después de cerrar y volver a abrir VS Code, abrir la raíz del sistema
-`/ruta/local/produccion3` y enviar al orquestador:
+La configuración inicial se hace una vez por máquina con `produccion configurar`
+(raíz de proyectos, perfil del canal y audiencia por defecto); queda en
+`.produccion.json`, sin credenciales. Después, cada video es un solo comando
+desde `/ruta/local/produccion3`:
 
-```text
-Bro, inicia un proyecto comercial real desde main.
-
-Ruta del nuevo proyecto:
-/RUTA/ABSOLUTA/DEL/VIDEO
-
-Título provisional:
-TÍTULO
-
-Idea:
-TEXTO COMPLETO PROPORCIONADO POR EL USUARIO
-
-Respeta el flujo automático y detente únicamente para que yo apruebe el
-Research Brief.
+```sh
+uv run produccion producir --idea 'La idea del video'
+uv run produccion producir --archivo /RUTA/ABSOLUTA/idea.txt --titulo 'Título provisional'
 ```
 
-La ruta no tiene que contener previamente la estructura del video. El motor crea
-`idea/`, `01_investigacion/aportes/` y todas las demás carpetas canónicas. El
-orquestador guarda literalmente la idea proporcionada en `idea/idea.json`; no la
-inventa, reutiliza ni coloca en un temporal.
-
-El perfil JSON del canal se crea una sola vez y se reutiliza entre videos. Si una
-sesión nueva no conoce su ubicación, el usuario añade al mensaje la ruta absoluta
-de ese perfil. `.env`, `.env_modelos` y la política canónica pertenecen al sistema;
-no se copian al proyecto ni se redefinen en cada ejecución.
-
-El recorrido autoriza técnicamente el brief y continúa hasta `READY_FOR_EDIT` sin
+El motor crea una carpeta nueva y exclusiva dentro de la raíz configurada, con
+`idea/`, `01_investigacion/aportes/` y las demás carpetas canónicas, y guarda
+literalmente la idea en `idea/idea.json`; no la inventa ni la reutiliza de otro
+proyecto. Registra el proyecto comercial, la política canónica y el perfil de
+ejecución, autoriza técnicamente el brief y continúa hasta `READY_FOR_EDIT` sin
 solicitar aprobación humana del brief, guion, audio, plan visual o miniatura.
 
-Si una fuente PDF agota la adquisición automática, el orquestador entrega URL e
-ID exactos y señala `01_investigacion/aportes/`. El usuario coloca allí el original
-y el motor lo registra y reutiliza sin repetir Investigación ni una descarga ya
-rechazada.
+Variantes: `--contexto 'TEXTO'` sustituye la audiencia por defecto en un video,
+`--ejecucion simulada` ensaya sin consumir APIs, `--json` imprime el resumen como
+JSON y `--archivo` acepta texto libre o un JSON con `ideas` y `audience_context`.
+`.env`, `.env_modelos` y la política canónica pertenecen al sistema; no se copian
+al proyecto ni se redefinen en cada ejecución.
 
-Para reanudar un proyecto existente en una conversación nueva, enviar:
+El comando termina con la ruta del video, la etapa y, si se detuvo, el código y
+el mensaje del bloqueo. Sale con `0` si terminó, `2` si quedó bloqueado y `1` si
+hubo un error local. Un bloqueo es un incidente operativo (credenciales,
+presupuesto, fuentes inaccesibles, límite de revisiones), no una aprobación
+pendiente. Corregida la causa, se continúa el mismo video sin repetir trabajo ni
+consumo ya terminado:
 
-```text
-Retoma la producción comercial desde el estado persistido en project.json.
-Proyecto: /RUTA/ABSOLUTA/DEL/VIDEO
-No repitas trabajo ni consumo ya terminado.
+```sh
+uv run produccion producir --reanudar /RUTA/ABSOLUTA/DEL/VIDEO
 ```
+
+Si una fuente agota la adquisición automática y sus dos tandas de sustitución,
+el bloqueo entrega URL e ID exactos y señala `01_investigacion/aportes/`. El
+usuario puede colocar allí el original; el motor lo registra y lo reutiliza sin
+repetir Investigación ni una descarga ya rechazada.
 
 Operar el pipeline no requiere un modelo de interfaz de alto costo: los proveedores
 y modelos del trabajo están fijados en `.env_modelos`. Un modelo de interfaz más
@@ -70,8 +64,9 @@ capaz solo se necesita cuando el usuario autoriza diagnosticar o modificar códi
 
 ## Iniciar o reanudar
 
-Cada video usa una raíz absoluta elegida por el usuario. Para un proyecto nuevo,
-el usuario proporciona ruta e idea; la entrada se guarda en `idea/idea.json`:
+`producir` ejecuta por dentro los pasos siguientes. Siguen disponibles por
+separado para diagnosticar o para usar una ruta fuera de la raíz configurada; la
+entrada se guarda en `idea/idea.json`:
 
 ```sh
 uv run produccion proyecto crear --ruta RUTA --titulo TITULO --perfil PERFIL_JSON --modo comercial_automatico
