@@ -12,7 +12,11 @@ def produce_asset(spec, mode, generator, state, services):
     if mode == "simulada":
         data = card("Recurso local de prueba " + str(spec.get("round", 0)), simulated=True)
         if route in ("thumbnail", "thumbnail_recomposition"):
-            data = thumbnail(data, spec["copy"])
+            # La ronda queda al pie, fuera del copy, para que cada intento simulado difiera.
+            marked = card(
+                "Recurso local de prueba", source=f"Ronda {spec.get('round', 0)}", simulated=True
+            )
+            data = thumbnail(marked, spec["copy"])
         return data, data, {**details, "model": "SIMULACION", "locator": "SIMULACION"}
     if route == "thumbnail_recomposition":
         source, parent = original_from_receipt(state, spec["source_receipt"])
@@ -26,7 +30,7 @@ def produce_asset(spec, mode, generator, state, services):
         )
         return output, source, {
             **details,
-            "renderer": "thumbnail-compositor-v2",
+            "renderer": "thumbnail-compositor-v3",
             "source_receipt": spec["source_receipt"],
             "source_sha256": parent["source_sha256"],
             "locator": "Recomposición local del original recibido",

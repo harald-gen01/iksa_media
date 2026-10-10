@@ -45,4 +45,29 @@ def test_renderer_rejects_overwrite_and_invalid_bar_count(tmp_path):
 def test_thumbnail_highlight_is_composed_locally():
     raw = thumbnail(card("Fondo"), "¿APOYO O RESCATE?", highlight="RESCATE")
     with Image.open(io.BytesIO(raw)).convert("RGB") as image:
-        assert (255, 209, 102) in image.get_flattened_data()
+        colors = set(image.get_flattened_data())
+        assert {(255, 209, 102), (255, 255, 255), (0, 0, 0)} <= colors
+        assert image.getpixel((5, 540))[0] < 20 and image.size == (1920, 1080)
+
+
+def test_thumbnail_copy_is_large_and_accents_the_last_line_by_default():
+    raw = thumbnail(card("Fondo"), "19% menos")
+    with Image.open(io.BytesIO(raw)).convert("RGB") as image:
+        yellow = [
+            index // 1920
+            for index, pixel in enumerate(image.get_flattened_data())
+            if pixel == (255, 209, 102)
+        ]
+    assert max(yellow) - min(yellow) > 150
+
+
+def test_copy_never_leaves_a_short_word_alone_on_a_line():
+    def yellow_rows(copy):
+        raw = thumbnail(card("Fondo"), copy)
+        with Image.open(io.BytesIO(raw)).convert("RGB") as image:
+            pixels = image.get_flattened_data()
+        rows = {i // 1920 for i, pixel in enumerate(pixels) if pixel == (255, 209, 102)}
+        return max(rows) - min(rows)
+
+    # Tres renglones equilibrados dejan la última línea más alta que con cuatro renglones.
+    assert yellow_rows("¿FALTA EL PRIMER ESCALÓN?") > 180
