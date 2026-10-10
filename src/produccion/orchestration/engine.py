@@ -89,7 +89,10 @@ class WorkflowEngine:
                 "pending",
             )
         if request.agent_id == "research_producer" and result.executor == "openai":
-            from produccion.orchestration.research_feedback import allowed_source_urls
+            from produccion.orchestration.research_feedback import (
+                allowed_source_urls,
+                canonical,
+            )
 
             output = ResearchOutput.model_validate(result.output)
             if not result.web_sources:
@@ -98,7 +101,7 @@ class WorkflowEngine:
                     "research_sources_missing",
                 )
             allowed = allowed_source_urls(project, request, result)
-            if any(str(source.url).rstrip("/") not in allowed for source in output.fuentes):
+            if any(canonical(source.url) not in allowed for source in output.fuentes):
                 raise ContractViolation(
                     "Las fuentes deben corresponder a la búsqueda web registrada.",
                     "research_source_not_observed",

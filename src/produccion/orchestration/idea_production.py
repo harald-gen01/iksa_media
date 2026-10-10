@@ -29,6 +29,7 @@ class ProductionDefaults(Record):
     audience_context: Text
     execution: Literal["real", "simulada"] = "real"
     max_actions: int = Field(default=1000, ge=1, le=1000)
+    contact_email: str | None = Field(default=None, pattern=r"^[^@\s]+@[^@\s]+$")
 
 
 def load_defaults(path=None):

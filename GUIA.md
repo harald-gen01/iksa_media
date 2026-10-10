@@ -78,7 +78,7 @@ uv run produccion doctor
 | `SOURCE_PREFLIGHT_EXHAUSTED` | No hubo fuentes accesibles tras dos tandas; aportar los originales en `01_investigacion/aportes/` o cambiar la idea |
 | `REVIEW_LIMIT` | Un recurso agotó también su replanteamiento; revisar el diagnóstico del revisor |
 | `CONFIGURATION_REQUIRED` | Falta un modelo o una credencial; correr `doctor` |
-| `UNKNOWN_EXTERNAL_RESULT` | Una llamada quedó sin resultado cierto; resolverla con `consumo resolver` antes de reanudar |
+| `UNKNOWN_EXTERNAL_RESULT` | Una llamada quedó sin resultado cierto; la línea `diagnostico` nombra el tipo de falla. Resolverla con `consumo resolver` antes de reanudar |
 
 Detalle de cada bloqueo en
 [consumo automático](arquitectura/consumo_automatico.md).
@@ -90,8 +90,12 @@ el perfil del canal o la audiencia por defecto:
 
 ```sh
 uv run produccion configurar --raiz /ruta/a/proyectos_videos \
-  --perfil /ruta/a/canal.json --contexto 'Audiencia y tratamiento del canal'
+  --perfil /ruta/a/canal.json --contexto 'Audiencia y tratamiento del canal' \
+  --contacto correo@dominio.org
 ```
+
+`--contacto` es el correo que el motor declara al descargar fuentes públicas.
+Sitios como SEC EDGAR rechazan con 403 a quien no se identifica.
 
 ## Qué entrega cada video
 

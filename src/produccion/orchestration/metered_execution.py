@@ -74,7 +74,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
         request = engine.prepare(state, request.agent_id, request.input, executor)
         try:
             result = AgentResult.model_validate(executor.run(request).model_dump())
-        except Exception:
+        except Exception as error:
             settle(engine.store, state, previous.attempt_id, "uncertain")
             raise AutomationFailure(
                 "UNKNOWN_EXTERNAL_RESULT",
@@ -82,6 +82,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
                 agent_id=request.agent_id,
                 work_key=key,
                 attempt_id=str(previous.attempt_id),
+                diagnostic=getattr(error, "diagnostic", None) or type(error).__name__,
             ) from None
         receipt_id, files = stage_receipt(state, request, result, previous)
         state = settle(

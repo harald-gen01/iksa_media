@@ -33,6 +33,9 @@ def configure(
     perfil: Annotated[Path, typer.Option("--perfil", help="Perfil JSON del canal.")],
     contexto: Annotated[str, typer.Option("--contexto", help="Audiencia y tratamiento.")],
     ejecucion: Annotated[str, typer.Option("--ejecucion")] = "real",
+    contacto: Annotated[
+        str | None, typer.Option("--contacto", help="Correo declarado al descargar fuentes.")
+    ] = None,
 ) -> None:
     """Guarda la configuración inicial reusable; no almacena credenciales."""
     with user_errors():
@@ -42,6 +45,7 @@ def configure(
                 channel_profile=perfil.expanduser().resolve(),
                 audience_context=contexto,
                 execution=ejecucion,
+                contact_email=contacto,
             )
         )
         typer.echo(defaults.model_dump_json(indent=2))
@@ -99,6 +103,7 @@ def produce(
             "estado": state.automation.status,
             "bloqueo": state.automation.block.code if state.automation.block else None,
             "mensaje": state.automation.block.safe_message if state.automation.block else None,
+            "diagnostico": state.automation.block.diagnostic if state.automation.block else None,
             "reanudar": f"produccion producir --reanudar '{state.root}'",
         }
         typer.echo(

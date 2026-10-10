@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 
 import certifi
 
+from produccion.integrations.fetch_identity import user_agent
+
 PDF_TIMEOUT_SECONDS = 90
 
 
@@ -57,8 +59,8 @@ class SourceFetcher:
                 "GET",
                 (parsed.path or "/") + ("?" + parsed.query if parsed.query else ""),
                 headers={
-                    "User-Agent": "ProductionEvidence/1.0",
-                    "Accept": "application/pdf,text/html"
+                    "User-Agent": user_agent(),
+                    "Accept": "application/pdf,text/html,*/*;q=0.1"
                     if document_only
                     else "image/*,application/pdf",
                     "Accept-Encoding": "identity",

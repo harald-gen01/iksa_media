@@ -13,6 +13,7 @@ class AutomationBlock(BaseModel):
     work_key: str | None = None
     attempt_id: str | None = None
     safe_message: str
+    diagnostic: str | None = None
     recoverable: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -33,12 +34,15 @@ class AutomationState(BaseModel):
 
 
 class AutomationFailure(ValueError):
-    def __init__(self, code, message, *, agent_id=None, work_key=None, attempt_id=None):
+    def __init__(
+        self, code, message, *, agent_id=None, work_key=None, attempt_id=None, diagnostic=None
+    ):
         self.block = AutomationBlock(
             code=code,
             safe_message=message,
             agent_id=agent_id,
             work_key=work_key,
             attempt_id=attempt_id,
+            diagnostic=diagnostic,
         )
         super().__init__(message)

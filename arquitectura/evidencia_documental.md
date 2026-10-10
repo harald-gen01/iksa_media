@@ -84,6 +84,11 @@ que no entrega texto sigue fallando; en ambos casos Investigación sustituye la
 fuente. Un 403 de la descarga directa no se reintenta con navegador. Los aportes
 manuales y los PDF no pasan por el navegador.
 
+La descarga directa se identifica como `ProductionEvidence/1.0` seguido del correo
+`contact_email` de `.produccion.json` (`configurar --contacto`). SEC EDGAR exige esa
+declaración y responde 403 sin ella. Identificarse no evade ningún control: un
+sitio que rechaza a clientes automatizados sigue produciendo el mismo fallo.
+
 Límites: 20 fuentes, 100 páginas por PDF, 200.000 caracteres por documento,
 dimensión máxima 2.000 puntos, 8 millones de píxeles por render, 10 MB de PNG por
 documento y 14 MB de derivados documentales por llamada.
