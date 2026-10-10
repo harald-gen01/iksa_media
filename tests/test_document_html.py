@@ -47,6 +47,14 @@ def test_html_unusable_content_is_blocked(data):
         extract_html(data)
 
 
+def test_html_access_challenge_is_not_accepted_as_evidence():
+    challenge = b"""<html><body><h1>Making sure you're not a bot!</h1>
+    <p>Loading. This challenge could not load its JavaScript. Verify you are human.</p>
+    </body></html>"""
+    with pytest.raises(ValueError, match="HTML_ACCESS_CHALLENGE"):
+        extract_html(challenge)
+
+
 def test_html_snapshot_reaches_gemini_with_hash_and_no_browser(tmp_path):
     engine, root, _ = awaiting_commercial_audit(tmp_path)
     state = prepare_evidence(engine.store, engine.store.load(root), HTMLFetcher())

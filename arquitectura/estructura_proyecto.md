@@ -18,7 +18,7 @@ administran el JSON reutilizable del perfil en una ruta elegida por el usuario.
 
 El usuario elige explícitamente la ruta raíz de cada video.
 
-La carpeta puede vivir fuera del repositorio `/ruta/local/produccion`. El sistema no debe usar una carpeta interna `proyectos/` como destino predeterminado ni seleccionar una ubicación permanente por cuenta propia.
+La carpeta puede vivir fuera del repositorio `/ruta/local/produccion3`. El sistema no debe usar una carpeta interna `proyectos/` como destino predeterminado ni seleccionar una ubicación permanente por cuenta propia.
 
 Todos los artefactos del video, incluido `project.json`, deben permanecer dentro de la ruta autorizada.
 
@@ -62,7 +62,7 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `idea/idea.json` | Idea inicial y contexto de audiencia proporcionados literalmente por el usuario |
 | `01_investigacion/` | Idea elegida, Research Brief y registro de fuentes |
 | `01_investigacion/fuentes/` | Snapshots PDF/HTML, Markdown y PNG documentales con hashes |
-| `01_investigacion/aportes/` | PDFs descargados manualmente por el usuario, antes de validarse y registrarse como snapshot |
+| `01_investigacion/aportes/` | PDF o HTML descargados manualmente cuando falla la adquisición automática, antes de validarse y registrarse como snapshot |
 | `02_guion/versiones/` | Versiones Writer 1, 2 y 3 y diagnósticos del Validator |
 | `02_guion/aprobado/` | Única versión final autorizada |
 | `03_cortes/` | Un archivo de texto por corte y su manifiesto |

@@ -5,12 +5,10 @@ from typing import Annotated
 
 import typer
 
-from produccion.domain.document_evidence import DocumentSource
-from produccion.domain.layout import contained_path
-from produccion.orchestration.document_import import contributable_sources, import_pdf
+from produccion.orchestration.document_import import contributable_sources, import_document
+from produccion.orchestration.document_selection import latest_registered_document
 from produccion.project_cli import RootOption, user_errors
-from produccion.storage.document_snapshots import read_verified
-from produccion.storage.project_store import ProjectStore, digest
+from produccion.storage.project_store import ProjectStore
 
 sources_app = typer.Typer(no_args_is_help=True)
 
@@ -25,20 +23,17 @@ def status(ruta: RootOption):
         brief, sources, _ = contributable_sources(state)
         items = []
         for source in sources:
-            key = digest((brief.sha256 + "\n" + source.source_id + "\n" + source.url).encode())
-            metadata = contained_path(state.root, f"01_investigacion/fuentes/{key}/snapshot.json")
             label = "SIN_SNAPSHOT"
-            if metadata.exists():
-                document = DocumentSource.model_validate_json(metadata.read_bytes())
-                if (document.source_id, document.url) != (source.source_id, source.url):
-                    raise ValueError("SOURCE_IDENTITY_CHANGED")
-                for ref in document.files:
-                    read_verified(state.root, ref)
-                label = "APORTE_MANUAL" if document.acquisition == "manual" else "DESCARGADA"
+            selected = latest_registered_document(state, source)
+            if selected:
+                document, _ = selected
+                label = {"manual": "APORTE_MANUAL", "browser": "NAVEGADOR"}.get(
+                    document.acquisition, "DESCARGADA"
+                )
             items.append(dict(source_id=source.source_id, url=source.url, status=label))
         typer.echo(json.dumps(dict(brief_sha256=brief.sha256, sources=items), ensure_ascii=False))
         typer.echo(
-            "Si la descarga falló, puedes aportar el PDF original de la URL aprobada en "
+            "Si la descarga falló, puedes aportar el PDF o HTML original de la URL aprobada en "
             "01_investigacion/aportes/ y registrarlo con fuentes aportar --help. "
             "SIN_SNAPSHOT no demuestra que una URL sea inaccesible."
         )
@@ -54,13 +49,13 @@ def contribute(
     aportado_por: Annotated[str, typer.Option("--aportado-por")],
     confirmar_origen: Annotated[bool, typer.Option("--confirmar-origen")] = False,
 ):
-    """Declara que el PDF fue obtenido de la URL aprobada; no aprueba hechos."""
+    """Declara que el documento fue obtenido de la URL aprobada; no aprueba hechos."""
     with user_errors():
         if not confirmar_origen:
             raise ValueError(
                 "Confirma que obtuviste el archivo de la URL aprobada: --confirmar-origen."
             )
-        state = import_pdf(
+        state = import_document(
             ProjectStore(),
             ruta,
             source_id=fuente,

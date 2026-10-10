@@ -58,14 +58,56 @@ la página para producción. Un visual documental que la necesite sigue pendient
 
 Se reutiliza `pypdfium2` instalado. Markdown conserva texto y números de página,
 sin resúmenes LLM, OCR ni reconstrucción de tablas. Una página se renderiza entera
-si tiene menos de 160 caracteres, sustituciones de texto, objetos no textuales
-(incluidos vectores/formularios) o seis números o más. Es una heurística
+si tiene menos de 160 caracteres, sustituciones de texto, imágenes o seis números
+o más. Los trazos vectoriales ordinarios no bastan por sí solos. Es una heurística
 conservadora, no un detector perfecto de tablas. Un escaneo se envía como PNG.
+Los PNG de auditoría intentan escala 2 y bajan determinísticamente a 1 o 0.75 solo
+si el conjunto excede 10 MB. El PDF original no cambia y los recursos finales se
+renderizan de nuevo desde ese original. Los PNG derivados conservan sus dimensiones
+y usan una paleta adaptativa de 128 colores para respetar el límite agregado de la
+solicitud sin trasladar el peso de color completo a Gemini.
 
-Límites: 20 fuentes, 100 páginas por PDF, 100.000 caracteres por página, 200.000
-por documento, dimensión máxima 2.000 puntos, 8 millones de píxeles por render,
-10 MB de PNG por documento y 12 MB de derivados por llamada. Superarlos bloquea;
-no se truncan páginas ni se omiten fuentes para obtener aprobación.
+### Segundo intento con navegador
+
+Cuando la descarga directa de una página HTML funciona pero su texto no existe
+sin ejecutar JavaScript (`HTML_CONTENT_UNAVAILABLE`), el motor abre la misma URL
+en Chromium sin ventana, en un subproceso sin credenciales, sin perfil del
+usuario y con acceso solo a direcciones públicas. Conserva `original.html` tal
+como lo entregó el servidor y deriva `contenido.md` del DOM renderizado; el
+snapshot queda con `acquisition: browser` y el texto declara que es derivado e
+incluye el SHA-256 del DOM. Claim Auditor recibe esa advertencia.
+
+El navegador no evade controles de acceso. Una respuesta 401, 403, 407, 429 o
+451, una redirección a inicio de sesión o una verificación que ocupa el lugar del
+contenido produce `SOURCE_ACCESS_CONTROL`, y una página de desafío anti-robot
+que no entrega texto sigue fallando; en ambos casos Investigación sustituye la
+fuente. Un 403 de la descarga directa no se reintenta con navegador. Los aportes
+manuales y los PDF no pasan por el navegador.
+
+Límites: 20 fuentes, 100 páginas por PDF, 200.000 caracteres por documento,
+dimensión máxima 2.000 puntos, 8 millones de píxeles por render, 10 MB de PNG por
+documento y 14 MB de derivados documentales por llamada.
+
+Un documento real que excede un límite no se rechaza: se reduce de forma
+declarada y se conserva todo el texto que cabe.
+
+- Más de 100 páginas o de 200.000 caracteres: se lee localmente el texto de hasta
+  1.000 páginas y se conservan primero las que contienen los hechos que el brief
+  atribuye a esa fuente (frase literal o todas sus cifras), después sus páginas
+  vecinas y por último las iniciales, hasta llenar el límite. No interviene
+  ningún modelo. `contenido.md` abre con `Documento truncado: se extrajeron las
+  páginas 1–8, 212–215 de 300`. Lo no extraído no puede sustentar afirmaciones.
+- Más de 10 MB de PNG aun a escala 0.75: se renderizan primero las páginas sin
+  texto suficiente, luego las que tienen imágenes y al final las posibles tablas.
+  Cada página sin render queda marcada `Imagen omitida por límite de medios`.
+- Una página que excede dimensión o píxeles baja de escala o queda sin imagen.
+- Más de 14 MB entre todas las fuentes: se retiran imágenes de página, de mayor a
+  menor, del manifiesto de evidencia; nunca texto ni fuentes.
+
+Solo bloquea un documento del que no queda evidencia utilizable: sin texto y sin
+ninguna página renderizable, o cuyo texto solo ya excede el límite de la llamada.
+Reducir evidencia nunca facilita una aprobación: Claim Auditor sigue exigiendo un
+extracto literal del material entregado y rechaza lo que no encuentra.
 
 La extracción corre en subproceso con entorno mínimo sin claves, límite de
 45 segundos totales, 30 de CPU, tamaño de archivos y core dumps desactivados.
@@ -91,7 +133,7 @@ rechazadas del ciclo y su reutilización falla localmente antes de otra descarga
 Cada URL exacta recibe un solo intento de descarga automática. Al agotarse la
 tanda, el bloqueo entrega las URLs fallidas y señala
 `01_investigacion/aportes/` para que el usuario pueda descargar y aportar los
-PDFs originales. Un brief nuevo sigue requiriendo aprobación.
+PDF o HTML originales. Un brief nuevo sigue requiriendo aprobación.
 
 `SOURCE_EVIDENCE_BLOCKED` informa fallo previo a reservar Gemini. No hay reintentos
 automáticos. PDF corrupto, HTML dinámico insuficiente, límites excedidos o tipos
@@ -107,10 +149,10 @@ acceso a una fuente remota concreta.
 El bloqueo `SOURCE_EVIDENCE_BLOCKED` invita a consultar `fuentes estado` antes
 de reservar Gemini. `SIN_SNAPSHOT` informa ausencia local, no inaccesibilidad
 remota demostrada. Una URL rechazada no se descarga automáticamente por segunda
-vez: el usuario puede aportar el PDF original o solicitar otra fuente mediante
+vez: el usuario puede aportar el PDF o HTML original o solicitar otra fuente mediante
 un brief nuevo que requiere aprobación. No se omiten fuentes.
 
-`fuentes aportar` recibe un PDF de `01_investigacion/aportes/`, ID de fuente,
+`fuentes aportar` recibe un PDF o HTML estático de `01_investigacion/aportes/`, ID de fuente,
 hash del brief vigente, hash del archivo, nombre del aportante y declaración
 explícita de que lo obtuvo de la URL declarada. Acepta el brief aprobado o el
 candidato vigente bloqueado por preflight; en este último caso solo admite las
@@ -124,4 +166,5 @@ recibe esa advertencia. Hash y parseo no prueban procedencia remota. El archivo
 de aportes permanece; solo el snapshot registrado integra la evidencia.
 Cuando todos los faltantes del candidato están aportados, la reanudación valida
 los snapshots sin repetir las descargas ni llamar de nuevo a Research Producer y
-devuelve el mismo brief a `AWAITING_BRIEF_APPROVAL`.
+devuelve el mismo brief a `AWAITING_BRIEF_APPROVAL`, donde el corredor comercial
+lo autoriza técnicamente y continúa.

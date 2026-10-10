@@ -6,7 +6,7 @@ from produccion.domain.workflow_mode import WorkflowMode
 from produccion.storage.authorization import (
     artifact_document,
     artifact_text,
-    require_human_approval,
+    require_brief_authorization,
 )
 from produccion.storage.editorial_evidence import reference, script_lineage
 from produccion.storage.editorial_independence import promotion_context
@@ -29,7 +29,7 @@ def promotion_inputs(state, files=None):
             raise ValueError("Procedencia de promoción incompatible con el especialista.")
         inputs[name] = ref
         documents[name] = doc
-    require_human_approval(state, state.active_brief_id, "brief")
+    require_brief_authorization(state, state.active_brief_id, files)
     lineage = script_lineage(state, files)
     if inputs["brief"].version != state.brief_version or any(
         inputs[name].version != state.script_version for name in ("script", "claim_audit")

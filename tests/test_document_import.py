@@ -14,7 +14,7 @@ from produccion.orchestration.document_evidence import (
     load_evidence,
     prepare_evidence,
 )
-from produccion.orchestration.document_import import import_pdf
+from produccion.orchestration.document_import import import_document, import_pdf
 from produccion.orchestration.manual_source_recovery import (
     resume_if_available,
     resume_manual_preflight,
@@ -55,6 +55,23 @@ def test_manual_pdf_survives_resume_and_is_not_redownloaded(tmp_path):
     assert next(f for f in doc.files if f.kind == "original").sha256 == args["sha256"]
 
 
+def test_manual_html_uses_static_extractor_and_preserves_origin(tmp_path):
+    engine, root, args = setup_import(tmp_path)
+    data = (
+        b"<html><body><h1>Official guide</h1><p>"
+        + b"verified text " * 10
+        + b"</p></body></html>"
+    )
+    path = root / "01_investigacion/aportes/guide.html"
+    path.write_bytes(data)
+    args.update(file=str(path.relative_to(root)), sha256=digest(data))
+    state = import_document(engine.store, root, **args)
+    state = prepare_evidence(engine.store, state, fetcher=None)
+    doc = DocumentEvidence.model_validate_json(load_evidence(state).content).sources[0]
+    assert (doc.mime_type, doc.pages, doc.acquisition) == ("text/html", 0, "manual")
+    assert next(f for f in doc.files if f.kind == "original").sha256 == args["sha256"]
+
+
 @pytest.mark.parametrize(
     "field,value",
     [
@@ -73,7 +90,7 @@ def test_invalid_manual_binding_blocks_snapshot(tmp_path, field, value):
     assert not any((root / "01_investigacion/fuentes").iterdir())
 
 
-def test_manual_file_cannot_approve_brief_or_replace_snapshot(tmp_path):
+def test_manual_file_cannot_approve_brief_and_replacement_is_versioned(tmp_path):
     engine, root, args = setup_import(tmp_path, approved=False)
     with pytest.raises(ValueError, match="aprobación humana"):
         import_pdf(engine.store, root, **args)
@@ -82,9 +99,9 @@ def test_manual_file_cannot_approve_brief_or_replace_snapshot(tmp_path):
     new_data = text_pdf(vector=True)
     (root / args["file"]).write_bytes(new_data)
     args["sha256"] = digest(new_data)
-    with pytest.raises(ValueError, match="SOURCE_SNAPSHOT_EXISTS"):
-        import_pdf(engine.store, root, **args)
-    assert engine.store.load(root) == state
+    replaced = import_pdf(engine.store, root, **args)
+    assert replaced.revision == state.revision + 1
+    assert len(list((root / "01_investigacion/fuentes").glob("*/snapshot.json"))) == 2
 
 
 def test_manual_pdf_resolves_preflight_without_approving_brief(tmp_path):

@@ -34,6 +34,19 @@ def commercial_checks(state):
     return list(dict.fromkeys(checked)), problems
 
 
+def model_authored(state, artifact_id):
+    """Sigue las revisiones locales del usuario hasta el entregable que escribió el modelo."""
+    for _ in range(50):
+        doc = artifact_document(state, artifact_id)
+        task = state.tasks.get(doc["request_id"])
+        if doc["executor"] != "local" or not task or task.executor != "local":
+            return artifact_id
+        if artifact_id not in task.output_artifacts or not task.input_artifacts:
+            raise ValueError("La revisión local no conserva su entregable de origen.")
+        artifact_id = task.input_artifacts[0]
+    raise ValueError("La cadena de revisiones locales es demasiado larga.")
+
+
 def check_mode_and_outputs(state):
     profile = load_profile(state)
     simulated = (
@@ -57,13 +70,14 @@ def check_mode_and_outputs(state):
             "metadata_producer",
         ):
             continue
-        doc = artifact_document(state, getattr(state, field))
+        authored = model_authored(state, getattr(state, field))
+        doc = artifact_document(state, authored)
         if doc["executor"] != ("simulated" if simulated else "openai"):
             raise ValueError("Los autores no corresponden al modo de ejecución.")
         task = state.tasks.get(doc["request_id"])
         if (
             not task
-            or getattr(state, field) not in task.output_artifacts
+            or authored not in task.output_artifacts
             or (
                 doc["project_id"],
                 doc["agent_id"],

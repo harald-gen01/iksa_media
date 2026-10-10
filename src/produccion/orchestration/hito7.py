@@ -72,6 +72,9 @@ class Hito7Coordinator:
             (item for item in state.tasks.values() if active in item.output_artifacts),
             None,
         )
+        if task is not None and task.executor == "local":
+            # Una revisión local es una decisión del usuario; el especialista no la sobrescribe.
+            return False
         payload = json.dumps(
             self.payload(state, role), ensure_ascii=False, sort_keys=True, separators=(",", ":")
         )

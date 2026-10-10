@@ -17,11 +17,3 @@ build/
 !.env_modelos.example
 .DS_Store
 *.log
-
-# Proyectos locales y artefactos generados. El repositorio conserva solamente
-# la evidencia textual mínima de los pilotos usados para cerrar el Hito 9.
-/piloto_real_hito9/*
-!/piloto_real_hito9/CIERRE_HITO9.md
-/demo_hito9/*
-!/demo_hito9/TRANSCRIPCION.md
-/prueba_proyecto_real/

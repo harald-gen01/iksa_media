@@ -97,11 +97,13 @@ def check_binary_origin(state, key, doc):
     if doc["specification"]["route"] == "thumbnail_recomposition":
         parent_key = doc["details"].get("source_receipt")
         parent = artifact_document(state, parent_key)
+        # El fondo procede de la misma miniatura o de la versión que el usuario corrigió.
+        origin = state.artifacts.get(parent["specification"].get("target_id"))
         if (
             parent_key == key
             or parent["source_sha256"] != doc["source_sha256"]
-            or parent["specification"].get("target_id")
-            != doc["specification"].get("target_id")
+            or origin is None
+            or origin.kind != "youtube_thumbnail"
         ):
             raise ValueError("La recomposición no enlaza el original de la miniatura.")
         check_binary_origin(state, parent_key, parent)

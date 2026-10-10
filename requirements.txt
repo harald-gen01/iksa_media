@@ -21,6 +21,7 @@ certifi==2026.7.22
     # via
     #   httpcore
     #   httpx
+    #   motor-produccion
     #   requests
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
@@ -48,6 +49,8 @@ google-auth==2.57.1
     # via google-genai
 google-genai==2.22.0
     # via motor-produccion
+greenlet==3.5.6
+    # via playwright
 griffelib==2.3.0
     # via openai-agents
 h11==0.16.0
@@ -109,6 +112,8 @@ pillow==12.3.0
     # via
     #   matplotlib
     #   motor-produccion
+playwright==1.63.0
+    # via motor-produccion
 pyasn1==0.6.4
     # via pyasn1-modules
 pyasn1-modules==0.4.2
@@ -128,6 +133,8 @@ pydantic-core==2.46.5
     # via
     #   elevenlabs
     #   pydantic
+pyee==13.0.1
+    # via playwright
 pygments==2.21.0
     # via rich
 pyjwt==2.13.0
@@ -195,6 +202,7 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   pyee
     #   referencing
     #   starlette
     #   typing-inspection

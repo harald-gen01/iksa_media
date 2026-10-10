@@ -14,10 +14,13 @@ def thumbnail_background_prompt(option, channel_rules=()):
     )
     style_line = f"Estilo del canal: {style} " if style else ""
     return (
-        "Fondo horizontal 16:9 de miniatura documental, sobrio y de alto contraste. "
+        "Fondo horizontal 16:9 de miniatura de YouTube, fotográfico, dramático y de alto "
+        "contraste, con fondo oscuro y un color de acento saturado. "
         f"Representar exactamente estos elementos: {elements}. "
         f"{style_line}"
-        "Reservar una franja superior limpia y oscura para añadir el copy localmente. "
+        "Colocar al sujeto principal grande en la mitad derecha; si es una persona, mostrar "
+        "su rostro de frente con una emoción clara y natural. Dejar el tercio izquierdo "
+        "oscuro y vacío para añadir el copy localmente. "
         "Mantener relaciones, edades y objetos descritos; no sustituir objetos ni inventar "
         "menores, billetes, documentos o grafías. "
         "Sin texto, letras, cifras, logotipos ni marcas. El copy se añade localmente."

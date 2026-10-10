@@ -12,20 +12,21 @@ Para empezar desde una idea o retomar después de cerrar VS Code, consultar la
 
 ## Preparación
 
-### Fuentes HTML y aportes PDF
+### Descarga automática y aportes manuales de PDF o HTML
 
-Claim Auditor acepta snapshots de PDF y HTML estático desde URLs del brief
-aprobado. No consulta APIs ni CSV. Si una fuente falla, puedes aportar su PDF
-original; esto declara su procedencia sin aprobar su contenido factual.
+Claim Auditor intenta descargar automáticamente PDF y HTML estático desde las URLs
+del brief aprobado. No consulta APIs ni CSV. Solo cuando una descarga falla, el
+usuario puede aportar el mismo PDF o HTML original; esto declara su procedencia
+sin aprobar su contenido factual.
 
 ```sh
 uv run produccion fuentes estado --ruta /ruta/absoluta/video
 mkdir -p /ruta/absoluta/video/01_investigacion/aportes
-# Coloca ahí el PDF original descargado desde la URL aprobada.
+# Coloca ahí el PDF o HTML original descargado desde la URL aprobada.
 shasum -a 256 /ruta/absoluta/video/01_investigacion/aportes/reporte.pdf
 uv run produccion fuentes aportar --ruta /ruta/absoluta/video \
   --fuente ID_DEL_BRIEF --brief-sha256 HASH_MOSTRADO_POR_ESTADO \
-  --archivo 01_investigacion/aportes/reporte.pdf --sha256 HASH_DEL_PDF \
+  --archivo 01_investigacion/aportes/reporte.pdf --sha256 HASH_DEL_ARCHIVO \
   --aportado-por 'Nombre del usuario' --confirmar-origen
 ```
 
@@ -76,27 +77,32 @@ uv run produccion perfil-ejecucion fijar --ruta RUTA
 uv run produccion flujo automatico --ruta RUTA --ejecucion real --entrada RUTA/idea/idea.json
 ```
 
-La primera ejecución investiga, valida las fuentes y se detiene en
-`AWAITING_BRIEF_APPROVAL`. Después de leer el brief, el usuario registra el único
-checkpoint humano del recorrido comercial:
+El recorrido comercial no pide validaciones humanas por video. El corredor
+investiga, valida las fuentes, registra la autorización técnica del brief en
+`10_manifiestos/autorizacion_brief_vNNN.json` y continúa con Writer, Validator, Claim Auditor, cortes, audio, visuales,
+revisiones, contenidos, empaque, miniatura, metadatos, Control y entrega hasta
+`READY_FOR_EDIT`, salvo un bloqueo real y recuperable. Repetir el mismo comando
+reanuda desde el primer pendiente:
 
 ```sh
-uv run produccion aprobar brief --ruta RUTA --version VERSION --sha256 SHA256 --por usuario --confirmar
-uv run produccion flujo automatico --ruta RUTA --ejecucion real
+uv run produccion flujo automatico --ruta RUTA --ejecucion real --max-acciones 100
 ```
 
-El segundo comando reanuda Writer, Validator, Claim Auditor, cortes, audio,
-visuales, revisiones, contenidos, empaque, miniatura, metadatos, Control y entrega
-hasta `READY_FOR_EDIT`, salvo un bloqueo real y recuperable. No solicita aprobación
-humana del guion, audio, plan visual o miniatura.
+Los bloqueos por credenciales, presupuesto, fuentes inaccesibles o resultado
+externo incierto son incidentes operativos, no aprobaciones editoriales.
 
-Desde `/ruta/local/produccion`, con uv instalado:
+Desde `/ruta/local/produccion3`, con uv instalado:
 
 ```sh
 uv sync --locked
+PLAYWRIGHT_BROWSERS_PATH=0 uv run python -m playwright install --only-shell chromium
 uv run produccion doctor
 uv run produccion --help
 ```
+
+El segundo comando descarga Chromium sin ventana dentro de `.venv` (no en la caché
+global del usuario). El motor lo usa únicamente para leer páginas públicas cuyo
+texto depende de JavaScript. Hay que repetirlo si `uv sync` reinstala Playwright.
 
 Todo Python y sus dependencias se ejecutan en `.venv`. No instalar con pip global
 ni usar `uv run --active` para apuntar a otro ambiente. La versión admitida es
@@ -141,7 +147,7 @@ de la raíz del sistema y conserva sus ajustes de síntesis.
 
 ```sh
 uv run ruff check .
-uv run pytest
+uv run python -m pytest
 ```
 
 Las pruebas son locales y no consumen APIs. Ruff revisa el código nuevo; el script
@@ -720,9 +726,7 @@ destino o el temporal contienen datos divergentes, el motor no los borra ni los
 sobrescribe. Ver [Control y Entrega](arquitectura/control_entrega.md).
 
 La secuencia de inicio, reanudación, recuperación y mantenimiento está reunida en
-[Operación y mantenimiento](arquitectura/operacion.md). La evidencia del recorrido
-simulado completo del Hito 9 vive en
-[`demo_hito9/TRANSCRIPCION.md`](demo_hito9/TRANSCRIPCION.md).
+[Operación y mantenimiento](arquitectura/operacion.md).
 
 Cada video tendrá una ruta elegida por el usuario. El ambiente y el código viven
 en este repositorio. El usuario selecciona música, edita en iMovie y publica.

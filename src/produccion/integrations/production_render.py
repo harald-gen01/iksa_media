@@ -107,31 +107,62 @@ def explanation_card(title, body, fact=None, source=None):
     return png(image)
 
 
+def headline_font(size):
+    """Tipografía condensada y gruesa para leerse en un teléfono."""
+    for name in (
+        "/System/Library/Fonts/Supplemental/Impact.ttf",
+        "/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf",
+        "DejaVuSans-Bold.ttf",
+    ):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return font(size)
+
+
 def thumbnail(background, copy, *, flat_institution=False, highlight=None):
+    """Copy enorme a la izquierda, blanco y amarillo con borde negro, sobre un velo oscuro."""
     image = landscape(background)
+    # Velo opaco a la izquierda que se desvanece hacia el sujeto, sin borde visible.
+    veil = Image.linear_gradient("L").transpose(Image.Transpose.ROTATE_270).resize((1300, 1080))
+    veil = veil.point(lambda value: min(235, int(value * 1.4)))
+    image.paste(Image.new("RGB", (1300, 1080), "#05070a"), (0, 0), veil)
     draw = ImageDraw.Draw(image)
     if flat_institution:
         draw.rectangle((1280, 245, 1920, 650), fill="#303944")
         draw.polygon(((1450, 410), (1600, 290), (1750, 410)), fill="#111820")
         draw.rectangle((1450, 410, 1750, 590), fill="#111820")
         draw.rectangle((1400, 590, 1800, 635), fill="#111820")
-    lines = wrap(copy, 16)
-    if highlight and copy.casefold().rstrip("?¿!¡. ").endswith(highlight.casefold()):
-        prefix = copy[: copy.casefold().rfind(highlight.casefold())].strip()
-        lines = [line for line in (prefix, copy[len(prefix) :].strip()) if line]
-    size = 112
-    while size > 42 and (
-        any(draw.textlength(line, font=font(size)) > 1650 for line in lines)
-        or (size + 16) * len(lines) > 180
-    ):
-        size -= 4
-    if (size + 16) * len(lines) > 180:
+    # Elegir el corte de líneas que permite la letra más grande dentro del tercio izquierdo.
+    size, lines = 0, []
+    for width in (6, 8, 11, 14, 18):
+        candidate = wrap(copy.upper(), width, break_long_words=False)
+        fit = 300
+        while fit > 90 and (
+            any(draw.textlength(line, font=headline_font(fit)) > 900 for line in candidate)
+            or fit * 1.05 * len(candidate) > 940
+        ):
+            fit -= 6
+        orphan = len(candidate) > 1 and any(len(line.strip("¿?¡!")) < 3 for line in candidate)
+        if fit > size and len(candidate) <= 4 and not orphan:
+            size, lines = fit, candidate
+    if not lines or any(draw.textlength(line, font=headline_font(size)) > 900 for line in lines):
         raise ValueError("El copy no cabe de forma legible en la miniatura.")
-    draw.rounded_rectangle((80, 35, 1840, 245), radius=24, fill="#101820")
-    height = (size + 8) * len(lines)
+    step, face = size * 1.05, headline_font(size)
+    top = (1080 - step * len(lines)) / 2
     for index, line in enumerate(lines):
-        width = draw.textlength(line, font=font(size))
-        color = "#ffd166" if highlight and highlight.casefold() in line.casefold() else "white"
-        draw.text(((1920 - width) / 2, 140 - height / 2 + index * (size + 8)),
-                  line, font=font(size), fill=color)
+        accent = (
+            highlight.casefold() in line.casefold()
+            if highlight
+            else index == len(lines) - 1
+        )
+        draw.text(
+            (70, top + index * step),
+            line,
+            font=face,
+            fill="#ffd166" if accent else "white",
+            stroke_width=max(6, size // 16),
+            stroke_fill="black",
+        )
     return png(image)

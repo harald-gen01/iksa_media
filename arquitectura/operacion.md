@@ -4,7 +4,7 @@
 
 `proyecto crear --modo supervisado` conserva los checkpoints del Hito 9 y es el
 valor predeterminado. `--modo comercial_automatico` habilita en el Hito A el
-recorrido con una sola aprobación del brief, tanto en simulación como en ejecución
+recorrido sin aprobaciones humanas por video, tanto en simulación como en ejecución
 real. El modo se fija al crear el proyecto; volver a ejecutar `crear` conserva el
 modo existente. Validator y Claim Auditor aprobatorios registran una promoción
 técnica que Control exige. `flujo automatico --ejecucion real` usa el perfil de
@@ -20,7 +20,7 @@ departamento siguen disponibles para el modo supervisado.
 ## Rutina conversacional para un video nuevo
 
 Después de cerrar y volver a abrir VS Code, abrir la raíz del sistema
-`/ruta/local/produccion` y enviar al orquestador:
+`/ruta/local/produccion3` y enviar al orquestador:
 
 ```text
 Bro, inicia un proyecto comercial real desde main.
@@ -48,10 +48,8 @@ sesión nueva no conoce su ubicación, el usuario añade al mensaje la ruta abso
 de ese perfil. `.env`, `.env_modelos` y la política canónica pertenecen al sistema;
 no se copian al proyecto ni se redefinen en cada ejecución.
 
-El primer recorrido termina en `AWAITING_BRIEF_APPROVAL`. El usuario lee el brief
-y responde `Aprobado el Research Brief.` El orquestador registra la versión y el
-SHA-256 exactos y continúa hasta `READY_FOR_EDIT` sin solicitar aprobación humana
-del guion, audio, plan visual o miniatura.
+El recorrido autoriza técnicamente el brief y continúa hasta `READY_FOR_EDIT` sin
+solicitar aprobación humana del brief, guion, audio, plan visual o miniatura.
 
 Si una fuente PDF agota la adquisición automática, el orquestador entrega URL e
 ID exactos y señala `01_investigacion/aportes/`. El usuario coloca allí el original
@@ -81,11 +79,10 @@ uv run produccion perfil-ejecucion fijar --ruta RUTA
 uv run produccion flujo automatico --ruta RUTA --ejecucion real --entrada RUTA/idea/idea.json
 ```
 
-El primer recorrido se detiene en `AWAITING_BRIEF_APPROVAL`. Tras revisar el
-archivo vigente, se registra el único checkpoint humano comercial y se reanuda:
+El corredor no se detiene en el brief: registra `10_manifiestos/autorizacion_brief_vNNN.json` y abre el ciclo editorial.
+Si alcanza `ACTION_LIMIT` o un bloqueo operativo, se reanuda con el mismo comando:
 
 ```sh
-uv run produccion aprobar brief --ruta RUTA --version VERSION --sha256 SHA256 --por usuario --confirmar
 uv run produccion flujo automatico --ruta RUTA --ejecucion real
 ```
 
@@ -111,8 +108,8 @@ Después de un veredicto aprobatorio, Claim Auditor genera el mapa factual; sól
 si lo aprueba se abre el Checkpoint 2 en modo supervisado; en modo comercial se
 registra la promoción técnica sin aprobación humana adicional.
 Los checkpoints se registran exclusivamente después de revisar sus archivos y
-hashes. `aprobar brief` aplica a ambos modos; `aprobar guion` se usa solo en modo
-supervisado. Ambos comandos preguntan `[y/N]` por defecto. Si la aprobación humana
+hashes. `aprobar brief` y `aprobar guion` se usan solo en modo supervisado o para un
+proyecto comercial antiguo que quedó detenido en el brief. Ambos comandos preguntan `[y/N]` por defecto. Si la aprobación humana
 ya fue expresada al orquestador, este puede añadir `--confirmar`; versión, hash y
 verificación siguen siendo obligatorios y no se infiere ninguna aprobación.
 
@@ -170,7 +167,7 @@ temporales divergentes ni modificar `project.json` para forzar una transición.
 
 ## Mantenimiento
 
-- Ejecutar `uv run ruff check .` y `uv run pytest -q` después de actualizar código.
+- Ejecutar `uv run ruff check .` y `uv run python -m pytest -q` después de actualizar código.
 - Regenerar `requirements.txt` sólo con el comando bloqueado documentado en
   `README.md`; no editar manualmente sus versiones.
 - Mantener secretos en `.env` y modelos exactos en `.env_modelos`; nunca copiarlos

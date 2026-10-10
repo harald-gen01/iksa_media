@@ -38,6 +38,14 @@ def scanned_pdf(pages=1):
     return buffer.getvalue()
 
 
+def noisy_scanned_pdf(pages=30, side=200):
+    buffer = io.BytesIO()
+    image = Image.effect_noise((side, side), 100).convert("RGB")
+    with image:
+        image.save(buffer, format="PDF", save_all=True, append_images=[image] * (pages - 1))
+    return buffer.getvalue()
+
+
 class DocumentFetcher:
     def __init__(self, data):
         self.data, self.calls = data, 0
@@ -46,3 +54,22 @@ class DocumentFetcher:
         assert document_only
         self.calls += 1
         return self.data, "application/pdf"
+
+
+def long_text_pdf(pages, special):
+    """PDF de texto con una cifra distinta por página; `special` asigna texto a páginas."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.figure import Figure
+
+    buffer = io.BytesIO()
+    with matplotlib.rc_context({"pdf.fonttype": 42}), PdfPages(buffer) as pdf:
+        for number in range(1, pages + 1):
+            figure = Figure(figsize=(4, 3))
+            figure.text(0.1, 0.6, special.get(number, f"Relleno de la hoja {number}."))
+            filler = "Texto seleccionable " * 6 + "para superar el umbral visual. " * 3
+            figure.text(0.1, 0.4, filler)
+            pdf.savefig(figure)
+    return buffer.getvalue()

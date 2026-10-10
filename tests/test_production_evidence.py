@@ -80,7 +80,7 @@ def test_recipe_uses_literal_values_and_never_image_generator(tmp_path):
         background = Image.new("RGB", image.size, image.getpixel((0, 0)))
         difference = ImageChops.difference(image, background)
         assert difference.crop((100, 70, 500, 175)).getbbox() is None
-        assert difference.crop((1550, 950, 1850, 1050)).getbbox()
+        assert difference.crop((100, 950, 600, 1050)).getbbox()
     recipe.points[0].value = 100
     with pytest.raises(ValueError, match="no coincide"):
         validate_recipe(recipe, brief, url, None)

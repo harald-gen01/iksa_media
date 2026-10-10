@@ -89,20 +89,15 @@ class WorkflowEngine:
                 "pending",
             )
         if request.agent_id == "research_producer" and result.executor == "openai":
+            from produccion.orchestration.research_feedback import allowed_source_urls
+
             output = ResearchOutput.model_validate(result.output)
-            observed = {url.rstrip("/") for url in result.web_sources}
-            previous = request.input.get("previous_brief")
-            inherited = set()
-            if isinstance(previous, dict):
-                document = json.loads(previous["content"])
-                old = ResearchOutput.model_validate(document["output"])
-                inherited = {str(source.url).rstrip("/") for source in old.fuentes}
-            if not observed:
+            if not result.web_sources:
                 raise ContractViolation(
                     "Las fuentes requieren una búsqueda web registrada.",
                     "research_sources_missing",
                 )
-            allowed = observed | inherited
+            allowed = allowed_source_urls(project, request, result)
             if any(str(source.url).rstrip("/") not in allowed for source in output.fuentes):
                 raise ContractViolation(
                     "Las fuentes deben corresponder a la búsqueda web registrada.",

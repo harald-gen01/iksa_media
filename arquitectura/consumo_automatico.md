@@ -2,8 +2,9 @@
 
 `flujo automatico` ejecuta una acción persistente a la vez en proyectos
 `comercial_automatico`. En real exige el perfil de proveedores y una política
-registrada. OpenAI escribe; Gemini valida y audita. El checkpoint humano sigue
-siendo el Research Brief, incluido cualquier brief nuevo por replanteamiento.
+registrada. OpenAI escribe; Gemini valida y audita. No hay checkpoint
+humano: cada brief, incluido el de un replanteamiento, recibe una autorización
+técnica de política ligada a su versión y hash.
 
 El recorrido implementado automatiza Investigación, Editorial, cortes, audio,
 visuales, contenidos de producción, revisiones, Control y entrega atómica hasta
@@ -34,7 +35,7 @@ instantánea inmutable ligada al proyecto.
   "openai_calls": 100,
   "gemini_calls": 150,
   "elevenlabs_characters": 20000,
-  "images": 25,
+  "images": 50,
   "max_attempts_per_work": 3,
   "max_resource_revisions": 3,
   "provider_terms_accepted": true
@@ -70,7 +71,7 @@ rol, ciclo editorial y versión de instrucciones; en audio, por guion y corte.
 Una revisión explícita del perfil que cambia las instrucciones abre una línea de
 revisión nueva sin borrar ni liberar el consumo histórico. Las tres rondas de
 Validator siguen sujetas a su límite editorial independiente.
-Una segunda tanda de Investigación registrada explícitamente amplía solo el
+La segunda tanda de Investigación, que el corredor abre por política, amplía solo el
 espacio de versiones de Research Producer hasta completar los candidatos de esa
 tanda. No cambia el valor canónico ni amplía revisiones de otros especialistas.
 
@@ -97,16 +98,21 @@ por el usuario. Solo se requiere al ejecutar Idea Producer. Para pruebas sin ser
 puede cambiarse en el mismo proyecto.
 
 `--max-acciones` admite de 1 a 1000. Alcanzarlo deja estado `idle` y razón
-`ACTION_LIMIT`; repetir continúa con el primer pendiente. Llegar al brief también
-deja `idle`, con razón `AWAITING_BRIEF_APPROVAL`. Se usa el comando existente
-`aprobar brief` con la versión y hash revisados; después se repite el corredor.
+`ACTION_LIMIT`; repetir continúa con el primer pendiente. Llegar al brief no
+detiene el corredor: la acción `autorizar_brief` registra
+`10_manifiestos/autorizacion_brief_vNNN.json` y pasa a `WRITING`.
 
 En ejecución comercial real, cada brief candidato debe superar primero la
 adquisición y extracción determinística de todas sus fuentes. Un fallo genera un
 diagnóstico `source_preflight` y vuelve automáticamente a Research Producer. El
 máximo total de candidatos del ciclo es `max_attempts_per_work`, incluido el
-primero. Al agotarlo, `SOURCE_PREFLIGHT_EXHAUSTED` bloquea sin ejecutar un intento
-adicional ni presentar un brief inválido para aprobación. Cada diagnóstico
+primero. Al agotarlo, el corredor abre por política una única segunda tanda con
+el mismo límite y registra `autorizacion_preflight_cNNN_b002.json` con autoridad
+`commercial_policy`; no pide intervención humana. Solo al agotar también la
+segunda tanda `SOURCE_PREFLIGHT_EXHAUSTED` bloquea el proyecto, sin autorizar un
+brief inválido. Una fuente sustituta debe ser una URL consultada en la búsqueda
+web registrada de esa ejecución, descargarse y superar la extracción; nunca se
+acepta contenido generado ni una referencia recordada. Cada diagnóstico
 acumula las URLs rechazadas durante el ciclo; reutilizar una se rechaza localmente
 como `SOURCE_URL_PREVIOUSLY_REJECTED`, sin volver a descargarla.
 
@@ -146,7 +152,7 @@ integridad rota sin modificar ni autorizar el artefacto dañado.
 | `SOURCE_INACCESSIBLE` | Corregir disponibilidad; repetir intenta auditar bajo la cuota existente. |
 | `SOURCE_PREFLIGHT_EXHAUSTED` | Investigación agotó sus intentos de fuentes; requiere decisión humana, sin cuarto candidato automático. |
 | `UNKNOWN_EXTERNAL_RESULT` | Reconciliar la reserva con evidencia antes de otra llamada. |
-| `OUTPUT_REJECTED` | Revisar el contrato; un reintento cierto requiere `--reintentar-seguro`. |
+| `OUTPUT_REJECTED` | Revisar el contrato; un reintento cierto requiere `--reintentar-seguro`. Un brief con URLs ajenas a la búsqueda registrada no bloquea: vuelve a Research Producer con `rechazo_fuentes_cNNN_NNN.json`. |
 | `INTEGRITY_ERROR` | Restaurar o incorporar el cambio por el procedimiento del artefacto. |
 | `CONTROL_BLOCKED` | Consultar `control validar`, restaurar las entradas/revisiones indicadas y repetir. |
 | `RESOURCE_UNCHANGED` | La regeneración es idéntica al archivo rechazado: replantear el recurso. |

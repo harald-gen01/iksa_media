@@ -12,7 +12,7 @@ from produccion.integrations.thumbnail_prompt import (
 )
 from produccion.orchestration.asset_jobs import AssetJobs
 from produccion.orchestration.production_targets import thumbnail_resource_key
-from produccion.orchestration.thumbnail_reuse import prior_thumbnail_receipt as reusable_thumbnail
+from produccion.orchestration.thumbnail_reuse import reusable
 from produccion.orchestration.visual import VisualCoordinator
 from produccion.storage.asset_publication import publish_asset
 from produccion.storage.authorization import artifact_document
@@ -113,7 +113,7 @@ class AutomaticAssets:
         if thumbnail:
             packaging = artifact_document(state, state.active_packaging_id)
             primary, rules = packaging["output"]["primary"], state.channel_profile.editorial_rules
-            source_receipt = reusable_thumbnail(state, target_id, previous) if previous else None
+            source_receipt = reusable(state, target_id, previous)
             return {
                 **common,
                 "route": "thumbnail_recomposition" if source_receipt else "thumbnail",

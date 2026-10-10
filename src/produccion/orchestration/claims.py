@@ -5,7 +5,7 @@ import json
 from produccion.agents.contracts import ResearchOutput
 from produccion.domain.claims import ClaimAudit, ClaimAuditInput
 from produccion.domain.states import WorkflowState as S
-from produccion.orchestration.claim_coverage import uncovered_numbers
+from produccion.orchestration.claim_coverage import has_literal_excerpt, uncovered_numbers
 from produccion.orchestration.departments import read_input
 
 
@@ -55,7 +55,7 @@ class ClaimAuditCoordinator:
         for number, claim in enumerate(audit.claims, 1):
             if claim.claim_id != f"claim_{number:03d}":
                 raise ClaimAuditViolation("claim_ids_not_consecutive")
-            if claim.script_excerpt not in script:
+            if not has_literal_excerpt(script, claim.script_excerpt):
                 raise ClaimAuditViolation("claim_excerpt_not_literal")
             if not set(claim.source_ids).issubset(sources):
                 raise ClaimAuditViolation("claim_source_not_in_brief")

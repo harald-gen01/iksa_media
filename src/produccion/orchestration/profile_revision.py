@@ -55,6 +55,15 @@ def affected_roles(previous, profile):
         affected = extended
 
 
+def _physical_outputs_exist(state, role):
+    if role != "visual_asset_producer":
+        return True
+    return any(
+        artifact.kind == "visual_asset" and artifact.status != "pending"
+        for artifact in state.artifacts.values()
+    )
+
+
 def invalidate_profile(old, candidate, previous, profile):
     affected = affected_roles(previous, profile)
     active = {role for role in affected if role in ROLE_FIELDS and getattr(old, ROLE_FIELDS[role])}
@@ -75,7 +84,11 @@ def invalidate_profile(old, candidate, previous, profile):
     changed = {role for role in previous.roles if previous.roles[role] != profile.roles.get(role)}
     if previous.image_model != profile.image_model:
         changed.add("visual_asset_producer")
-    if active & changed & {"script_cutter", "audio_producer", "visual_asset_producer"}:
+    physical_change = any(
+        role in active and role in changed and _physical_outputs_exist(old, role)
+        for role in {"script_cutter", "audio_producer", "visual_asset_producer"}
+    )
+    if physical_change:
         # Los archivos físicos usan nombres ligados al guion. Una nueva versión del
         # guion es necesaria para regenerarlos sin sobrescribir material producido.
         from produccion.orchestration.invalidation import invalidate_script_derivatives

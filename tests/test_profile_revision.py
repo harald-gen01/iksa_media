@@ -3,6 +3,8 @@
 import pytest
 from profile_helpers import PAYLOAD, RoutedFake, approve_brief, profiled_project
 
+from produccion.domain.models import ArtifactRecord
+from produccion.domain.states import WorkflowState
 from produccion.orchestration.profile_revision import invalidate_profile
 from produccion.storage.execution_profiles import load_profile, stage_profile
 
@@ -59,3 +61,31 @@ def test_revision_cannot_keep_obsolete_diagnosis(tmp_path):
     files = stage_profile(candidate, profile)
     with pytest.raises(ValueError, match="invalidar exactamente"):
         engine.store.save(candidate, state.revision, generated_files=files)
+
+
+def test_pending_visual_assets_do_not_rewind_script(tmp_path):
+    _, state, _, old = profiled_project(tmp_path)
+    state.stage = WorkflowState.PRODUCTION
+    state.active_cuts_id = "cortes_v001"
+    state.active_audio_id = "audio_v001"
+    state.active_visual_plan_id = "plan_visual_v001"
+    state.active_visual_assets_id = "visuales_v001"
+    state.artifacts["visual_001"] = ArtifactRecord(
+        kind="visual_asset",
+        path="06_visuales/visual_001.png",
+        version=1,
+        status="pending",
+        producer="visual_asset_producer",
+    )
+    profile = old.model_copy(deep=True)
+    profile.roles["visual_producer"].instruction_sha256 = "b" * 64
+    profile.roles["visual_asset_producer"].instruction_sha256 = "a" * 64
+    candidate = state.model_copy(deep=True)
+
+    invalidate_profile(state, candidate, old, profile)
+
+    assert candidate.stage == WorkflowState.PRODUCTION
+    assert candidate.active_cuts_id == "cortes_v001"
+    assert candidate.active_audio_id == "audio_v001"
+    assert candidate.active_visual_plan_id is None
+    assert candidate.active_visual_assets_id is None

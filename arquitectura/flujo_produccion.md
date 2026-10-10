@@ -14,7 +14,7 @@ flowchart TD
         CI --> I --> R
     end
 
-    H1{"Checkpoint humano 1<br/>¿Aprobar Research Brief?"}
+    H1{"Autorización del brief<br/>comercial: técnica, automática<br/>supervisado: aprobación humana"}
 
     subgraph EDITORIAL["Departamento Editorial"]
         CE["Coordinador Editorial"]
@@ -126,8 +126,9 @@ paquete se publica como `READY_FOR_EDIT`, o se registra un bloqueo recuperable.
 Los comandos departamentales se conservan. La
 política de consumo y los bloqueos operativos no son checkpoints editoriales.
 
-En `comercial_automatico`, la ruta que sale de `MODE` evita `H2`: la aprobación
-del Research Brief es el único checkpoint humano. Después, la promoción técnica
+En `comercial_automatico` no hay checkpoints humanos: el brief recibe una
+autorización técnica de política y la ruta que sale de `MODE` evita `H2`. La
+promoción técnica
 autoriza el guion y el corredor produce cortes, audio, visuales, textos, empaque,
 miniatura y metadatos. El fondo de miniatura usa el generador configurado; el copy
 se compone localmente y Gemini revisa el PNG. Tres rechazos de una versión vuelven
@@ -138,7 +139,7 @@ El Orchestrator general controla el estado durante todo el recorrido. Los coordi
 
 Hito A comercial: la promoción valida y fija el brief aprobado, guion, diagnóstico
 y mapa factual vigentes. Abre `PRODUCTION` sin registrar aprobación humana del
-guion. El replanteamiento siempre vuelve a un brief que el usuario debe aprobar.
+guion. El replanteamiento vuelve a un brief nuevo con su propia autorización técnica.
 Hitos B–F habilitan enrutamiento, autonomía editorial, cuotas, producción y entrega.
 G confirmó el recorrido mediante un piloto comercial real que terminó en
 `READY_FOR_EDIT` con una sola aprobación humana. Los checkpoints conservan su

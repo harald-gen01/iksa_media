@@ -34,7 +34,7 @@ def test_snapshot_requires_approval_and_reuses_exact_bytes(tmp_path):
 def test_tampering_blocks_reuse_without_redownload(tmp_path, kind):
     engine, root, _ = commercial_flow(tmp_path)
     state = approve_brief(engine, root)
-    fetcher = DocumentFetcher(text_pdf(vector=True))
+    fetcher = DocumentFetcher(text_pdf(numbers=True))
     state = prepare_evidence(engine.store, state, fetcher)
     manifest = DocumentEvidence.model_validate_json(load_evidence(state).content)
     ref = next(f for f in manifest.sources[0].files if f.kind == kind)

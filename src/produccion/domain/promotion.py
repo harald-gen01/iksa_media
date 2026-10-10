@@ -19,6 +19,24 @@ class PromotionInput(Record):
     model: str | None
 
 
+class BriefAuthorization(Record):
+    """Decisión técnica de política sobre un brief; nunca una aprobación humana."""
+
+    schema_version: Literal[1] = 1
+    authorization_id: Text
+    project_id: UUID
+    workflow_mode: Literal["comercial_automatico"] = "comercial_automatico"
+    authority: Literal["commercial_policy"] = "commercial_policy"
+    policy_id: Literal["brief-commercial-v1"] = "brief-commercial-v1"
+    execution: Literal["simulada", "real"]
+    brief_id: Text
+    brief_version: int = Field(ge=1)
+    brief_sha256: Digest
+    controls: list[Text] = Field(min_length=1)
+    execution_profile_id: str | None = None
+    created_at: datetime = Field(default_factory=utc_now)
+
+
 class AutomaticPromotion(Record):
     schema_version: Literal[1, 2] = 1
     promotion_id: Text

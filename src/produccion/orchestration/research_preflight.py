@@ -1,4 +1,4 @@
-"""Validar fuentes candidatas antes del único checkpoint humano del brief."""
+"""Validar fuentes candidatas antes de autorizar el brief."""
 
 import json
 
@@ -89,7 +89,7 @@ def reject_candidate(store, state, failure):
         "manual_download": {
             "directory": "01_investigacion/aportes/",
             "urls": failed_urls,
-            "instruction": "Descarga el PDF original y apórtalo en la carpeta indicada.",
+            "instruction": "Descarga el PDF o HTML original y apórtalo en la carpeta indicada.",
         },
         "required_action": (
             "Sustituir o eliminar cada fuente rechazada. No ampliar límites ni insistir con "
@@ -122,7 +122,7 @@ def reject_candidate(store, state, failure):
             "SOURCE_PREFLIGHT_EXHAUSTED",
             f"Investigación agotó {limit} intentos; revisa {path}. "
             f"URLs pendientes para descarga manual: {links}. "
-            "Guarda los PDFs originales en 01_investigacion/aportes/.",
+            "Guarda los PDF o HTML originales en 01_investigacion/aportes/.",
             agent_id="research_producer",
         )
     return saved

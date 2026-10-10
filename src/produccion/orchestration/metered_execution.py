@@ -110,7 +110,12 @@ def execute_metered(engine, state, request, executor, *, retry=False):
     result = result.model_copy(update={"request_id": current.request_id})
     try:
         return engine.apply_result(state, current, result)
-    except ValueError:
+    except ValueError as error:
+        from produccion.orchestration.research_feedback import return_unobserved
+
+        returned = return_unobserved(engine.store, state, current, result, error)
+        if returned is not None:
+            return returned
         raise AutomationFailure(
             "OUTPUT_REJECTED",
             "La respuesta recibida no cumple el contrato; requiere revisión o reintento seguro.",

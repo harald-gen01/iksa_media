@@ -49,7 +49,15 @@ La composición determinística debe cumplir además estas invariantes visibles:
 - una evidencia ocupa el ancho útil sin deformarse, conserva título, categorías
   y valores necesarios, y muestra `Fuente:` con la URL exacta en un pie legible;
 - una página completa reducida hasta volver ilegible el dato no es una entrega
-  válida: debe recortarse con contexto o bloquearse.
+  válida: primero debe recortarse con contexto; si no puede quedar clara y bien
+  compuesta, se bloquea con diagnóstico para que Visual Producer reclasifique el
+  recurso como `Visual explicativo` y entregue una receta determinística basada en
+  los datos verificados, con su fuente de origen visible;
+- los párrafos, resúmenes y listas sin una gráfica, tabla o pieza visual original
+  aprovechable se bloquean para el mismo retorno; ampliar texto documental no lo
+  convierte por sí solo en un visual terminado;
+- Visual Asset Producer no reclasifica ni reconstruye por iniciativa propia una
+  evidencia fallida: conserva el original y devuelve el diagnóstico a su autor.
 
 Las tres vías son exclusivas y persistentes en el manifiesto:
 
@@ -93,6 +101,8 @@ sin reservar otra imagen. Cada PNG final vuelve a revisión independiente.
 - No permitir que un modelo dibuje texto, cifras, gráficas, documentos o interfaces.
 - No usar material generado aunque imite visualmente la fuente requerida.
 - No inventar recetas determinísticas que el renderer no soporte.
+- No publicar una captura documental solo porque sea auténtica; también debe ser
+  legible, estar bien encuadrada y funcionar como imagen final 16:9.
 - No descubrir ni sustituir URLs por cuenta propia.
 - No cambiar el guion.
 - No aprobar sus propios recursos.

@@ -11,7 +11,7 @@ from produccion.config import system_root
 from produccion.domain.contribution import ContributionReceipt
 from produccion.domain.layout import absolute_root
 from produccion.orchestration.engine import WorkflowEngine
-from produccion.orchestration.packaging_revision import revise_thumbnail_text
+from produccion.orchestration.packaging_revision import revise_thumbnail_text, revise_title
 from produccion.project_cli import RootOption, show, user_errors
 from produccion.storage.contribution_store import ContributionStore
 from produccion.storage.hito7_store import specification
@@ -107,6 +107,13 @@ def revise_thumbnail(
         state = revise_thumbnail_text(ruta, texto)
         show(state)
         typer.echo("Texto versionado; producir el PNG correspondiente por separado.")
+
+
+@youtube_app.command("revisar-titulo")
+def revise_video_title(ruta: RootOption, titulo: Annotated[str, typer.Option("--titulo")]) -> None:
+    """Versiona el título elegido por el usuario; conserva el fondo de la miniatura."""
+    with user_errors():
+        show(revise_title(ruta, titulo))
 
 
 @youtube_app.command("metadatos")

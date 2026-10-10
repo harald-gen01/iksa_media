@@ -1,4 +1,4 @@
-"""Escenarios comerciales locales con una sola aprobación humana."""
+"""Escenarios comerciales locales; la aprobación manual solo acorta los escenarios."""
 
 from produccion.agents.executor import SimulatedExecutor
 from produccion.agents.registry import AgentRegistry

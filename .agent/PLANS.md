@@ -12,6 +12,8 @@ El plan describe comportamiento comprobable. No basta con enumerar clases, módu
 
 El plan es un documento vivo. Quien lo ejecute debe mantener actualizadas las secciones `Progress`, `Surprises & Discoveries`, `Decision Log` y `Outcomes & Retrospective`. Cada pausa debe dejar el documento listo para reanudar el trabajo sin reconstruir lo ocurrido desde el chat.
 
+Un ExecPlan describe el estado presente y lo que falta; no es una bitácora. El historial vive en Git. Véase «Tamaño y vigencia».
+
 Las rutas se escriben relativas a la raíz del repositorio. Los comandos incluyen su directorio de ejecución. Las referencias a símbolos nombran el módulo y el símbolo. Cuando se agrega una dependencia, el plan explica para qué se necesita.
 
 El trabajo avanza de un hito al siguiente mientras no exista un checkpoint humano definido en `AGENTS.md`, una entrada indispensable ausente o un bloqueo real. Las decisiones rutinarias de implementación se registran y se resuelven dentro del plan.
@@ -75,13 +77,39 @@ Define dependencias, protocolos, modelos y firmas que deben existir al terminar.
 
 ## Reglas de mantenimiento
 
-Al modificar un ExecPlan se debe actualizar también `Progress` y, cuando corresponda, el registro de decisiones y descubrimientos. Un cambio de dirección debe explicar por qué se tomó. Al final del documento se agrega una nota fechada que resuma cada revisión sustancial del propio plan.
+Al modificar un ExecPlan se debe actualizar también `Progress` y, cuando corresponda, el registro de decisiones y descubrimientos. Un cambio de dirección debe explicar por qué se tomó.
 
 Los hitos pueden incluir trabajo exploratorio o un prototipo cuando reduzcan una incertidumbre técnica. Ese trabajo debe tener una forma clara de ejecución, un criterio para conservarlo o descartarlo y una conclusión registrada.
 
 Las pruebas se colocan cerca de la capacidad que justifican. Se priorizan transiciones de estado, contratos, reanudación, escrituras seguras e integraciones externas; no se crean pruebas que solo repitan literalmente la implementación.
 
-El ExecPlan del primer motor, ya completado, es
-[`execplans/motor_produccion.md`](./execplans/motor_produccion.md). El ExecPlan
-activo para la evolución comercial es
-[`execplans/automatizacion_comercial.md`](./execplans/automatizacion_comercial.md).
+## Tamaño y vigencia
+
+Un ExecPlan se reescribe, no se alarga. Cada edición sustituye el texto que dejó
+de ser cierto en lugar de agregar un párrafo debajo. Reglas:
+
+- `Progress` contiene lo pendiente y lo terminado del hito en curso. Al cerrar un
+  hito, sus entradas se reducen a una sola línea con fecha y resultado.
+- `Surprises & Discoveries` y `Decision Log` conservan únicamente lo que sigue
+  condicionando trabajo pendiente. Una decisión sustituida se elimina. Una
+  decisión que ya es una regla permanente del sistema se traslada a
+  `AGENTS.md` o a `arquitectura/` y se borra del plan.
+- `Outcomes & Retrospective` es un solo resumen vigente; se reescribe en cada
+  cierre de hito.
+- No se agregan notas de revisión, bitácoras de sesión, relatos de pilotos ni
+  conteos de pruebas históricos. `git log` y `git show` son el historial.
+- Un plan activo no supera 300 líneas. Si las necesita, el trabajo se divide en
+  otro plan.
+- Al completarse, el plan se reduce a un acta de cierre de 60 líneas como máximo:
+  qué entregó, dónde quedó documentado de forma permanente, qué quedó fuera y el
+  commit donde puede consultarse la versión íntegra.
+
+## Planes
+
+- [`execplans/motor_produccion.md`](./execplans/motor_produccion.md) — cerrado.
+- [`execplans/automatizacion_comercial.md`](./execplans/automatizacion_comercial.md)
+  — cerrado.
+- [`execplans/auditoria_escalabilidad_cero_toques.md`](./execplans/auditoria_escalabilidad_cero_toques.md)
+  — activo.
+- [`execplans/adquisicion_fuentes.md`](./execplans/adquisicion_fuentes.md) —
+  planificado.

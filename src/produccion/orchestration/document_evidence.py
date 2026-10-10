@@ -6,7 +6,9 @@ from produccion.agents.contracts import ResearchOutput
 from produccion.domain.document_evidence import DocumentEvidence
 from produccion.domain.models import ArtifactRecord
 from produccion.orchestration.departments import read_input
-from produccion.storage.authorization import require_human_approval
+from produccion.orchestration.document_selection import latest_registered_document
+from produccion.orchestration.evidence_budget import fit_input_budget, source_facts
+from produccion.storage.authorization import require_brief_authorization
 from produccion.storage.document_records import register_document
 from produccion.storage.document_snapshots import read_verified, snapshot
 from produccion.storage.project_store import digest
@@ -21,17 +23,16 @@ class SourceEvidenceFailure(ValueError):
         )
         super().__init__(detail)
 
-
 def safe_failure(source, error):
     reason = str(error)
     if not reason.startswith(("SOURCE_", "PDF_", "HTML_")):
         reason = "SOURCE_PROCESSING_FAILED"
     return {"source_id": source.source_id, "url": str(source.url), "reason": reason}
 
-
 def evidence_id(state):
-    return f"fuentes_{state.active_brief_id}"
-
+    base = f"fuentes_{state.active_brief_id}"
+    found = [key for key in state.artifacts if key == base or key.startswith(base + "_v")]
+    return max(found, key=lambda key: state.artifacts[key].version) if found else base
 
 def load_evidence(state, *, approved=True):
     key = evidence_id(state)
@@ -59,7 +60,7 @@ def load_evidence(state, *, approved=True):
 
 def prepare_evidence(store, state, fetcher=None, *, approved=True):
     if approved:
-        require_human_approval(state, state.active_brief_id, "brief")
+        require_brief_authorization(state, state.active_brief_id)
     if load_evidence(state, approved=approved):
         return state
     brief = read_input(state, state.active_brief_id, approved=approved)
@@ -69,7 +70,11 @@ def prepare_evidence(store, state, fetcher=None, *, approved=True):
     candidate, collected, failures = state.model_copy(deep=True), [], []
     for source in sources:
         try:
-            document, metadata = snapshot(state.root, brief.sha256, source, fetcher)
+            existing = latest_registered_document(state, source)
+            facts = source_facts(brief.content, source.source_id)
+            document, metadata = existing or snapshot(
+                state.root, brief.sha256, source, fetcher, facts=facts
+            )
         except (ValueError, OSError) as error:
             failures.append(safe_failure(source, error))
             continue
@@ -82,10 +87,8 @@ def prepare_evidence(store, state, fetcher=None, *, approved=True):
         project_id=str(state.project_id),
         brief_id=state.active_brief_id,
         brief_sha256=brief.sha256,
-        sources=collected,
+        sources=fit_input_budget(collected),
     )
-    if sum(f.size for s in collected for f in s.files if f.kind != "original") > 12_000_000:
-        raise ValueError("SOURCE_INPUT_LIMIT")
     key, content = evidence_id(state), evidence.model_dump_json(indent=2) + "\n"
     path = f"01_investigacion/{key}.json"
     candidate.artifacts[key] = ArtifactRecord(
@@ -98,6 +101,29 @@ def prepare_evidence(store, state, fetcher=None, *, approved=True):
     return store.save(candidate, state.revision, generated_files={path: content})
 
 
+def replace_evidence_source(state, document):
+    ref = load_evidence(state)
+    if ref is None:
+        return {}
+    evidence = DocumentEvidence.model_validate_json(ref.content)
+    current = next((s for s in evidence.sources if s.source_id == document.source_id), None)
+    if current is None or current.url != document.url:
+        raise ValueError("SOURCE_LIST_MISMATCH")
+    old_hash = next(f.sha256 for f in current.files if f.kind == "original")
+    new_hash = next(f.sha256 for f in document.files if f.kind == "original")
+    if old_hash == new_hash:
+        return {}
+    evidence.sources[evidence.sources.index(current)] = document
+    evidence.sources = fit_input_budget(evidence.sources)
+    version = ref.version + 1
+    key = f"fuentes_{state.active_brief_id}_v{version:03d}"
+    content = evidence.model_dump_json(indent=2) + "\n"
+    path = f"01_investigacion/{key}.json"
+    state.artifacts[key] = ArtifactRecord(
+        path=path, sha256=digest(content.encode()), kind="document_evidence",
+        producer="coordinador_investigacion", status="produced", version=version,
+    )
+    return {path: content}
 def evidence_artifact_ids(state):
     ref = load_evidence(state)
     if not ref:

@@ -9,11 +9,6 @@ from produccion.orchestration.thumbnail_reuse import original_from_receipt
 def produce_asset(spec, mode, generator, state, services):
     route = spec["route"]
     details = {"route": route, "simulated": mode == "simulada"}
-    if mode == "simulada":
-        data = card("Recurso local de prueba " + str(spec.get("round", 0)), simulated=True)
-        if route in ("thumbnail", "thumbnail_recomposition"):
-            data = thumbnail(data, spec["copy"])
-        return data, data, {**details, "model": "SIMULACION", "locator": "SIMULACION"}
     if route == "thumbnail_recomposition":
         source, parent = original_from_receipt(state, spec["source_receipt"])
         output = thumbnail(
@@ -26,11 +21,20 @@ def produce_asset(spec, mode, generator, state, services):
         )
         return output, source, {
             **details,
-            "renderer": "thumbnail-compositor-v2",
+            "renderer": "thumbnail-compositor-v3",
             "source_receipt": spec["source_receipt"],
             "source_sha256": parent["source_sha256"],
             "locator": "Recomposición local del original recibido",
         }
+    if mode == "simulada":
+        data = card("Recurso local de prueba " + str(spec.get("round", 0)), simulated=True)
+        if route in ("thumbnail", "thumbnail_recomposition"):
+            # La ronda queda al pie, fuera del copy, para que cada intento simulado difiera.
+            marked = card(
+                "Recurso local de prueba", source=f"Ronda {spec.get('round', 0)}", simulated=True
+            )
+            data = thumbnail(marked, spec["copy"])
+        return data, data, {**details, "model": "SIMULACION", "locator": "SIMULACION"}
     if route == "source_only":
         from produccion.orchestration.document_evidence import original_for
 

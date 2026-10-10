@@ -77,6 +77,34 @@ Gráficas, mapas, comparaciones, números, líneas de tiempo o diagramas sencill
 
 Una idea por visual.
 
+### 1.1. La evidencia real es obligatoria
+
+Todo dato, cifra, cita o afirmación material debe partir de evidencia real tomada
+de la fuente exacta aprobada. Nunca sustituirla con una escena generada, una cifra
+inventada ni una fuente aproximada.
+
+Inspeccionar la fuente antes de elegir la presentación. Usar `Evidencia real` con
+adquisición `source_only` cuando el original contiene una gráfica, tabla, diagrama
+u otra pieza visual ya diseñada que puede renderizarse y recortarse para ocupar
+bien el lienzo 16:9, conservando título, categorías, cifras y contexto legibles.
+La pieza visual debe contener por sí misma el `Dato exacto` del recurso.
+
+Una portada, título, lista de autores, encabezado institucional, identificación de
+un expediente o pasaje de prosa no califican como pieza visual, aunque prueben la
+fuente o puedan ampliarse hasta ser legibles. Si comprender el dato exige leer
+oraciones del documento, usar `Visual explicativo` con esa evidencia real.
+
+Si el dato aparece únicamente en prosa, un resumen, una lista o una página cuyo
+screenshot queda ilegible, mal encuadrado o visualmente pobre, la evidencia real
+sigue siendo obligatoria como base factual. En ese caso diseñar un `Visual
+explicativo` y construirlo localmente con los datos literales verificados de esa
+evidencia; mostrar `Fuente:` con su URL o referencia de origen. La composición es
+determinística y no se presenta como captura ni réplica del documento.
+
+Una página de texto reducida, un párrafo académico, una tabla minúscula o una
+captura con demasiado espacio irrelevante no son entregas válidas. Evitar encadenar
+capturas cuando un visual explicativo conserva mejor los datos y su procedencia.
+
 Se construirán mediante composición determinística, no mediante un modelo de
 imagen. Todo texto y dato debe venir literalmente del plan y, cuando corresponda,
 de su fuente aprobada.
@@ -90,6 +118,11 @@ separadores de miles; no convertir unidades ni calcular cifras nuevas. Si el bri
 no contiene el dato literal, elegir una placa conceptual sin cifras. Otros mapas,
 diagramas o composiciones requieren un renderer adicional y quedan bloqueados;
 no sustituirlos por una escena generada. En narrativa/evidencia usar receta nula.
+Límites de longitud de la receta, contados en caracteres: `title` 90, `body` 280,
+`unit` 24, `label` 36, `display` 24 y `source_excerpt` 400. Todo texto debe caber
+completo: nunca cortar una palabra ni dejar caracteres sueltos para ajustarse. Si
+una etiqueta no cabe, redactarla más corta con palabras completas que conserven
+el sentido de la fuente (por ejemplo, «Novatos y de menor habilidad»).
 Cuando exista `exact_fact`, copiarlo como subcadena literal, respetando mayúsculas,
 signos y puntuación, de una sola afirmación del brief ligada a `required_source`.
 En barras, cada `source_excerpt`, `display` y `unit` también debe aparecer
