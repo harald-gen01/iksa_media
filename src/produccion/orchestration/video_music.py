@@ -7,6 +7,7 @@ from produccion.domain.layout import contained_path
 from produccion.domain.models import ArtifactRecord, TaskRecord
 from produccion.domain.video_assembly import (
     MUSIC_BELOW_VOICE,
+    MUSIC_FADE_IN,
     MUSIC_FADE_OUT,
     RENDERER,
     AssemblyManifest,
@@ -44,7 +45,7 @@ def mix_music(projects, renderer, root):
         input_sha = fingerprint(
             {
                 "renderer": RENDERER, "base": base.output_sha256, "below": MUSIC_BELOW_VOICE,
-                "fade": MUSIC_FADE_OUT, "tracks": pairs,
+                "fade": MUSIC_FADE_OUT, "fade_in": MUSIC_FADE_IN, "tracks": pairs,
             }
         )
         _, previous = latest_manifest(state, MANIFEST_KIND)

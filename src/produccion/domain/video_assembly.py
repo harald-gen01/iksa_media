@@ -8,10 +8,11 @@ from produccion.domain.models import Digest, Record, Text
 
 FPS = 30
 RENDERER = "video-base-v1"
-ZOOM = 0.06
+ZOOM = 0.12
 # La música queda a esta distancia de sonoridad (LU) por debajo de la voz.
 MUSIC_BELOW_VOICE = 20.0
-MUSIC_FADE_IN, MUSIC_FADE_OUT = 0.3, 1.5
+# La pista siguiente entra durante MUSIC_FADE_IN mientras la anterior termina de salir.
+MUSIC_FADE_IN, MUSIC_FADE_OUT = 2.0, 5.0
 Motion = Literal["static", "zoom_in", "zoom_out"]
 
 

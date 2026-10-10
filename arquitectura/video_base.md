@@ -26,7 +26,7 @@ Cada corte de audio muestra el visual que el plan le asigna, durante exactamente
 la duración de ese corte. Los cambios entre visuales son por corte directo.
 
 - Visual explicativo o evidencia real: imagen fija, sin movimiento.
-- Escena realista: Ken Burns centrado de 6 % a lo largo del corte.
+- Escena realista: Ken Burns centrado de 12 % a lo largo del corte.
 - Una escena que cubre varios cortes empieza con acercamiento y alterna:
   acercamiento, alejamiento, acercamiento.
 - Una escena de un solo corte usa el movimiento contrario al de la escena
@@ -41,8 +41,10 @@ El motor no descarga ni elige música. El usuario guarda una pista por escena co
 el nombre que indica la guía (`07_musica/escena_001_pista.mp3`, …) y vuelve a
 ejecutar `video ensamblar`. La mezcla tarda segundos porque reutiliza la imagen.
 
-- La pista se repite si es más corta que su escena y termina con un
-  desvanecimiento de 1.5 segundos.
+- La pista se repite si es más corta que su escena. Entra subiendo durante 2
+  segundos y sale bajando durante 5.
+- Entre dos escenas con pista hay fundido cruzado: la que sale se prolonga 2
+  segundos dentro de la escena siguiente, mientras la nueva entra.
 - Cada pista se nivela por sonoridad: queda 20 LU por debajo de la voz, venga
   grabada fuerte o suave. Nunca se amplifica.
 - La voz conserva su nivel. Una escena sin archivo queda sin música.

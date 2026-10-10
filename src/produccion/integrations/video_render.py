@@ -88,13 +88,17 @@ class VideoRenderer:
         return float(values[-1])
 
     def mix(self, base, tracks, destination):
-        """Mezcla bajo la voz una pista por escena: se repite si es corta y cierra con fade.
+        """Mezcla bajo la voz una pista por escena: se repite si es corta y se funde.
 
         Cada elemento es (escena, archivo, ganancia en dB); la ganancia nivela la pista.
+        Si la escena siguiente también trae pista, la actual se prolonga MUSIC_FADE_IN
+        para terminar de salir mientras la otra entra.
         """
         inputs, filters, labels = ["-i", str(base)], [], ["[0:a]"]
         for index, (scene, track, gain) in enumerate(tracks, 1):
-            length = scene.end_seconds - scene.start_seconds
+            following = tracks[index][0] if index < len(tracks) else None
+            joined = following and abs(following.start_seconds - scene.end_seconds) < 0.05
+            length = scene.end_seconds - scene.start_seconds + (MUSIC_FADE_IN if joined else 0)
             fade = min(MUSIC_FADE_OUT, length / 2)
             delay = round(scene.start_seconds * 1000)
             inputs += ["-stream_loop", "-1", "-i", str(track)]
