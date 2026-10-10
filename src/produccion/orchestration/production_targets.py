@@ -4,6 +4,7 @@ import json
 
 from produccion.domain.production_review import ProductionReviewInput, ReviewMedia
 from produccion.orchestration.production_evidence import source_media
+from produccion.orchestration.visual_inheritance import prompt_key, review_plan
 from produccion.storage.authorization import artifact_document
 
 TEXT_FIELDS = {
@@ -74,7 +75,7 @@ def review_targets(state):
         assets = artifact_document(state, state.active_visual_assets_id)
         plan = artifact_document(state, state.active_visual_plan_id)["output"]
         for resource in assets["resources"]:
-            key = f"prompt_{assets['plan_id']}_{resource['visual_id']}"
+            key = prompt_key(state, assets["plan_id"], resource)
             if key in state.artifacts and prompt_review_required(resource):
                 targets[key] = ProductionReviewInput(
                     target_id=key,
@@ -106,7 +107,7 @@ def review_targets(state):
                     kind="image",
                     material=json.dumps(
                         {
-                            "plan": plan,
+                            "plan": review_plan(state, assets, plan, key),
                             "resource": public_resource,
                         },
                         ensure_ascii=False,

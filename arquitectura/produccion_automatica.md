@@ -30,6 +30,12 @@ del usuario; no se llama a Gemini Flow ni se edita o publica por su cuenta.
 - Al corregir, Visual Producer recibe en `previous_plan` su plan vigente y
   devuelve el plan completo, cambiando solo los recursos que el diagnóstico
   señala. El plan corregido registra `previous_plan_id` en su procedencia.
+- Un recurso cuyo visual no cambió entre versiones del plan hereda archivo, recibo
+  y verificación del manifiesto anterior, y su prompt conserva la misma clave por
+  contenido; no se vuelve a generar ni a revisar. Un recurso rechazado nunca se
+  hereda. El revisor de una imagen recibe solo su recurso del plan, no el plan
+  completo. Los planes producidos antes de esta regla conservan sus claves y
+  revisiones originales.
 - `OPENAI_MODEL_IMAGE_GENERATOR` fija el modelo de imágenes compatible con Images
   API y salida PNG. Generación narrativa y fondo de miniatura reservan una imagen
   antes de llamar, sin reintentos automáticos del SDK. Solo los prompts generativos

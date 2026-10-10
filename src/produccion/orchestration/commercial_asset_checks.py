@@ -4,6 +4,7 @@ from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
 from produccion.domain.visual_assets import VisualAssets
 from produccion.orchestration.production_targets import prompt_review_required, review_targets
+from produccion.orchestration.visual_inheritance import prompt_key
 from produccion.storage.authorization import artifact_document
 from produccion.storage.consumption_documents import load_ledger
 from produccion.storage.execution_profiles import load_profile
@@ -18,7 +19,7 @@ def check_commercial_assets(state):
         raise ValueError("Los recursos pertenecen a otro hash del plan.")
     for resource in assets.resources:
         key = resource.visual_id
-        prompt = f"prompt_{assets.plan_id}_{key}"
+        prompt = prompt_key(state, assets.plan_id, resource.model_dump())
         prompt_missing = prompt not in state.artifacts or (
             prompt_review_required(resource.model_dump()) and prompt not in targets
         )
@@ -37,10 +38,14 @@ def check_commercial_assets(state):
             or document["details"]["route"] != resource.acquisition
         ):
             raise ValueError("La procedencia binaria no coincide con la ruta del recurso.")
-        if (document["output_sha256"], document["specification"]["plan_sha256"]) != (
-            resource.receipt.sha256,
-            assets.plan_sha256,
-        ) or document["specification"]["target_id"] != key:
+        spec = document["specification"]
+        # Un recurso heredado conserva el recibo del plan en que se produjo, con su mismo visual.
+        same_visual = spec.get("visual_sha256") == fingerprint(visual)
+        if (
+            document["output_sha256"] != resource.receipt.sha256
+            or not (same_visual or spec.get("plan_sha256") == assets.plan_sha256)
+            or spec["target_id"] != key
+        ):
             raise ValueError("El recibo visual pertenece a otro recurso o plan.")
         check_binary_origin(state, origin, document)
         checked.append(origin)

@@ -12,6 +12,7 @@ from produccion.domain.visual_assets import VisualAssets, VisualAssetsInput
 from produccion.integrations.recipe_render import validate_plan_recipes
 from produccion.orchestration.audio_inputs import AudioInputs
 from produccion.orchestration.departments import read_input
+from produccion.orchestration.visual_inheritance import inherit
 from produccion.storage.files import file_lock
 from produccion.storage.project_store import ProjectStore
 from produccion.storage.visual_store import VisualStore
@@ -114,7 +115,7 @@ class VisualCoordinator:
             result = self.producer.prepare(
                 data, self.registry.instruction_hash("visual_asset_producer")
             )
-            return self.records.assets(state, result)
+            return self.records.assets(state, inherit(state, result))
 
     def register(self, root, receipt):
         with self.project(root) as state:

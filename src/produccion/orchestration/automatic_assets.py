@@ -3,6 +3,7 @@
 import json
 
 from produccion.domain.automation import AutomationFailure
+from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
 from produccion.domain.visual_assets import VisualReceipt
 from produccion.integrations.renderer_versions import renderer_identity
@@ -14,6 +15,7 @@ from produccion.orchestration.asset_jobs import AssetJobs
 from produccion.orchestration.production_targets import thumbnail_resource_key
 from produccion.orchestration.thumbnail_reuse import reusable
 from produccion.orchestration.visual import VisualCoordinator
+from produccion.orchestration.visual_inheritance import plan_visuals, prompt_key, prompt_value
 from produccion.storage.asset_publication import publish_asset
 from produccion.storage.authorization import artifact_document
 from produccion.storage.files import file_lock
@@ -33,15 +35,10 @@ class AutomaticAssets:
             assets = self.visual.load_assets(state, data)
             files = {}
             for resource in assets.resources:
-                key = f"prompt_{assets.plan_id}_{resource.visual_id}"
+                key = prompt_key(state, assets.plan_id, resource.model_dump())
                 if key in state.artifacts:
                     continue
-                value = {
-                    "prompt": resource.prompt,
-                    "render_spec": resource.render_spec,
-                    "source_url": resource.required_source,
-                    "route": resource.acquisition,
-                }
+                value = prompt_value(resource.model_dump())
                 add_text(
                     state,
                     files,
@@ -92,9 +89,7 @@ class AutomaticAssets:
                 source_url=spec.get("source_url"),
                 prompt=spec.get("prompt"),
                 model=response["details"].get("model"),
-                renderer=spec.get("renderer_version")
-                if route == "deterministic_render"
-                else None,
+                renderer=spec.get("renderer_version") if route == "deterministic_render" else None,
                 registered_by="visual_asset_producer",
                 simulated=mode == "simulada",
             )
@@ -135,6 +130,7 @@ class AutomaticAssets:
             ),
             "route": resource.acquisition,
             "plan_sha256": assets.plan_sha256,
+            "visual_sha256": fingerprint(plan_visuals(state, assets.plan_id)[target_id]),
             "prompt": (
                 resource.prompt + " Correcciones: " + json.dumps(previous, ensure_ascii=False)
             )

@@ -18,6 +18,7 @@ from produccion.orchestration.production_targets import (
 from produccion.orchestration.production_visual_review import register_visual_review
 from produccion.orchestration.renderer_refresh import needs_renderer_refresh, refresh_renderers
 from produccion.orchestration.review_reframing import open_reframing, reframable
+from produccion.orchestration.visual_inheritance import prompt_key
 from produccion.storage.authorization import artifact_document
 from produccion.storage.files import file_lock
 from produccion.storage.production_reviews import current_review, require_review_budget
@@ -75,7 +76,7 @@ class ProductionCoordinator:
             return "refrescar_renderers", "visuales"
         manifest = artifact_document(state, state.active_visual_assets_id)
         for resource in manifest["resources"]:
-            key = f"prompt_{manifest['plan_id']}_{resource['visual_id']}"
+            key = prompt_key(state, manifest["plan_id"], resource)
             if key not in state.artifacts:
                 return "prompts", "visuales"
             if prompt_review_required(resource):
