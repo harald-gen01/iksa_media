@@ -3,6 +3,7 @@
 import json
 
 from produccion.domain.production_review import ProductionReviewInput, ReviewMedia
+from produccion.orchestration.narration import narration
 from produccion.orchestration.production_evidence import source_media
 from produccion.orchestration.visual_inheritance import prompt_key, review_plan
 from produccion.storage.authorization import artifact_document
@@ -68,7 +69,9 @@ def review_targets(state):
                 resource_key=text_review_resource_key(state, role, key),
                 kind="text",
                 material=json.dumps(artifact_document(state, key)["output"], ensure_ascii=False),
-                context=context,
+                context={**context, "cuts": narration(state)}
+                if role == "visual_producer"
+                else context,
                 media=[],
             )
     if state.active_visual_assets_id:
@@ -90,6 +93,7 @@ def review_targets(state):
                 key = resource["visual_id"]
                 ref = state.artifacts[key]
                 originals, evidence = source_media(state, resource)
+                own = next(v["cut_ids"] for v in plan["visuals"] if v["visual_id"] == key)
                 public_resource = {
                     k: v
                     for k, v in resource.items()
@@ -112,7 +116,7 @@ def review_targets(state):
                         },
                         ensure_ascii=False,
                     ),
-                    context={**context, **evidence},
+                    context={**context, **evidence, "cuts": narration(state, own)},
                     media=[
                         ReviewMedia(
                             path=ref.path,

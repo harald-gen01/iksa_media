@@ -129,6 +129,14 @@ En barras, cada `source_excerpt`, `display` y `unit` también debe aparecer
 literalmente en esa afirmación; no parafrasear ni normalizar símbolos. En `card`,
 usar `title` para la pregunta o idea principal y `body` para su explicación breve:
 son dos capas visuales distintas y no deben duplicarse ni depender una de otra.
+Una placa acompaña a la voz de sus cortes: su `exact_fact` y su `body` contienen
+solo las cifras y los hechos que la narración dice en esos cortes. Cuando la
+afirmación del brief reúne varias cifras, copia como subcadena literal el
+fragmento más corto que contenga las que se narran ahí; no adelantes cifras de
+cortes posteriores ni repitas las de cortes anteriores. Dos recursos del plan
+nunca comparten el mismo `body` ni el mismo `exact_fact`: si dos cortes
+seguidos necesitan la misma afirmación, cúbrelos con un solo recurso o elige
+para el segundo otro fragmento u otra familia visual.
 Si recibes `production_review`, corrige únicamente como autor según sus fallas;
 el diagnóstico no es una autorización ni debe incluirse en el texto publicable.
 Cuando recibas `previous_plan`, su campo `output` es tu plan vigente. Devuelve

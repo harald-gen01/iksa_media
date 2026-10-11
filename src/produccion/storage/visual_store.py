@@ -6,6 +6,7 @@ import io
 from produccion.domain.models import ArtifactRecord, TaskRecord
 from produccion.domain.visual_assets import VisualAssets
 from produccion.storage.production_files import add_text
+from produccion.storage.visual_archive import archive, superseded_paths
 
 
 def plan_csv(plan):
@@ -50,6 +51,7 @@ class VisualStore:
 
     def assets(self, state, manifest):
         manifest = VisualAssets.model_validate(manifest.model_dump())
+        renamed = superseded_paths(state, manifest)
         state = state.model_copy(deep=True)
         files = {}
         key = f"visuales_v{state.revision + 1:06d}"
@@ -96,4 +98,7 @@ class VisualStore:
             instruction_sha256=manifest.instruction_sha256,
             executor="local",
         )
-        return self.projects.save(state, state.revision, generated_files=files)
+        saved = self.projects.save(state, state.revision, generated_files=files)
+        # Solo tras registrar el nombre nuevo se retira el archivo del nombre anterior.
+        archive(saved.root, renamed)
+        return saved

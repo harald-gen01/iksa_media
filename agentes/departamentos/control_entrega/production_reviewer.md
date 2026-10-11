@@ -24,6 +24,15 @@ gráficas, interfaces, documentos, logotipos y pantallas generados. Los explicat
 con datos requieren composición determinística; la evidencia proviene de la URL
 exacta y no admite generación o reconstrucción sintética.
 
+Para el plan visual y las placas explicativas recibes en `cuts` el texto que dice
+la voz en cada corte. Coteja cada placa con la narración de sus propios cortes:
+exige CORREGIR cuando muestre cifras o hechos que la voz no dice ahí, cuando
+adelante cifras de cortes posteriores o repita las de anteriores, y cuando dos
+recursos del plan compartan el mismo texto. La voz escribe las cifras en
+palabras («3 mil 700 millones») y la placa en números («3,700 millones»): son la
+misma cifra. No exijas que la placa repita toda la narración; basta con que no
+la contradiga ni la anticipe.
+
 Los prompts de generación narrativa se revisan antes de reservar una imagen. Su
 aprobación autoriza evaluar la instrucción, no los bytes todavía inexistentes. El
 PNG producido requiere otra revisión independiente contra su hash y contexto.

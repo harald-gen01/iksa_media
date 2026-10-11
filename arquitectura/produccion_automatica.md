@@ -55,7 +55,10 @@ del usuario; no se llama a Gemini Flow ni se edita o publica por su cuenta.
 Los textos de plan visual, prompts, conductor, música, packaging y metadata
 reciben revisiones separadas APROBADO/CORREGIR. El diagnóstico vuelve al autor
 original, nunca convierte a Gemini en Writer. Cada imagen se revisa contra sus
-bytes y entradas exactas. El adaptador no envía identidad/modelo del autor.
+bytes y entradas exactas. El adaptador no envía identidad/modelo del autor. El plan
+visual y cada imagen llevan además el texto que dice la voz en sus cortes, para
+que el revisor rechace una placa con cifras que no se narran ahí o con el mismo
+texto que otra.
 La miniatura se evalúa junto con título y propuesta editorial. Tres rechazos de
 una versión de miniatura regresan a Packaging Producer para crear una propuesta
 nueva; no autorizan una cuarta revisión de los mismos bytes. Los demás recursos
