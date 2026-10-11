@@ -68,8 +68,8 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `03_cortes/` | Un archivo de texto por corte y su manifiesto |
 | `04_audio/` | Un archivo de narración por corte |
 | `05_plan_visual/` | Plan maestro en formato humano y legible por máquina |
-| `06_visuales/` | Recursos visuales finales, uno por archivo |
-| `07_musica/` | Guía musical y pistas elegidas por el usuario |
+| `06_visuales/` | Recursos visuales vigentes, uno por archivo. Si una corrección del plan renombra un visual, su archivo anterior pasa a `06_visuales/anteriores/` |
+| `07_musica/` | Guía musical y pistas por escena, aportadas por el usuario o generadas |
 | `08_conductor/intro/` | Tomas de introducción externas a los cortes |
 | `08_conductor/tomas_a_camara/` | Apariciones del conductor dentro del documental |
 | `08_conductor/outro/` | Tomas de salida externas a los cortes |
@@ -121,7 +121,7 @@ escena_002
 escena_003
 ```
 
-El Music Producer no descarga ni selecciona música. El usuario registra la pista elegida, artista, enlace y atribución en el manifiesto musical.
+El Music Producer no descarga, selecciona ni genera música. El usuario registra la pista elegida, artista, enlace y atribución en el manifiesto musical. Las pistas que genera Music Track Producer después de la entrega usan el mismo nombre por escena y dejan su recibo en `10_manifiestos/`.
 
 ### Tomas del conductor
 

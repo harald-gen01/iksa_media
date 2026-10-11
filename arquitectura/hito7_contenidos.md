@@ -36,6 +36,11 @@ busca y elige en la Biblioteca de audio de YouTube. Al recibir el archivo, el
 motor exige enlace y atribución; cuando no sea obligatoria, debe declararse esa
 condición explícitamente en vez de dejar el campo vacío.
 
+Después de la entrega, y solo si se pide `--musica lyria`, Music Track Producer
+genera las pistas instrumentales a partir de esta guía, sin modificarla. Esa ruta
+no cambia el pendiente del paquete ni añade un checkpoint; se describe en
+[video base](video_base.md#música).
+
 ## Empaque y metadatos
 
 Packaging Producer guarda `09_empaque_youtube/empaque_v001.json` y Markdown con

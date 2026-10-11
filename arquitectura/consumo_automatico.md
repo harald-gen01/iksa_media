@@ -36,6 +36,7 @@ instantánea inmutable ligada al proyecto.
   "gemini_calls": 150,
   "elevenlabs_characters": 20000,
   "images": 50,
+  "music_tracks": 16,
   "max_attempts_per_work": 3,
   "max_resource_revisions": 3,
   "provider_terms_accepted": true
@@ -46,6 +47,13 @@ instantánea inmutable ligada al proyecto.
 Son techos acumulados, no consumo esperado ni cuotas que deban agotarse. El
 corredor se bloquea antes de iniciar una operación que exceda cualquiera de ellos;
 no los amplía automáticamente.
+
+`music_tracks` limita las pistas que Music Track Producer genera después de la
+entrega. Cada versión de una escena cuenta una unidad, también las que el
+proveedor respondió sin audio utilizable. Una política que no declara el campo
+no permite generar música. Agotar este límite no bloquea el video: la escena
+queda sin pista y el video base se entrega. Véase
+[video base](video_base.md#música).
 
 `provider_terms_accepted` registra aceptación de las condiciones de los
 proveedores elegidos. La ejecución real les transmite los materiales necesarios

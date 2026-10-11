@@ -48,6 +48,15 @@ flowchart TD
 
     subgraph MUSICAL["Departamento Musical"]
         MP["Music Producer<br/>Mapa y guía musical por escenas"]
+        CM["Coordinador Musical"]
+        MT["Music Track Producer<br/>Pista instrumental por escena"]
+        CM --> MT
+    end
+
+    subgraph POST["Departamento de Postproducción"]
+        CP["Coordinador de Postproducción"]
+        VAS["Video Assembler<br/>Video base y mezcla"]
+        CP --> VAS
     end
 
     subgraph YOUTUBE["Departamento de YouTube"]
@@ -114,7 +123,10 @@ flowchart TD
     PR -->|"CORREGIR; máximo 3 rechazos"| AFIX["Autor original corrige; conserva versiones"]
     AFIX --> PR
     PR -->|"entregas revisadas"| PV
-    PK --> IM["Tú: edición en iMovie"]
+    PK -->|"video base, siempre"| CP
+    PK -->|"solo con --musica lyria"| CM
+    MT -->|"pistas"| CP
+    CP --> IM["Tú: edición en iMovie"]
     IM --> YT["Tú: publicación en YouTube"]
 ```
 
@@ -134,6 +146,12 @@ miniatura y metadatos. El fondo de miniatura usa el generador configurado; el co
 se compone localmente y Gemini revisa el PNG. Tres rechazos de una versión vuelven
 a Packaging Producer para una propuesta nueva, no a una cuarta revisión de los
 mismos bytes.
+
+Después de `READY_FOR_EDIT` el orquestador es el comando `producir` o
+`video ensamblar`: pide el video base a Postproducción, las pistas al Coordinador
+Musical solo con `--musica lyria`, y la mezcla de nuevo a Postproducción. Los
+coordinadores no se llaman entre sí y la música nunca modifica el paquete
+entregado. Véase [video base](video_base.md).
 
 El Orchestrator general controla el estado durante todo el recorrido. Los coordinadores administran únicamente su departamento y los especialistas ejecutan una sola función. La edición en iMovie y la publicación en YouTube permanecen bajo control del usuario.
 

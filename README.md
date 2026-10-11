@@ -5,7 +5,8 @@ Motor local que lleva un video de YouTube desde una idea hasta un paquete
 visuales, textos del conductor, guía musical, título, miniatura y metadatos. El
 recorrido comercial no pide aprobaciones humanas por video. La edición en iMovie
 y la publicación en YouTube quedan en manos del usuario; los videos del conductor
-y las pistas musicales son aportes humanos posteriores.
+y las pistas musicales son aportes humanos posteriores, salvo que se pida
+generarlas con `--musica lyria`.
 
 ## Producir un video desde una idea
 
@@ -36,7 +37,9 @@ uv run produccion producir --reanudar /ruta/absoluta/del/video
 
 Al llegar a `READY_FOR_EDIT` también ensambla `video_final/video_base_vNNN.mp4`,
 con la narración y los visuales, y una guía de escenas para añadir música; véase
-[video base](arquitectura/video_base.md). `--sin-video` lo omite.
+[video base](arquitectura/video_base.md). `--sin-video` lo omite. `--musica`
+elige entre `ninguna` (predeterminado), `propia` y `lyria`; con las dos últimas
+entrega además `video_musica_vNNN.mp4`.
 
 Código de salida: `0` terminado o en curso, `2` bloqueado, `1` error local.
 `--contexto` sustituye la audiencia por defecto para un video, `--ejecucion

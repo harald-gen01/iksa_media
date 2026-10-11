@@ -18,7 +18,9 @@ from produccion.domain.hito7 import (
     ProductionInput,
 )
 from produccion.domain.models import Record
+from produccion.domain.music_generation import MusicReceipt, MusicTrackInput
 from produccion.domain.production_review import ProductionReview, ProductionReviewInput
+from produccion.domain.video_assembly import AssemblyManifest
 from produccion.domain.visual import VisualInput, VisualPlan
 from produccion.domain.visual_assets import VisualAssets, VisualAssetsInput
 
@@ -68,7 +70,15 @@ def catalog() -> list[AgentSpec]:
             ("visual_asset_producer", VisualAssetsInput, VisualAssets, 8),
         ],
         "contenido_humano": [("host_segments_writer", ProductionInput, HostOutput, 7)],
-        "musical": [("music_producer", ProductionInput, MusicOutput, 7)],
+        "musical": [
+            ("coordinador_musical", c.WorkInput, c.CoordinationOutput, 13),
+            ("music_producer", ProductionInput, MusicOutput, 7),
+            ("music_track_producer", MusicTrackInput, MusicReceipt, 13),
+        ],
+        "postproduccion": [
+            ("coordinador_postproduccion", c.WorkInput, c.CoordinationOutput, 13),
+            ("video_assembler", c.WorkInput, AssemblyManifest, 13),
+        ],
         "youtube": [
             ("packaging_producer", PackagingInput, PackagingOutput, 7),
             ("metadata_producer", MetadataInput, MetadataOutput, 7),
@@ -119,7 +129,8 @@ def catalog() -> list[AgentSpec]:
                     if agent_id.startswith("coordinador_")
                     or department == "audio"
                     or (department == "control_entrega" and agent_id != "production_reviewer")
-                    or agent_id == "visual_asset_producer"
+                    or department == "postproduccion"
+                    or agent_id in ("visual_asset_producer", "music_track_producer")
                     else "model",
                 )
             )

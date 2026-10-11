@@ -5,6 +5,7 @@ import os
 from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
 from produccion.domain.models import ArtifactRecord, TaskRecord
+from produccion.domain.music_generation import RECEIPT_KIND
 from produccion.domain.video_assembly import (
     MUSIC_BELOW_VOICE,
     MUSIC_FADE_IN,
@@ -15,6 +16,7 @@ from produccion.domain.video_assembly import (
     MusicTrack,
 )
 from produccion.orchestration.video_assembly import latest_manifest
+from produccion.storage.authorization import artifact_document
 from produccion.storage.files import file_lock, sync_directory
 from produccion.storage.production_files import add_text
 
@@ -23,6 +25,15 @@ KIND, MANIFEST_KIND = "music_video", "music_mix_manifest"
 
 def track_path(scene):
     return f"07_musica/{scene.scene_id}_pista.mp3"
+
+
+def generated_hashes(state):
+    """Hashes de las pistas con recibo de Music Track Producer."""
+    return {
+        artifact_document(state, key)["sha256"]
+        for key, ref in state.artifacts.items()
+        if ref.kind == RECEIPT_KIND
+    }
 
 
 def mix_music(projects, renderer, root):
@@ -60,12 +71,13 @@ def mix_music(projects, renderer, root):
         # Nivelar: toda pista queda a la misma distancia bajo la voz; nunca se amplifica.
         video = contained_path(state.root, base.output_path)
         voice = renderer.loudness(video)
-        tracks, leveled = [], []
+        tracks, leveled, generated = [], [], generated_hashes(state)
         for (scene, path), sha in zip(present, hashes, strict=True):
             loudness = renderer.loudness(path)
             gain = min(0.0, voice - MUSIC_BELOW_VOICE - loudness)
             tracks.append(MusicTrack(scene_id=scene.scene_id, path=track_path(scene), sha256=sha,
-                                     loudness_lufs=loudness, gain_db=round(gain, 2)))
+                                     loudness_lufs=loudness, gain_db=round(gain, 2),
+                                     origin="generada" if sha in generated else "aportada"))
             leveled.append((scene, path, gain))
         staged = target.with_suffix(".tmp.mp4")
         renderer.mix(video, leveled, staged)

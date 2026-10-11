@@ -16,6 +16,7 @@ EXPECTED = {
     "gemini_calls": 150,
     "elevenlabs_characters": 20000,
     "images": 50,
+    "music_tracks": 16,
     "max_attempts_per_work": 3,
     "max_resource_revisions": 3,
     "provider_terms_accepted": True,

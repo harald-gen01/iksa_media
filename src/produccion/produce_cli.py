@@ -36,6 +36,10 @@ def configure(
     contacto: Annotated[
         str | None, typer.Option("--contacto", help="Correo declarado al descargar fuentes.")
     ] = None,
+    musica: Annotated[str, typer.Option("--musica", help="ninguna, propia o lyria.")] = "ninguna",
+    biblioteca: Annotated[
+        Path | None, typer.Option("--biblioteca", help="Carpeta de la biblioteca de audio.")
+    ] = None,
 ) -> None:
     """Guarda la configuración inicial reusable; no almacena credenciales."""
     with user_errors():
@@ -46,6 +50,8 @@ def configure(
                 audience_context=contexto,
                 execution=ejecucion,
                 contact_email=contacto,
+                music=musica,
+                audio_library=biblioteca.expanduser().resolve() if biblioteca else None,
             )
         )
         typer.echo(defaults.model_dump_json(indent=2))
@@ -59,6 +65,9 @@ def produce(
     contexto: Annotated[str | None, typer.Option("--contexto")] = None,
     ejecucion: Annotated[str | None, typer.Option("--ejecucion")] = None,
     sin_video: Annotated[bool, typer.Option("--sin-video", help="No ensamblar el MP4.")] = False,
+    musica: Annotated[
+        str | None, typer.Option("--musica", help="ninguna, propia o lyria.")
+    ] = None,
     as_json: Annotated[bool, typer.Option("--json")] = False,
 ) -> None:
     """Crea el proyecto desde una idea y avanza hasta READY_FOR_EDIT o un bloqueo."""
@@ -91,14 +100,20 @@ def produce(
                 engine, defaults, entry, title, pin_profile=pin if execution == "real" else None
             )
         state = run_until_done(runner, root, execution, defaults.max_actions, payload)
-        video = None
+        video = music_video = None
+        notes = []
         if state.stage.value == "READY_FOR_EDIT" and not sin_video:
-            # Ensamblado local, sin APIs; si hay pistas en 07_musica entrega la versión con música.
-            state, base, music = assemble_video(state.root)
-            video = str(state.root / (music or base).output_path)
+            # El video base no usa APIs; la música se añade después de la entrega y aparte.
+            state, base, music, notes = assemble_video(
+                state.root, musica or defaults.music, library=defaults.audio_library
+            )
+            video = str(state.root / base.output_path)
+            music_video = str(state.root / music.output_path) if music else None
         summary = {
             "ruta": str(state.root),
             "video": video,
+            "video_con_musica": music_video,
+            "musica": "; ".join(notes) or None,
             "etapa": state.stage.value,
             "estado": state.automation.status,
             "bloqueo": state.automation.block.code if state.automation.block else None,

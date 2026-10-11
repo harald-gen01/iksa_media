@@ -9,7 +9,9 @@ from pydantic import Field, model_validator
 from produccion.domain.models import Digest, Record, Text, utc_now
 
 Provider = Literal["openai", "gemini", "elevenlabs"]
-Resource = Literal["openai_calls", "gemini_calls", "elevenlabs_characters", "images"]
+Resource = Literal[
+    "openai_calls", "gemini_calls", "elevenlabs_characters", "images", "music_tracks"
+]
 
 
 class ConsumptionLimits(Record):
@@ -18,6 +20,8 @@ class ConsumptionLimits(Record):
     gemini_calls: int = Field(ge=0)
     elevenlabs_characters: int = Field(ge=0)
     images: int = Field(ge=0)
+    # Pistas generadas por Music Track Producer; una política que no las declara no las permite.
+    music_tracks: int = Field(default=0, ge=0)
     max_attempts_per_work: int = Field(ge=1, le=10)
     max_resource_revisions: int = Field(ge=0, le=10)
     provider_terms_accepted: Literal[True]

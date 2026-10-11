@@ -10,7 +10,7 @@ FPS = 30
 RENDERER = "video-base-v1"
 ZOOM = 0.12
 # La música queda a esta distancia de sonoridad (LU) por debajo de la voz.
-MUSIC_BELOW_VOICE = 20.0
+MUSIC_BELOW_VOICE = 17.0
 # La pista siguiente entra durante MUSIC_FADE_IN mientras la anterior termina de salir.
 MUSIC_FADE_IN, MUSIC_FADE_OUT = 2.0, 5.0
 Motion = Literal["static", "zoom_in", "zoom_out"]
@@ -121,6 +121,8 @@ class MusicTrack(Record):
     sha256: Digest
     loudness_lufs: float
     gain_db: float
+    # «aportada»: la colocó el usuario y responde por sus derechos; «generada»: tiene recibo.
+    origin: Literal["aportada", "generada"] = "aportada"
 
 
 class MusicMixManifest(Record):

@@ -13,7 +13,9 @@ from produccion.agents.contracts import IdeaInput
 from produccion.config import system_root
 from produccion.default_consumption import ensure_canonical_policy
 from produccion.domain.models import ProjectState, Record, Text
+from produccion.domain.music_generation import MusicMode
 from produccion.domain.workflow_mode import WorkflowMode
+from produccion.orchestration.music_library import library_root
 from produccion.storage.channel_store import ChannelStore
 from produccion.storage.files import atomic_write
 
@@ -30,6 +32,8 @@ class ProductionDefaults(Record):
     execution: Literal["real", "simulada"] = "real"
     max_actions: int = Field(default=1000, ge=1, le=1000)
     contact_email: str | None = Field(default=None, pattern=r"^[^@\s]+@[^@\s]+$")
+    music: MusicMode = "ninguna"
+    audio_library: Path | None = None
 
 
 def load_defaults(path=None):
@@ -45,6 +49,8 @@ def save_defaults(defaults, path=None):
         raise ValueError("La carpeta de proyectos no existe.")
     if root == system_root() or system_root() in root.parents:
         raise ValueError("Los proyectos de video no pueden vivir dentro del repositorio del motor.")
+    if defaults.audio_library is not None:
+        library_root(defaults.audio_library)
     ChannelStore().load(defaults.channel_profile)
     atomic_write(Path(path or system_root() / CONFIG), defaults.model_dump_json(indent=2).encode())
     return defaults

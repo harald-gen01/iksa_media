@@ -40,7 +40,7 @@ def setup(tmp_path):
 
 def test_catalog_instructions_and_strict_output_schemas():
     registry = AgentRegistry(system_root())
-    assert len(registry.specs) == 21
+    assert len(registry.specs) == 25
     files = {
         p.relative_to(system_root()).as_posix()
         for p in (system_root() / "agentes").rglob("*.md")

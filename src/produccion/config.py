@@ -26,6 +26,7 @@ MODEL_SETTING_FIELDS = {
     "openai_model_image_generator",
     "elevenlabs_model_id",
     "production_review_model",
+    "gemini_model_music",
 }
 
 
@@ -54,6 +55,7 @@ class Settings(BaseModel):
     elevenlabs_voice_id: str | None = None
     elevenlabs_model_id: str | None = None
     production_review_model: str | None = None
+    gemini_model_music: str | None = None
 
     @classmethod
     def load(cls, root: Path, environ: Mapping[str, str] | None = None) -> "Settings":

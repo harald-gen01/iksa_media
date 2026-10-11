@@ -113,3 +113,5 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
   — activo.
 - [`execplans/adquisicion_fuentes.md`](./execplans/adquisicion_fuentes.md) —
   planificado.
+- [`execplans/musica_generada.md`](./execplans/musica_generada.md) —
+  activo.

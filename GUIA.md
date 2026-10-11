@@ -19,6 +19,7 @@ arma el MP4. Al final imprime la ruta, la etapa y, si se detuvo, el motivo.
 | `--contexto 'Audiencia y tratamiento'` | Cambiar la audiencia solo en este video |
 | `--ejecucion simulada` | Ensayar sin gastar APIs |
 | `--sin-video` | Entregar el paquete sin armar el MP4 |
+| `--musica lyria` | Generar las pistas y entregar también el video con música |
 | `--json` | Imprimir el resumen final como JSON |
 
 ## Continuar un video que se detuvo
@@ -29,7 +30,29 @@ uv run produccion producir --reanudar /ruta/del/video
 
 No repite trabajo ni gasto ya hecho.
 
-## Añadir música
+## Música
+
+Hay tres modos. Sin `--musica` se usa el de `configurar`, que por defecto es
+`ninguna`. El video sin música (`video_base`) se entrega siempre.
+
+| Modo | Qué hace |
+| :--- | :--- |
+| `ninguna` | Solo el video sin música |
+| `propia` | Mezcla las pistas que tú pongas; sus derechos son tu responsabilidad |
+| `lyria` | Genera una pista instrumental por escena y la mezcla |
+
+Generar la música de un video ya entregado, o volver a armarlo:
+
+```sh
+uv run produccion video ensamblar --ruta /ruta/del/video --musica lyria
+```
+
+Queda `video_final/video_musica_v001.mp4`. Cada pista generada se cobra y cuenta
+contra `music_tracks` de la política de consumo (16 por video). Una pista que ya
+existe no se vuelve a generar: para cambiar la de una escena, borra su archivo en
+`07_musica/` y repite el comando.
+
+Usar pistas propias:
 
 1. Abrir `video_final/escenas_v001.md` dentro de la carpeta del video: indica el
    inicio y fin de cada escena y el nombre del archivo de su pista.
@@ -38,10 +61,11 @@ No repite trabajo ni gasto ya hecho.
 3. Volver a armar; tarda segundos:
 
 ```sh
-uv run produccion video ensamblar --ruta /ruta/del/video
+uv run produccion video ensamblar --ruta /ruta/del/video --musica propia
 ```
 
-Queda `video_final/video_musica_v001.mp4`. Una escena sin archivo queda sin música.
+Se pueden combinar: con `lyria`, las escenas que ya tienen una pista tuya se
+respetan y solo se generan las que faltan. Una escena sin archivo queda sin música.
 
 ## Cambiar el título o el texto de la miniatura
 
@@ -91,11 +115,15 @@ el perfil del canal o la audiencia por defecto:
 ```sh
 uv run produccion configurar --raiz /ruta/a/proyectos_videos \
   --perfil /ruta/a/canal.json --contexto 'Audiencia y tratamiento del canal' \
-  --contacto correo@dominio.org
+  --contacto correo@dominio.org --musica ninguna \
+  --biblioteca /ruta/a/biblioteca_audio
 ```
 
 `--contacto` es el correo que el motor declara al descargar fuentes públicas.
-Sitios como SEC EDGAR rechazan con 403 a quien no se identifica.
+Sitios como SEC EDGAR rechazan con 403 a quien no se identifica. `--musica` es el
+modo por defecto y `--biblioteca` la carpeta donde se conserva cada pista
+generada con su metadata. El comando reescribe la configuración completa: hay
+que pasar todas las opciones cada vez.
 
 ## Qué entrega cada video
 
@@ -103,7 +131,7 @@ Sitios como SEC EDGAR rechazan con 403 a quien no se identifica.
 | :--- | :--- |
 | `READY_FOR_EDIT/` | Paquete completo: guion, cortes, audios, visuales, miniatura, metadatos, fuentes e instrucciones |
 | `video_final/` | Video armado, guía de escenas y, con pistas, el video con música |
-| `07_musica/` | Guía musical por escena y las pistas que coloque el usuario |
+| `07_musica/` | Guía musical por escena y las pistas, propias o generadas |
 | `08_conductor/` | Textos para grabar la introducción y la salida |
 
 Más detalle: [README](README.md), [operación](arquitectura/operacion.md),

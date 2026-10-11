@@ -127,7 +127,9 @@ El sistema puede preparar instrucciones de edición, título, miniatura, descrip
 
 | ID del agente | Archivo de instrucciones | Rol principal |
 | :--- | :--- | :--- |
+| `coordinador_musical` | [`coordinador_musical.md`](./agentes/departamentos/musical/coordinador_musical.md) | Reparte las escenas sin pista y verifica cada entrega |
 | `music_producer` | [`music_producer.md`](./agentes/departamentos/musical/music_producer.md) | Define el mapa y la guía musical por escena |
+| `music_track_producer` | [`music_track_producer.md`](./agentes/departamentos/musical/music_track_producer.md) | Genera, si se pide, una pista instrumental por escena después de la entrega |
 
 ### Departamento de YouTube
 
@@ -135,6 +137,13 @@ El sistema puede preparar instrucciones de edición, título, miniatura, descrip
 | :--- | :--- | :--- |
 | `packaging_producer` | [`packaging_producer.md`](./agentes/departamentos/youtube/packaging_producer.md) | Crea título y miniatura como una promesa conjunta |
 | `metadata_producer` | [`metadata_producer.md`](./agentes/departamentos/youtube/metadata_producer.md) | Prepara descripción, hashtags y etiquetas |
+
+### Departamento de Postproducción
+
+| ID del agente | Archivo de instrucciones | Rol principal |
+| :--- | :--- | :--- |
+| `coordinador_postproduccion` | [`coordinador_postproduccion.md`](./agentes/departamentos/postproduccion/coordinador_postproduccion.md) | Encarga el armado del video y verifica cada entrega |
+| `video_assembler` | [`video_assembler.md`](./agentes/departamentos/postproduccion/video_assembler.md) | Arma el video base y mezcla las pistas presentes |
 
 ### Departamento de Control y Entrega
 
@@ -311,7 +320,8 @@ El paquete final debe incluir, según lo producido:
 - plan visual maestro;
 - recursos visuales con nombres coincidentes con el plan;
 - fuentes y evidencia documental;
-- guía de música por escena para buscar en la Biblioteca de audio de YouTube;
+- guía de música por escena para buscar en la Biblioteca de audio de YouTube o
+  para generar las pistas después de la entrega;
 - propuesta de introducción y salida personales;
 - propuestas complementarias de título y miniatura;
 - miniatura producida y su revisión vigente ligada al hash: humana opcional en
@@ -376,6 +386,9 @@ Los dos últimos cambios de estado se registran cuando el usuario informa que te
 - Visual Producer diseña el plan; no altera el guion autorizado.
 - Visual Asset Producer ejecuta el plan; no aprueba su propio trabajo.
 - Music Producer delimita escenas y define sus criterios musicales; el usuario busca y elige las pistas.
+- Music Track Producer genera pistas instrumentales, sin voz, a partir de ese
+  criterio y solo cuando el usuario elige música generada; no cambia la guía, no
+  reemplaza pistas existentes y no mezcla.
 - Packaging Producer crea título y miniatura como una sola promesa.
 - Packaging Producer limita el título a 60 caracteres, el texto de miniatura a
   cuatro palabras y la composición a tres elementos visuales declarados.
@@ -383,6 +396,8 @@ Los dos últimos cambios de estado se registran cuando el usuario informa que te
 - En supervisado, el usuario puede revisar la miniatura final y el orquestador
   registra esa decisión sin convertirla en checkpoint. En comercial, Gemini
   revisa el PNG vigente y no se fabrica una aprobación humana.
+- Video Assembler arma el video y mezcla las pistas presentes; no genera ni elige
+  música, y trabaja solo después de `READY_FOR_EDIT`.
 - Production Validator comprueba; no corrige.
 - Production Packager organiza únicamente archivos verificados.
 - El orquestador mueve artefactos y estado; no elimina checkpoints.
@@ -438,7 +453,7 @@ bytes del paquete publicado; una modificación externa bloquea sin sobrescribir.
 Las entregas anteriores registradas e íntegras se conservan antes de reemplazarlas
 por una versión nueva. Guía: [`arquitectura/entrega_comercial.md`](./arquitectura/entrega_comercial.md).
 
-Implementación comercial: `src/produccion/agents/registry.py` enlaza los 21 roles
+Implementación comercial: `src/produccion/agents/registry.py` enlaza los 25 roles
 con instrucciones y contratos tipados. Idea Producer, Research Producer, Writer
 y Validator están integrados. Claim Auditor crea antes del Checkpoint 2 un mapa
 exhaustivo de afirmaciones, extractos y fuentes. Si rechaza en las dos primeras
@@ -503,6 +518,20 @@ la falta de proveedor, cuota o archivo bloquea en vez de degradarlos a pendiente
 humanos. El Music Producer entrega criterios para la Biblioteca de audio de
 YouTube; no genera ni descarga música. Ningún agente debe afirmar que generó un
 archivo inexistente.
+
+La música tiene tres modos, elegidos por configuración o por video: `ninguna`
+(predeterminado), `propia` y `lyria`. Con `propia` el usuario aporta las pistas y
+responde por sus derechos. Con `lyria`, el Coordinador Musical encarga a Music
+Track Producer una pista instrumental por cada escena sin archivo después de
+`READY_FOR_EDIT` y verifica cada entrega contra su recibo, bajo el límite
+`music_tracks` de la política de consumo y con un recibo por pista. La música no
+entra al paquete de entrega ni a su verificación: una falla al generarla nunca
+bloquea ni invalida un video entregado, y el video sin música se entrega siempre.
+Las pistas generadas se conservan en la biblioteca de audio configurada. El
+video lo arma Video Assembler por encargo del Coordinador de Postproducción;
+los coordinadores no se llaman entre sí: después de la entrega el orquestador
+es el comando `producir` o `video ensamblar`. Detalles
+en [`arquitectura/video_base.md`](./arquitectura/video_base.md).
 
 Las escenas realistas usan generación narrativa sobria sin texto, cifras,
 gráficas, interfaces, documentos, logotipos ni pantallas creados por el modelo.
