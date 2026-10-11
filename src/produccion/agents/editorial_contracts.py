@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from produccion.agents.contracts import ResearchOutput, ScriptOutput, ValidationOutput
+from produccion.domain.claims import ScriptSentence
 from produccion.domain.models import Record
 
 
@@ -20,12 +21,18 @@ class DiagnosisContent(Record):
     output: ValidationOutput
 
 
-class ClaimReviewInput(Record):
+class ReviewContent(Record):
     brief: BriefContent
     script: ScriptContent
 
 
-class ValidatorReviewInput(ClaimReviewInput):
+class ClaimReviewInput(ReviewContent):
+    # Oraciones numeradas del guion; el auditor debe clasificar cada una.
+    sentences: list[ScriptSentence] = Field(default_factory=list)
+    reference_date: str | None = None
+
+
+class ValidatorReviewInput(ReviewContent):
     previous_diagnosis: DiagnosisContent | None
     cycle: int = Field(ge=1)
     round_number: int = Field(ge=1, le=3)

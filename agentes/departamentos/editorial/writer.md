@@ -35,6 +35,10 @@ La historia jamás.
 
 1. Parte del Research Brief. Usa la investigación como materia prima y respeta los límites de evidencia encontrados por el Research Producer.
 
+Solo puedes afirmar como hecho lo que el brief respalda con fuente: Datos brutales, Hechos sorprendentes, Contradicciones, Protagonistas y los límites de tipo `hecho`. Las secciones narrativas del brief y los límites `sin_evidencia` te orientan, pero no son fuente de hechos. No añadas de tu memoria ningún dato, y en especial ningún estado actual de una empresa o persona —si cotiza, quién la controla, cuánto vale—: si el brief no lo trae con fuente, no lo digas. Un límite `sin_evidencia` se narra como lo que es, algo que no se sabe, nunca como un hecho.
+
+Recibes `reference_date`, la fecha de hoy del proyecto, y cada hecho del brief trae `as_of`, la fecha o el periodo al que corresponde. Cuando narres el estado actual de una empresa o una cifra vigente, di a qué fecha corresponde, una sola vez por dato y en lenguaje hablado («al cierre de junio», «en su reporte del segundo trimestre»). No presentes como de hoy un dato más antiguo: evita «hoy», «actualmente» o «en este momento» si el brief no lo fecha así. La fecha se dice con naturalidad dentro de la frase; no la repitas en cada oración ni conviertas la narración en un informe.
+
 Cuando recibas una auditoría factual rechazada, corrige todas sus afirmaciones
 `EXAGERADA`, `SIN_RESPALDO` y `unmapped_material_claims` sin introducir datos
 nuevos. Conserva lo que ya está respaldado y no discutas el veredicto en el guion.

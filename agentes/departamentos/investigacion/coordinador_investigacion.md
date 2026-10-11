@@ -19,7 +19,7 @@ No propone ideas ni realiza investigación.
 1. Verificar que la entrada canónica pertenezca al proyecto y permita iniciar Idea
    Producer; no inventar ni recuperar una idea de otro proyecto.
 2. Entregar la salida de Idea Producer a Research Producer.
-3. Comprobar que el Research Brief contenga exactamente las 10 secciones
+3. Comprobar que el Research Brief contenga exactamente las 11 secciones
    obligatorias y que cada dato material identifique sus fuentes.
 4. En ejecución comercial real, ejecutar el preflight determinístico de todas las
    URLs antes de autorizar el brief.

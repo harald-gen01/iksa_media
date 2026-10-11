@@ -23,3 +23,20 @@ def known_failure(error):
     if diagnostic not in KNOWN_FAILED:
         return None
     return f"El proveedor respondió sin salida aplicable: {diagnostic}."
+
+
+# Salidas recibidas que incumplen la cobertura exigida: la omisión es del especialista.
+INCOMPLETE_OUTPUT = frozenset(
+    {
+        "sentence_not_classified",
+        "narrative_sentence_unknown",
+        "numeric_claim_not_mapped",
+        "claim_excerpt_not_literal",
+    }
+)
+
+
+def retryable_output(error):
+    """Motivo para cobrar y repetir una salida incompleta, o None si no aplica."""
+    code = getattr(error, "diagnostic_code", None)
+    return f"La salida no cubre lo exigido: {code}." if code in INCOMPLETE_OUTPUT else None

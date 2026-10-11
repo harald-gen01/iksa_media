@@ -5,8 +5,13 @@ import json
 from produccion.agents.contracts import ResearchOutput
 from produccion.domain.claims import ClaimAudit, ClaimAuditInput
 from produccion.domain.states import WorkflowState as S
-from produccion.orchestration.claim_coverage import has_literal_excerpt, uncovered_numbers
-from produccion.orchestration.departments import read_input
+from produccion.orchestration.claim_coverage import (
+    has_literal_excerpt,
+    sentences,
+    uncovered_numbers,
+    uncovered_sentences,
+)
+from produccion.orchestration.departments import read_input, reference_date
 
 
 class ClaimAuditViolation(ValueError):
@@ -40,9 +45,13 @@ class ClaimAuditCoordinator:
     def payload(self, state):
         from produccion.orchestration.document_evidence import load_evidence
 
+        script = read_input(state, state.active_script_id)
+        text = json.loads(script.content)["output"]["script"]
         return ClaimAuditInput(
             brief=read_input(state, state.active_brief_id, approved=True),
-            script=read_input(state, state.active_script_id),
+            script=script,
+            sentences=[{"sentence_id": s[0], "text": s[3]} for s in sentences(text)],
+            reference_date=reference_date(state),
             evidence=load_evidence(state),
         ).model_dump(mode="json")
 
@@ -65,6 +74,11 @@ class ClaimAuditCoordinator:
         missing = uncovered_numbers(script, [claim.script_excerpt for claim in audit.claims])
         if missing:
             raise ClaimAuditViolation("numeric_claim_not_mapped")
+        excerpts = [claim.script_excerpt for claim in audit.claims]
+        if not set(audit.narrative_sentence_ids) <= {s[0] for s in sentences(script)}:
+            raise ClaimAuditViolation("narrative_sentence_unknown")
+        if uncovered_sentences(script, excerpts, audit.narrative_sentence_ids):
+            raise ClaimAuditViolation("sentence_not_classified")
         return audit
 
     def accept(self, state, audit, artifact_id):
@@ -100,6 +114,7 @@ def simulated_audit(payload):
             )
         ],
         unmapped_material_claims=[],
+        narrative_sentence_ids=[],
         overall_verdict="APROBADO",
     )
 

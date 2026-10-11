@@ -80,3 +80,13 @@ def settle(
     attempt.status, attempt.receipt_id = status, receipt_id
     attempt.resolved_by, attempt.resolution_reason = actor, reason
     return save_ledger(store, state, ledger, files)
+
+
+def charge_and_retry(store, state, work_key, attempt, reason):
+    """Cobra el intento y devuelve el estado para repetir; None si no procede repetir."""
+    attempts = sum(1 for a in load_ledger(state).attempts if a.work_key == work_key)
+    if not reason or attempts >= load_policy(state).limits.max_attempts_per_work:
+        return None
+    return settle(
+        store, state, attempt.attempt_id, "consumed", actor="corredor_automatico", reason=reason
+    )

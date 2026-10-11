@@ -90,7 +90,7 @@ Especialista: `agentes/departamentos/investigacion/research_producer.md`.
 
 Entrada: idea inicial.
 
-Salida: Research Brief de 10 secciones y estado `AWAITING_BRIEF_APPROVAL`. En
+Salida: Research Brief de 11 secciones y estado `AWAITING_BRIEF_APPROVAL`. En
 comercial, el corredor lo autoriza por política y continúa; en supervisado espera
 la aprobación del usuario.
 

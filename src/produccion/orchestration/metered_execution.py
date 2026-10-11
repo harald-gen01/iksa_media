@@ -5,10 +5,14 @@ import json
 from produccion.agents.contracts import AgentResult
 from produccion.domain.automation import AutomationFailure
 from produccion.domain.fingerprints import fingerprint
-from produccion.orchestration.consumption_budget import reserve, settle
-from produccion.orchestration.known_failures import diagnostic_of, known_failure
+from produccion.orchestration.consumption_budget import charge_and_retry, reserve, settle
+from produccion.orchestration.known_failures import (
+    diagnostic_of,
+    known_failure,
+    retryable_output,
+)
 from produccion.orchestration.plan_correction import scoped_plan
-from produccion.storage.consumption_documents import load_ledger, load_policy
+from produccion.storage.consumption_documents import load_ledger
 from produccion.storage.consumption_receipts import replay, stage_receipt, work_key
 
 
@@ -77,18 +81,9 @@ def execute_metered(engine, state, request, executor, *, retry=False):
         try:
             result = AgentResult.model_validate(executor.run(request).model_dump())
         except Exception as error:
-            reason = known_failure(error)
-            attempts = sum(1 for a in load_ledger(state).attempts if a.work_key == key)
-            if reason and attempts < load_policy(state).limits.max_attempts_per_work:
-                # Falla conocida: se cobra el intento y se repite dentro del límite de la política.
-                state = settle(
-                    engine.store,
-                    state,
-                    previous.attempt_id,
-                    "consumed",
-                    actor="corredor_automatico",
-                    reason=reason,
-                )
+            retried = charge_and_retry(engine.store, state, key, previous, known_failure(error))
+            if retried is not None:
+                state = retried
                 continue
             settle(engine.store, state, previous.attempt_id, "uncertain")
             raise AutomationFailure(
@@ -99,6 +94,14 @@ def execute_metered(engine, state, request, executor, *, retry=False):
                 attempt_id=str(previous.attempt_id),
                 diagnostic=diagnostic_of(error),
             ) from None
+        try:
+            engine.validate_output(state, request, result)
+        except ValueError as error:
+            # Salida incompleta: se repite sin registrarla; otro rechazo sigue su curso normal.
+            retried = charge_and_retry(engine.store, state, key, previous, retryable_output(error))
+            if retried is not None:
+                state, result = retried, None
+                continue
         receipt_id, files = stage_receipt(state, request, result, previous)
         state = settle(
             engine.store, state, previous.attempt_id, "received", receipt_id=receipt_id, files=files

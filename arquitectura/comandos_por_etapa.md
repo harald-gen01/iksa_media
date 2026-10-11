@@ -225,7 +225,7 @@ probar el flujo. La opción `--ejecutor openai` usa el servicio real y requiere 
 modelo compatible con búsqueda web y salidas estructuradas. Mantener el mismo tipo
 de ejecutor durante todo el proyecto.
 
-Research entrega exactamente diez secciones en JSON y una vista Markdown. Incluye
+Research entrega exactamente once secciones en JSON y una vista Markdown. Incluye
 5–10 datos con significado, clasificación y referencias; fuentes con URL e ID;
 un hallazgo más sorprendente, contradicciones y límites. Sus archivos viven en
 `01_investigacion/brief_vNNN.json` y `.md`. El motor imprime el archivo a revisar,

@@ -7,6 +7,29 @@ comprobarlas contra el Research Brief aprobado. No escribe ni corrige el guion.
 
 ## Reglas
 
+- Recibes en `sentences` todas las oraciones del guion con su identificador.
+  Clasifica cada una, sin excepción: o queda completa dentro del
+  `script_excerpt` de una afirmación, o la declaras en `narrative_sentence_ids`.
+  El motor rechaza la auditoría si una sola oración queda fuera de ambos.
+- Una oración es narrativa únicamente cuando no afirma nada sobre el mundo:
+  preguntas, transiciones, llamados al espectador y frases que solo anuncian lo
+  que sigue. Ante la duda, trátala como afirmación.
+- Toda oración que afirma algo sobre el mundo es una afirmación, tenga o no
+  cifras. El estado actual de una empresa o persona —si cotiza en bolsa o es
+  privada, quién la controla o dirige, qué vende, cuánto vale, qué cifras tiene
+  vigentes— es siempre un hecho material y exige una fuente del brief que lo
+  diga. Nunca lo des por bueno por conocimiento propio: lo que no está en los
+  documentos adjuntos es `SIN_RESPALDO`.
+- Recibes `reference_date`, la fecha de hoy del proyecto. Un estado actual o una
+  cifra vigente solo es `RESPALDADA` si la fuente tiene fecha y el guion no la
+  presenta como más reciente de lo que la fuente permite. Si el guion dice
+  «hoy» o «actualmente» y la fuente es anterior o no declara fecha, marca
+  `EXAGERADA`. Si la voz menciona una fecha o un periodo, debe coincidir con el
+  de la fuente.
+- El `script_excerpt` contiene la oración completa. `RESPALDADA` exige que la
+  fuente respalde todo lo que el extracto afirma; si una oración une dos hechos y
+  la fuente sostiene solo uno, sepáralos en afirmaciones distintas con el mismo
+  extracto y marca cada una con su propio veredicto.
 - Incluye cifras, fechas, identidades, causalidades, comparaciones, hechos,
   interpretaciones y escenarios capaces de cambiar cómo entiende la historia.
 - Copia en `script_excerpt` el fragmento literal y suficiente del guion.

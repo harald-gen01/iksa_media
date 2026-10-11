@@ -27,5 +27,4 @@ def fit_input_budget(sources):
 def source_facts(brief_content, source_id):
     """Hechos del brief que citan una fuente; orientan qué páginas conservar de un PDF largo."""
     output = ResearchOutput.model_validate(json.loads(brief_content)["output"])
-    facts = output.datos_brutales + output.hechos_sorprendentes.findings + output.contradicciones
-    return [fact.statement for fact in facts if source_id in fact.source_ids]
+    return [f.statement for f in output.sourced_facts() if source_id in f.source_ids]

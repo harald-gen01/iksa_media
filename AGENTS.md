@@ -237,7 +237,7 @@ El sistema entrega el paquete de producción. El usuario edita en iMovie y publi
 
 ### `research_producer` → `writer`
 
-El Research Brief debe contener exactamente estas 10 secciones:
+El Research Brief debe contener exactamente estas 11 secciones:
 
 1. `Tema`
 2. `Anomalía`
@@ -249,8 +249,21 @@ El Research Brief debe contener exactamente estas 10 secciones:
 8. `Contradicciones`
 9. `Fuentes`
 10. `Límites`
+11. `Protagonistas`
 
 Cada dato material debe incluir una fuente y su significado. El brief debe distinguir hechos, interpretaciones y escenarios.
+
+Solo las secciones con fuente son materia de hechos: `Datos brutales`, `Hechos
+sorprendentes`, `Contradicciones`, `Protagonistas` y los límites de tipo `hecho`.
+Las secciones narrativas y los límites `sin_evidencia` orientan la historia y no
+pueden introducir hechos. El estado actual de una empresa o persona —si cotiza,
+quién la controla, cifras vigentes— nunca proviene de la memoria del modelo:
+se investiga en la ejecución y se registra con fuente fechada en `Protagonistas`.
+Cada fuente declara su fecha de publicación y cada hecho la fecha o el periodo
+al que corresponde; Research Producer, Writer y Claim Auditor reciben la fecha
+de referencia del proyecto, y la voz dice a qué fecha corresponde un dato vigente. Claim
+Auditor clasifica todas las oraciones del guion y ninguna que afirme algo sobre
+el mundo se aprueba sin respaldo documental.
 
 ### `writer` → `validator`
 

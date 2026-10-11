@@ -17,6 +17,7 @@ def test_research_source_still_requires_http_url():
         "title": "Fuente primaria",
         "primary": True,
         "accessed_on": "2026-09-07",
+        "published_on": "2026-09",
     }
     source = ResearchSource(url="https://www.apple.com/newsroom/", **values)
     assert source.url == "https://www.apple.com/newsroom/"

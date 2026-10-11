@@ -53,6 +53,7 @@ class InvestigationCoordinator:
             diagnosis=read_input(state, state.active_diagnosis_id)
             if state.active_diagnosis_id
             else None,
+            reference_date=reference_date(state),
         ).model_dump(mode="json")
 
     def accept(self, state: ProjectState, output: ResearchOutput, artifact_id: str) -> None:
@@ -85,6 +86,7 @@ class EditorialCoordinator:
                 else None,
                 cycle=state.editorial_cycle,
                 next_round=state.validator_round + 1,
+                reference_date=reference_date(state),
             ).model_dump(mode="json")
         return ValidatorInput(
             brief=brief,
@@ -108,6 +110,11 @@ class EditorialCoordinator:
         state.stage = {"REESCRIBIR": S.WRITING, "REPLANTEAR": S.RESEARCH}.get(
             output.verdict, S.AUDITING_CLAIMS
         )
+
+
+def reference_date(state: ProjectState) -> str:
+    """El «hoy» del proyecto: su fecha de creación, estable al reanudar otro día."""
+    return state.created_at.date().isoformat()
 
 
 def coordinator_report(state: ProjectState, artifact_ids: list[str]) -> CoordinationOutput:
@@ -134,6 +141,7 @@ def research_markdown(output: ResearchOutput) -> str:
         "Contradicciones",
         "Fuentes",
         "Límites",
+        "Protagonistas",
     ]
     sections = []
     for label, value in zip(labels, output.model_dump(mode="json").values(), strict=True):

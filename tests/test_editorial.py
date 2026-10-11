@@ -61,7 +61,7 @@ def test_end_to_end_two_human_checkpoints(flow):
     assert engine.advance(root, executor) == brief
     assert before == (root / "project.json").read_bytes()
     readable = (root / brief.artifacts[brief.active_brief_id + "_lectura"].path).read_text()
-    assert readable.count("## ") == 10
+    assert readable.count("## ") == 11
     writing = approve(engine, root, "brief")
     assert writing.stage == S.WRITING and writing.editorial_cycle == 1
     script = engine.advance(root, executor)
@@ -200,11 +200,18 @@ def test_research_contract_requires_sources_limits_and_five_facts(flow):
         state, "research_producer", engine.build_payload(state, "research_producer"), executor
     )
     output = executor.run(request).output
-    assert len(output) == 10
+    assert len(output) == 11
     assert len(output["datos_brutales"]) == 5
     for change in [
         {"fuentes": []},
         {"limites": []},
+        {"limites": [{"statement": "Es privada.", "kind": "hecho", "source_ids": []}]},
+        {"limites": [{"statement": "Es privada.", "kind": "hecho", "source_ids": ["ausente"]}]},
+        {"protagonistas": []},
+        {"protagonistas": [{"entity": "Empresa", "facts": []}]},
+        {"fuentes": [dict(output["fuentes"][0], published_on="sin_fecha")]},
+        {"fuentes": [dict(output["fuentes"][0], published_on="junio de 2026")]},
+        {"datos_brutales": [dict(output["datos_brutales"][0], as_of="")] * 5},
         {"datos_brutales": []},
         {"datos_brutales": [dict(output["datos_brutales"][0], source_ids=["ausente"])] * 5},
     ]:

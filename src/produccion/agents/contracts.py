@@ -60,6 +60,8 @@ class ResearchSource(Record):
     url: Text
     primary: bool
     accessed_on: Text
+    # Fecha del documento: AAAA, AAAA-MM o AAAA-MM-DD; «sin_fecha» si no la declara.
+    published_on: str = Field(pattern=r"^(\d{4}(-\d{2}(-\d{2})?)?|sin_fecha)$")
 
     @field_validator("url")
     @classmethod
@@ -72,12 +74,36 @@ class EvidenceFact(Record):
     statement: Text
     meaning: Text
     source_ids: list[Text] = Field(min_length=1)
+    # Fecha o periodo al que corresponde el hecho, según su fuente.
+    as_of: Text
     category: Literal["hecho", "interpretacion", "escenario"]
 
 
 class SurprisingFacts(Record):
     findings: list[EvidenceFact] = Field(min_length=1)
     most_surprising: Text
+
+
+class EvidenceLimit(Record):
+    """Lo que la evidencia no permite afirmar, o un hecho que acota la historia."""
+
+    statement: Text
+    # «sin_evidencia»: declara una ausencia. «hecho»: afirma algo y exige su fuente.
+    kind: Literal["sin_evidencia", "hecho"]
+    source_ids: list[Text]
+
+    @model_validator(mode="after")
+    def fact_needs_source(self):
+        if self.kind == "hecho" and not self.source_ids:
+            raise ValueError("Un límite que afirma un hecho requiere fuente.")
+        return self
+
+
+class EntityProfile(Record):
+    """Estado actual de una empresa o persona protagonista, siempre con fuente."""
+
+    entity: Text
+    facts: list[EvidenceFact] = Field(min_length=1)
 
 
 class ResearchOutput(Record):
@@ -90,17 +116,33 @@ class ResearchOutput(Record):
     hechos_sorprendentes: SurprisingFacts
     contradicciones: list[EvidenceFact] = Field(min_length=1)
     fuentes: list[ResearchSource] = Field(min_length=1)
-    limites: list[Text] = Field(min_length=1)
+    limites: list[EvidenceLimit] = Field(min_length=1)
+    protagonistas: list[EntityProfile] = Field(min_length=1)
 
     @model_validator(mode="after")
     def check_sources(self):
         ids = {s.source_id for s in self.fuentes}
         if len(ids) != len(self.fuentes) or not any(s.primary for s in self.fuentes):
             raise ValueError("Se requieren IDs únicos y al menos una fuente primaria.")
-        facts = self.datos_brutales + self.hechos_sorprendentes.findings + self.contradicciones
-        if any(not set(f.source_ids).issubset(ids) for f in facts):
+        if any(not set(f.source_ids).issubset(ids) for f in self.sourced_facts()):
             raise ValueError("Hay hechos con referencias a fuentes ausentes.")
+        dated = {s.source_id for s in self.fuentes if s.published_on != "sin_fecha"}
+        for profile in self.protagonistas:
+            if any(not dated.intersection(fact.source_ids) for fact in profile.facts):
+                raise ValueError("El estado actual de un protagonista exige una fuente fechada.")
         return self
+
+    def sourced_facts(self):
+        """Toda afirmación del brief que cita fuentes; lo demás no es materia de hechos."""
+        profiles = [fact for profile in self.protagonistas for fact in profile.facts]
+        limits = [limit for limit in self.limites if limit.source_ids]
+        return [
+            *self.datos_brutales,
+            *self.hechos_sorprendentes.findings,
+            *self.contradicciones,
+            *profiles,
+            *limits,
+        ]
 
 
 class ScriptOutput(Record):
@@ -129,6 +171,8 @@ class ResearchInput(Record):
     idea: InputArtifact
     previous_brief: InputArtifact | None
     diagnosis: InputArtifact | None
+    # Fecha de referencia del proyecto (AAAA-MM-DD): el «hoy» de la investigación.
+    reference_date: str | None = None
 
 
 class WriterInput(Record):
@@ -138,6 +182,7 @@ class WriterInput(Record):
     claim_audit: InputArtifact | None = None
     cycle: int = Field(ge=1)
     next_round: int = Field(ge=1, le=3)
+    reference_date: str | None = None
 
 
 class ValidatorInput(Record):

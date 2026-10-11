@@ -115,6 +115,7 @@ class SimulatedExecutor:
                 "meaning": "Solo verifica el flujo de prueba.",
                 "source_ids": ["simulada"],
                 "category": "escenario",
+                "as_of": "SIMULACIÓN",
             }
             output = ResearchOutput(
                 tema=label,
@@ -132,9 +133,11 @@ class SimulatedExecutor:
                         "url": "https://example.invalid/demo",
                         "primary": True,
                         "accessed_on": "SIMULACIÓN",
+                        "published_on": "2026",
                     }
                 ],
-                limites=[label],
+                limites=[{"statement": label, "kind": "sin_evidencia", "source_ids": []}],
+                protagonistas=[{"entity": label, "facts": [fact]}],
             )
         elif request.agent_id == "claim_auditor":
             from produccion.orchestration.claims import simulated_audit

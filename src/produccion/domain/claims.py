@@ -8,9 +8,18 @@ from produccion.agents.contracts import InputArtifact
 from produccion.domain.models import Record, Text
 
 
+class ScriptSentence(Record):
+    sentence_id: Text
+    text: Text
+
+
 class ClaimAuditInput(Record):
     brief: InputArtifact
     script: InputArtifact
+    # Todas las oraciones del guion; el auditor debe clasificar cada una.
+    sentences: list[ScriptSentence] = Field(default_factory=list)
+    # Fecha de referencia del proyecto: contra ella se juzga qué tan vigente es una fuente.
+    reference_date: str | None = None
     evidence: InputArtifact | None = None
 
     @model_serializer(mode="wrap")
@@ -43,6 +52,8 @@ class ScriptClaim(Record):
 class ClaimAudit(Record):
     claims: list[ScriptClaim] = Field(min_length=1)
     unmapped_material_claims: list[Text]
+    # Oraciones sin contenido factual; toda otra debe quedar dentro de un extracto.
+    narrative_sentence_ids: list[Text]
     overall_verdict: Literal["APROBADO", "RECHAZADO"]
 
     @model_validator(mode="after")

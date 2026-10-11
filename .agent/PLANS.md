@@ -115,3 +115,5 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
   planificado.
 - [`execplans/musica_generada.md`](./execplans/musica_generada.md) —
   activo.
+- [`execplans/afirmaciones_con_fuente.md`](./execplans/afirmaciones_con_fuente.md)
+  — activo.

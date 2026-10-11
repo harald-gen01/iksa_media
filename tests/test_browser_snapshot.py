@@ -15,6 +15,7 @@ SOURCE = ResearchSource(
     url="https://example.com/encuesta",
     primary=True,
     accessed_on="2026-10-09",
+    published_on="2026-10-09",
 )
 
 

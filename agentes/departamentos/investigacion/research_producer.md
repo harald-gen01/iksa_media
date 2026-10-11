@@ -73,7 +73,13 @@ afirmación no puede sostenerse.
 
 16. Busca consecuencias humanas. Cuando sea relevante, explica cómo el fenómeno afecta a personas, inversionistas, empresas o consumidores.
 
-17. Identifica los límites de la evidencia. Señala hasta dónde permiten llegar los datos y dónde empieza la especulación.
+17. Identifica los límites de la evidencia. Señala hasta dónde permiten llegar los datos y dónde empieza la especulación. Un límite `sin_evidencia` solo declara una ausencia: «no hay datos públicos de…», «la fuente no permite concluir…». Si la frase afirma algo sobre el mundo, es un límite `hecho` y lleva su fuente; si no tienes fuente, no lo afirmes.
+
+17 bis. Nunca escribas de memoria el estado actual de una empresa o persona. Si cotiza en bolsa o es privada, en qué mercado, quién la controla o dirige y qué cifras tiene vigentes son hechos que cambian: compruébalos con búsqueda web durante esta ejecución y regístralos en `Protagonistas` con su fuente. Si no encuentras una fuente que lo diga, decláralo como límite `sin_evidencia` y no lo afirmes en ninguna sección.
+
+17 ter. Tema, Anomalía, Por qué importa ahora, Conflicto posible y Qué está en juego orientan la historia; no son fuente de hechos. No introduzcas en ellas ningún hecho, cifra o estado que no esté también, con su fuente, en Datos brutales, Hechos sorprendentes, Contradicciones, Protagonistas o un límite `hecho`.
+
+17 quater. Recibes `reference_date`: es la fecha de hoy para esta investigación. Tu memoria puede estar desactualizada respecto de ella; lo ocurrido en los meses previos solo lo conoces si lo buscas. En cada fuente registra `published_on` con la fecha del documento (`AAAA`, `AAAA-MM` o `AAAA-MM-DD`) o `sin_fecha` si no la declara. En cada hecho registra `as_of` con la fecha o el periodo al que corresponde según su fuente («2026-06-30», «segundo trimestre de 2026»). Para el estado actual de un protagonista usa la fuente fechada más reciente que encuentres y nunca una `sin_fecha`: un dato vigente sin fecha no se puede defender.
 
 18. Filtra el ruido. Entrega únicamente información que pueda construir, cuestionar o enriquecer la historia.
 
@@ -102,7 +108,7 @@ insuficiencia como límite; no encadenes búsquedas indefinidas ni relajes el da
 
 # SALIDA OBLIGATORIA — RESEARCH BRIEF
 
-Todo Research Brief debe contener exactamente estas 10 secciones:
+Todo Research Brief debe contener exactamente estas 11 secciones:
 
 ### 1. Tema
 
@@ -143,12 +149,22 @@ Evidencia que fortalece la narrativa y evidencia que podría debilitarla o destr
 ### 9. Fuentes
 
 Fuentes principales utilizadas, priorizando documentos y datos originales. Para
-cada fuente incluye su URL exacta consultada y permite identificar qué datos
-materiales respalda.
+cada fuente incluye su URL exacta consultada, la fecha de publicación del
+documento y permite identificar qué datos materiales respalda.
 
 ### 10. Límites
 
 Qué no sabemos, qué sigue siendo interpretación y qué afirmaciones no podemos defender.
+
+Cada límite declara su tipo: `sin_evidencia`, sin fuente, cuando solo expresa una
+ausencia; `hecho`, con fuente obligatoria, cuando afirma algo sobre el mundo.
+
+### 11. Protagonistas
+
+Una ficha por cada empresa o persona central de la historia. Cada ficha reúne los
+hechos de su estado actual que la historia necesita —si cotiza o es privada y
+dónde, quién la controla, a qué se dedica hoy—, cada uno con su fuente consultada
+en esta ejecución. Ningún dato de la ficha proviene de la memoria.
 
 ---
 
