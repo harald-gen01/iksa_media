@@ -66,6 +66,8 @@ def render_recipe(spec):
         title=recipe.title,
         bars=[Bar(label=p.label, value=p.value, display=p.display) for p in recipe.points],
         highlight=recipe.body,
+        # Si la cifra ya trae su unidad («63%»), no se repite debajo.
+        unit="" if all(recipe.unit in p.display for p in recipe.points) else recipe.unit,
         source=spec["source_url"],
     )
     with tempfile.TemporaryDirectory(prefix="produccion-render-") as directory:

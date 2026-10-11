@@ -7,6 +7,7 @@ import pytest
 
 from produccion.config import Settings
 from produccion.integrations.lyria import LyriaFailure, LyriaMusic
+from produccion.orchestration.known_failures import known_failure
 
 
 class Client:
@@ -36,17 +37,29 @@ def test_one_request_returns_the_audio_bytes():
 @pytest.mark.parametrize(
     ("result", "diagnostic"),
     [
-        (None, "gemini_invalid_result"),
-        (audio(b"corto"), "gemini_invalid_result"),
-        (SimpleNamespace(data="no es base64 !"), "gemini_invalid_result"),
+        (None, "lyria_sin_audio_sin_estado"),
+        (audio(b"corto"), "lyria_audio_demasiado_corto"),
+        (SimpleNamespace(data="no es base64 !"), "lyria_audio_corrupt"),
         (TimeoutError(), "gemini_timeout"),
         (type("ServerError", (Exception,), {"code": 503})(), "gemini_http_503"),
+        (KeyError("texto del proveedor"), "lyria_error_keyerror"),
     ],
 )
-def test_failures_carry_a_closed_diagnostic(result, diagnostic):
+def test_failures_say_why_without_copying_provider_text(result, diagnostic):
     with pytest.raises(LyriaFailure) as failure:
         LyriaMusic(Settings(), client=Client(result)).generate("x")
     assert failure.value.diagnostic == diagnostic
+    assert "texto del proveedor" not in str(failure.value)
+
+
+def test_an_empty_answer_reports_the_interaction_status():
+    client = Client(None)
+    client.create = lambda **_: SimpleNamespace(output_audio=None, status="BLOCKED: Safety!")
+    client.interactions = SimpleNamespace(create=client.create)
+    with pytest.raises(LyriaFailure) as failure:
+        LyriaMusic(Settings(), client=client).generate("x")
+    assert failure.value.diagnostic == "lyria_sin_audio_blocked_safety"
+    assert known_failure(failure.value) and known_failure(TimeoutError()) is None
 
 
 def test_a_real_client_requires_the_gemini_key():

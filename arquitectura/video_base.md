@@ -55,10 +55,13 @@ defecto es `ninguna`.
 
 El Coordinador Musical identifica las escenas sin pista, se las encarga una por
 una a Music Track Producer y verifica que cada archivo coincida con su recibo.
-Music Track Producer arma la solicitud con el criterio de la escena que escribió
-Music Producer (atmósfera, energía, tempo, instrumentación, intención y lo que
-debe evitarse) y con la duración de la escena, entre 30 y 180 segundos. Siempre
-pide música instrumental, sin voz, letra ni coros. Usa `lyria-3.5` con
+Music Track Producer arma la solicitud con lo que la escena pide en la guía de
+Music Producer. Abre con el estado de ánimo y el género que la guía declaró para
+esa escena, sigue con sus términos de búsqueda, tempo, instrumentación, atmósfera,
+energía y lo que debe evitarse. El ánimo lo dicta cada escena: no hay un tono
+fijo. Pide 15 segundos más que la duración de la escena, entre 30 y 195, porque
+el proveedor respeta la duración solo de forma aproximada. Siempre pide música
+instrumental, sin voz, letra ni coros. Usa `lyria-3.5` con
 `GEMINI_API_KEY`; `GEMINI_MODEL_MUSIC` en `.env_modelos` sustituye el modelo.
 
 - Cada pista reserva una unidad de `music_tracks` de la política de consumo antes
@@ -67,7 +70,9 @@ pide música instrumental, sin voz, letra ni coros. Usa `lyria-3.5` con
 - Una pista que ya existe nunca se regenera. Para pedir otra versión de una
   escena se borra su archivo y se repite el comando; cada versión se cobra.
 - Si una escena no obtiene pista, el aviso `musica` nombra la escena y el motivo
-  (`BUDGET_EXHAUSTED`, `POLICY_REQUIRED` o el código del proveedor). Las demás se
+  (`BUDGET_EXHAUSTED`, `POLICY_REQUIRED` o el código del proveedor: `lyria_sin_audio_<estado>`,
+  `lyria_audio_corrupt`, `lyria_audio_demasiado_corto`, `lyria_audio_no_reproducible`,
+  `lyria_error_<clase>` o un `gemini_http_NNN`). Las demás se
   mezclan y el video base sigue disponible.
 - Nadie revisa por modelo la calidad musical ni la ausencia de voz: lo escucha y
   decide el usuario. El audio lleva la marca inaudible SynthID del proveedor.

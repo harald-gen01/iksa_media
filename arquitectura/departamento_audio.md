@@ -12,7 +12,7 @@ Las rutas de código siguientes son relativas a `src/produccion/`:
 |---|---|
 | `orchestration/audio.py` | Conectar especialistas, verificar entregas y reportar el estado departamental |
 | `orchestration/production_audio.py` | Elegir la siguiente acción automática: preparar, sintetizar, verificar o unir |
-| `agents/script_cutter.py` | Elegir fronteras conservando exactamente el texto |
+| `agents/script_cutter.py` | Elegir fronteras conservando exactamente el texto; un corte no reúne dos oraciones con cifras |
 | `agents/audio_producer.py` | Producir exclusivamente los cortes autorizados y recuperar respuestas recibidas |
 | `integrations/elevenlabs.py` | Pedir síntesis con la lógica del script original; proveer un transporte simulado |
 | `integrations/ffmpeg.py` | Unir y medir MP3 con el binario incluido en `.venv` |

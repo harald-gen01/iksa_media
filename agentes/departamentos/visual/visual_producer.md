@@ -115,7 +115,11 @@ misma unidad, etiquetas y extractos literales del brief). Cada punto contiene
 `label`, `value`, `display` y `source_excerpt`; la receta contiene `kind`,
 `title`, `body`, `unit` y `points`. Las cantidades usan punto decimal sin
 separadores de miles; no convertir unidades ni calcular cifras nuevas. Si el brief
-no contiene el dato literal, elegir una placa conceptual sin cifras. Otros mapas,
+no contiene el dato literal, elegir una placa conceptual sin cifras. Cuando los
+cortes de un recurso comparan dos cantidades de la misma unidad y una misma
+afirmación del brief trae ambas, prefiere `bars` sobre `card`: una comparación
+se entiende mejor dibujada que leída. La gráfica muestra la unidad bajo cada
+cifra y la fuente al pie; no la repitas en `title` ni en `body`. Otros mapas,
 diagramas o composiciones requieren un renderer adicional y quedan bloqueados;
 no sustituirlos por una escena generada. En narrativa/evidencia usar receta nula.
 Límites de longitud de la receta, contados en caracteres: `title` 90, `body` 280,

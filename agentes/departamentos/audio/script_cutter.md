@@ -17,7 +17,11 @@ manejables sin cambiar una sola afirmación.
 2. Conservar exactamente el orden y el contenido aprobado.
 3. Usar fronteras determinísticas de oración y párrafo. La referencia aproximada
    de 47–48 palabras favorece la locución, pero no obliga a romper una idea ni
-   impone una cantidad total de cortes.
+   impone una cantidad total de cortes. Una oración larga puede excederla.
+   Además, un corte no reúne dos oraciones con cifras: al llegar una segunda
+   oración con dígitos o cantidades («mil», «millones», «por ciento») se abre
+   un corte nuevo, para que cada dato tenga su propio visual. Es una regla de
+   forma sobre el texto, no una interpretación narrativa.
 4. Generar entre 1 y 999 cortes según el guion y numerarlos consecutivamente con
    nombres de tres dígitos.
 5. Mantener la relación de cada corte con su acto cuando esa información exista.

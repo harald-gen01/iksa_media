@@ -1,6 +1,8 @@
 """Generación musical con Lyria: una sola solicitud y salida binaria."""
 
 import base64
+import binascii
+import re
 
 import httpx
 from google import genai
@@ -12,7 +14,7 @@ TIMEOUT_MS = 600_000
 
 
 class LyriaFailure(ValueError):
-    """Código cerrado; no conserva mensajes, claves ni solicitudes del proveedor."""
+    """Código cerrado con el motivo; no conserva mensajes, claves ni solicitudes."""
 
     def __init__(self, diagnostic):
         self.diagnostic = diagnostic
@@ -27,7 +29,17 @@ def diagnostic(error):
         return "gemini_timeout"
     if isinstance(error, httpx.ConnectError):
         return "gemini_connection_error"
-    return "gemini_invalid_result"
+    if isinstance(error, LyriaFailure):
+        return error.diagnostic
+    if isinstance(error, (binascii.Error, ValueError)) and str(error) == "audio_corrupt":
+        return "lyria_audio_corrupt"
+    # Solo el nombre de la clase: dice qué falló sin copiar texto del proveedor.
+    return "lyria_error_" + token(type(error).__name__)
+
+
+def token(value):
+    """Etiqueta segura y corta a partir de un estado o nombre del proveedor."""
+    return re.sub(r"[^a-z0-9]+", "_", str(value).lower()).strip("_")[:40] or "desconocido"
 
 
 class LyriaMusic:
@@ -51,10 +63,15 @@ class LyriaMusic:
             interaction = self.client.interactions.create(model=self.model, input=prompt)
             audio = interaction.output_audio
             if audio is None or not audio.data:
-                raise ValueError("audio_missing")
-            data = base64.b64decode(audio.data, validate=True)
+                # El estado de la interacción distingue un bloqueo de una respuesta vacía.
+                status = token(getattr(interaction, "status", None) or "sin_estado")
+                raise LyriaFailure(f"lyria_sin_audio_{status}")
+            try:
+                data = base64.b64decode(audio.data, validate=True)
+            except (binascii.Error, ValueError):
+                raise ValueError("audio_corrupt") from None
         except Exception as error:
             raise LyriaFailure(diagnostic(error)) from None
         if len(data) < 10_000:
-            raise LyriaFailure("gemini_invalid_result")
+            raise LyriaFailure("lyria_audio_demasiado_corto")
         return data

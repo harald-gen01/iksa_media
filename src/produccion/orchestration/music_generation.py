@@ -34,7 +34,7 @@ def _measure(renderer, path):
     except Exception:
         # El proveedor respondió, pero lo recibido no es un audio utilizable.
         invalid = ValueError("La pista recibida no es un audio válido.")
-        invalid.diagnostic = "gemini_invalid_result"
+        invalid.diagnostic = "lyria_audio_no_reproducible"
         raise invalid from None
 
 

@@ -6,6 +6,9 @@ from produccion.domain.cuts import CutManifest, CutRecord, CutterInput
 from produccion.domain.fingerprints import content_hash, fingerprint
 from produccion.domain.production_keys import cut_path
 
+# Una oración «con cifras» trae dígitos o cantidades dichas en palabras para la locución.
+FIGURE = re.compile(r"\d|%|\bpor ciento\b|\bmil\b|\b[mb]ill[oó]n(?:es)?\b", re.IGNORECASE)
+
 
 class ScriptCutter:
     agent_id = "script_cutter"
@@ -24,10 +27,14 @@ class ScriptCutter:
             for boundary in sorted(set(boundaries + [len(block)])):
                 sentence = block[offset:boundary]
                 offset = boundary
+                # Un corte no junta dos oraciones con cifras: cada dato tendrá su propio visual.
                 if (
                     current.strip()
                     and sentence.strip()
-                    and len((current + sentence).split()) > source.target_words
+                    and (
+                        len((current + sentence).split()) > source.target_words
+                        or (FIGURE.search(sentence) and FIGURE.search(current))
+                    )
                 ):
                     cuts.append(self._cut(len(cuts) + 1, current, act, source.source_version))
                     current = ""

@@ -31,6 +31,8 @@ class BarComparison(Record):
     title: Text
     bars: list[Bar] = Field(min_length=2, max_length=2)
     highlight: str = ""
+    # Unidad común de ambos valores; se muestra bajo cada cifra.
+    unit: str = ""
     source: Text
 
 
@@ -52,7 +54,7 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
         width=0.46,
         color=["#596675", "#3281f7"],
     )
-    axis.set_ylim(0, max(item.value for item in spec.bars) * 1.25)
+    axis.set_ylim(0, max(item.value for item in spec.bars) * 1.36)
     axis.set_xlim(-0.65, 1.65)
     axis.set_xticks([0, 1], [item.label for item in spec.bars])
     axis.tick_params(axis="x", colors="#aeb8c4", labelsize=19, pad=14, length=0)
@@ -60,10 +62,17 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
     for spine in axis.spines.values():
         spine.set_visible(False)
     axis.axhline(0, color="#34404d", linewidth=1.4)
+    step = axis.get_ylim()[1]
     for rectangle, item in zip(bars, spec.bars):
+        center = rectangle.get_x() + rectangle.get_width() / 2
+        if spec.unit:
+            axis.text(
+                center, rectangle.get_height() + step * 0.03, spec.unit,
+                ha="center", va="bottom", color="#aeb8c4", fontsize=16,
+            )
         axis.text(
-            rectangle.get_x() + rectangle.get_width() / 2,
-            rectangle.get_height() + axis.get_ylim()[1] * 0.035,
+            center,
+            rectangle.get_height() + step * (0.095 if spec.unit else 0.03),
             item.display,
             ha="center",
             va="bottom",
@@ -81,7 +90,7 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
     if spec.highlight:
         figure.text(
             0.92,
-            0.075,
+            0.095,
             spec.highlight,
             ha="right",
             va="center",
@@ -90,7 +99,9 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
             fontweight="bold",
             bbox={"boxstyle": "round,pad=0.45", "facecolor": "#16253a", "edgecolor": "none"},
         )
-    figure.text(0.08, 0.075, fill(spec.source, 70), color="#778391", fontsize=10)
+    # La fuente va sola en su renglón: una URL no se parte ni choca con otro bloque.
+    source = fill(spec.source, 150, break_long_words=False, break_on_hyphens=False)
+    figure.text(0.08, 0.03, source, color="#778391", fontsize=10, va="bottom")
     try:
         figure.savefig(temporary, dpi=120, facecolor=figure.get_facecolor(), metadata={})
         temporary.replace(destination)

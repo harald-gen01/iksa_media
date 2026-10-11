@@ -82,3 +82,33 @@ def test_cut_manifest_rejects_changed_or_reordered_text(audio_project):
     manifest["cuts"].reverse()
     with pytest.raises(ValidationError):
         CutManifest.model_validate(manifest)
+
+
+def cut_texts(text, target=47):
+    source = CutterInput(
+        source_id="approved", source_version=1, source_sha256=content_hash(text),
+        text=text, target_words=target,
+    )
+    return [c.text.strip() for c in ScriptCutter().run(source, "a" * 64).cuts]
+
+
+def test_a_cut_never_joins_two_sentences_with_figures():
+    text = (
+        "La empresa tiene recursos. Declaró 3 mil 700 millones de liquidez. "
+        "También reportó mil 300 millones contratados. Ninguna cifra es un negocio. "
+        "Cubre al 40 por ciento. Y es el reloj.\n"
+    )
+    assert cut_texts(text) == [
+        "La empresa tiene recursos. Declaró 3 mil 700 millones de liquidez.",
+        "También reportó mil 300 millones contratados. Ninguna cifra es un negocio.",
+        "Cubre al 40 por ciento. Y es el reloj.",
+    ]
+    assert "".join(c + " " for c in cut_texts(text)).split() == text.split()
+
+
+def test_sentences_without_figures_still_follow_only_the_word_reference():
+    text = "Uno dos tres. Cuatro cinco seis. Siete ocho nueve. Diez once doce.\n"
+    assert cut_texts(text) == [text.strip()]
+    assert len(cut_texts(text, target=6)) == 2
+    long_sentence = "Declaró " + "mucho " * 60 + "dinero en 2026.\n"
+    assert cut_texts(long_sentence) == [long_sentence.strip()]

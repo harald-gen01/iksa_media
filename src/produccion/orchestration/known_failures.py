@@ -20,7 +20,8 @@ def diagnostic_of(error):
 def known_failure(error):
     """Motivo de resolución automática, o None si el resultado es realmente incierto."""
     diagnostic = diagnostic_of(error)
-    if diagnostic not in KNOWN_FAILED:
+    # Lyria respondió sin una pista utilizable; su código ya dice el motivo.
+    if diagnostic not in KNOWN_FAILED and not diagnostic.startswith("lyria_"):
         return None
     return f"El proveedor respondió sin salida aplicable: {diagnostic}."
 

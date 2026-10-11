@@ -40,6 +40,9 @@ Demostración: `uv run produccion producir --idea '…' --musica lyria` termina 
 - [x] 2026-10-10 — Hito 5, primera parte: Lyria real sobre un video ya entregado
   (`video ensamblar --musica lyria`): 7 de 7 pistas recibidas, mezcladas y
   copiadas a la biblioteca; el proyecto sigue verificando sin errores.
+- [x] 2026-10-11 — La solicitud abre con el ánimo y el género que pide cada
+  escena, incluye sus términos de búsqueda y pide 15 segundos de margen; las
+  fallas de Lyria registran su motivo. Pendiente oírlo en un video real.
 - [ ] Hito 5, segunda parte: un video nuevo completo con `producir --musica lyria`.
 - [ ] El usuario escucha el resultado: ausencia de voz, calidad y empalmes.
 
