@@ -2,6 +2,11 @@
 
 from html.parser import HTMLParser
 
+from produccion.integrations.html_reduce import TEXT_LIMIT, reduce_text
+
+# Un informe anual en HTML pesa varios megabytes; su texto se reduce, no se rechaza.
+SIZE_LIMIT, EVENT_LIMIT = 12_000_000, 1_000_000
+
 
 class DocumentParser(HTMLParser):
     def __init__(self):
@@ -14,7 +19,7 @@ class DocumentParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         self.events += 1
-        if self.events > 100_000 or len(self.stack) > 200:
+        if self.events > EVENT_LIMIT or len(self.stack) > 200:
             raise ValueError("HTML_STRUCTURE_LIMIT")
         attributes = dict(attrs)
         self.html |= tag == "html"
@@ -83,8 +88,8 @@ class DocumentParser(HTMLParser):
             self.parts.append(data.replace("|", "\\|"))
 
 
-def extract_html(data, *, rendered_sha256=None):
-    if not data or len(data) > 2_000_000:
+def extract_html(data, *, rendered_sha256=None, facts=()):
+    if not data or len(data) > SIZE_LIMIT:
         raise ValueError("HTML_SIZE_LIMIT")
     try:
         text = data.decode("utf-8-sig")
@@ -94,9 +99,13 @@ def extract_html(data, *, rendered_sha256=None):
     parser.feed(text)
     parser.close()
     lines = [" ".join(line.split()) for line in "".join(parser.parts).splitlines()]
-    body = "\n".join(line for line in lines if line)
-    if not parser.html or len(body) < 80 or len(body) > 200_000:
+    lines = [line for line in lines if line]
+    body = "\n".join(lines)
+    if not parser.html or len(body) < 80:
         raise ValueError("HTML_CONTENT_UNAVAILABLE")
+    reduction = ""
+    if len(body) > TEXT_LIMIT:
+        body, reduction = reduce_text(lines, list(facts))
     normalized = body.casefold()
     challenge = (
         "not a bot" in normalized
@@ -119,5 +128,6 @@ def extract_html(data, *, rendered_sha256=None):
         )
     if parser.limited:
         note += " Hay imágenes, recursos embebidos o celdas combinadas sin representación completa."
+    note += reduction
     markdown = f"# Documento HTML\n\n{note}\n\n## Texto extraído\n\n{body}\n"
     return 0, {"contenido.md": markdown.encode()}

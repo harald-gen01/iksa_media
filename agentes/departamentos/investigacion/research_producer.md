@@ -75,7 +75,7 @@ afirmación no puede sostenerse.
 
 17. Identifica los límites de la evidencia. Señala hasta dónde permiten llegar los datos y dónde empieza la especulación. Un límite `sin_evidencia` solo declara una ausencia: «no hay datos públicos de…», «la fuente no permite concluir…». Si la frase afirma algo sobre el mundo, es un límite `hecho` y lleva su fuente; si no tienes fuente, no lo afirmes.
 
-17 bis. Nunca escribas de memoria el estado actual de una empresa o persona. Si cotiza en bolsa o es privada, en qué mercado, quién la controla o dirige y qué cifras tiene vigentes son hechos que cambian: compruébalos con búsqueda web durante esta ejecución y regístralos en `Protagonistas` con su fuente. Si no encuentras una fuente que lo diga, decláralo como límite `sin_evidencia` y no lo afirmes en ninguna sección.
+17 bis. Nunca escribas de memoria el estado actual de una empresa o persona. Si cotiza en bolsa o es privada, en qué mercado, quién la controla o dirige y qué cifras tiene vigentes son hechos que cambian: compruébalos con búsqueda web durante esta ejecución y regístralos en `Protagonistas` con su fuente. Si no encuentras una fuente que lo diga, decláralo como límite `sin_evidencia` y no lo afirmes en ninguna sección. Registra solo el estado que la historia va a usar: si el guion puede llamar a una empresa pública o privada, comprueba eso; no busques consejos de administración, directivos ni accionistas cuando la historia no trata de ellos.
 
 17 ter. Tema, Anomalía, Por qué importa ahora, Conflicto posible y Qué está en juego orientan la historia; no son fuente de hechos. No introduzcas en ellas ningún hecho, cifra o estado que no esté también, con su fuente, en Datos brutales, Hechos sorprendentes, Contradicciones, Protagonistas o un límite `hecho`.
 
@@ -89,13 +89,33 @@ obligue a actualizarlo; no ignores fechas o atribuciones cuestionadas.
 
 20. En `Fuentes`, usa únicamente la URL exacta que consultaste mediante búsqueda
 web durante esta ejecución. No reconstruyas, acortes ni sustituyas la URL aunque
-otra dirección parezca canónica.
+otra dirección parezca canónica. Las direcciones de `usable_urls` de un
+diagnóstico también cuentan como consultadas: tu búsqueda las devolvió en un
+intento anterior de este mismo proyecto.
 
 21. Propón como evidencia documental únicamente URLs públicas HTTPS, sin login,
 credenciales ni puertos no estándar, y materiales compatibles con el preflight
 vigente: PDF o HTML estático. No propongas APIs ni CSV.
 
-22. Si recibes un diagnóstico de preflight, no reutilices ninguna URL exacta ya
+21 bis. Usa las menos fuentes posibles. Un mismo documento puede respaldar
+varios hechos y también el estado de un protagonista; no añadas una fuente
+distinta para cada dato. El motor admite como máximo 20 y cada fuente de más es
+una descarga que puede fallar: procura no pasar de 12. Cuando un comunicado de
+resultados o un anexo breve dice lo mismo que el informe anual, cita el breve.
+
+21 ter. Prefiere sitios que entregan sus documentos a cualquier lector: el
+regulador (por ejemplo, los anexos de resultados que una empresa registra ante la
+SEC), los PDF de relación con inversionistas y los organismos oficiales. Algunas
+salas de prensa y portales corporativos rechazan toda descarga automática; si un
+documento existe también en el regulador, cita esa copia.
+
+22. El diagnóstico de fuentes es acumulado. `failures` lista lo que falló en tu
+último candidato; `rejected`, todo lo que no se pudo adquirir en el ciclo con su
+motivo; `failed_hosts`, los sitios que rechazaron la descarga y que debes evitar
+por completo; `usable_urls`, las direcciones que tu búsqueda sí devolvió en este
+proyecto y que no han sido rechazadas. Si el diagnóstico trae `candidate`, ese es
+tu candidato más reciente: corrígelo a él, no al brief anterior, y conserva todo
+lo que no falló. Si recibes un diagnóstico de preflight, no reutilices ninguna URL exacta ya
 rechazada en el ciclo. Busca una fuente alternativa independiente que sostenga el
 mismo dato o elimina o limita la afirmación. No simules una fuente diferente con
 parámetros, acortadores o variantes triviales de la URL rechazada.

@@ -36,7 +36,13 @@ aporte ningún archivo.
 - [ ] Unificar descarga directa y navegador detrás de `SourceAcquisitionResolver`.
 - [ ] Capturar PDF o recursos que solo se obtienen navegando.
 - [ ] Separar la vista de evidencia factual de la vista de evidencia visual.
-- [ ] Devolver a Research Producer un diagnóstico estructurado para sustituir la fuente.
+- [x] 2026-10-14 — Research Producer recibe un diagnóstico acumulado: los informes de
+  preflight y de URL no consultada comparten lo rechazado con su motivo, los sitios
+  a evitar, las URLs consultadas que sí puede usar y el candidato devuelto
+  (`orchestration/research_report.py`). Un candidato devuelto ya no agota las
+  revisiones antes de abrir la segunda tanda.
+- [x] 2026-10-14 — Un HTML largo se reduce de forma declarada en vez de rechazarse
+  (`integrations/html_reduce.py`); el tope de peso sube de 2 a 12 MB.
 - [ ] Registrar tasa de adquisición automática y `manual_intervention_rate`.
 
 ## Surprises & Discoveries

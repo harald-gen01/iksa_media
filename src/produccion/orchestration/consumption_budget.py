@@ -25,6 +25,10 @@ def revision_limit(state, policy, agent_id):
 
         authorized_candidates = current_batch(state) * policy.limits.max_attempts_per_work
         limit = max(limit, authorized_candidates - 1)
+        # Un candidato devuelto por citar una URL no consultada no gasta un intento de
+        # fuentes; sin esta holgura agotaba las revisiones antes de abrir la segunda tanda.
+        returned = sum(a.kind == "research_source_rejection" for a in state.artifacts.values())
+        limit += min(returned, policy.limits.max_attempts_per_work)
     return limit
 
 

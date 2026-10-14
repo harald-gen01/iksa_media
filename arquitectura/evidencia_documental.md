@@ -45,8 +45,10 @@ no autoridad editorial ni ausencia de contenido malicioso.
 
 ## Extracción determinística
 
-HTML: máximo 2 MB, UTF-8, elemento `html`, texto útil de 80 a 200.000 caracteres,
-100.000 etiquetas de apertura y profundidad acotada. Se conserva el original
+HTML: máximo 12 MB, UTF-8, elemento `html`, texto útil desde 80 caracteres (si pasa
+de 200.000 se reduce de forma declarada a los bloques con los hechos del brief, sus
+vecinos y los iniciales; no se rechaza),
+1.000.000 de etiquetas de apertura y profundidad acotada. Se conserva el original
 y Markdown con títulos y filas/celdas delimitadas. Se omiten scripts, estilos y
 contenido explícitamente oculto. No se ejecuta JavaScript ni se cargan CSS,
 enlaces o imágenes. No reproduce visibilidad CSS. Imágenes, recursos embebidos y

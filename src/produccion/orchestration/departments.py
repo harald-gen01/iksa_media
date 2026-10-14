@@ -113,8 +113,11 @@ class EditorialCoordinator:
 
 
 def reference_date(state: ProjectState) -> str:
-    """El «hoy» del proyecto: su fecha de creación, estable al reanudar otro día."""
-    return state.created_at.date().isoformat()
+    """El «hoy» del proyecto: su fecha de creación, estable al reanudar otro día.
+
+    Se toma en la hora local del equipo; en hora universal salía un día adelantada.
+    """
+    return state.created_at.astimezone().date().isoformat()
 
 
 def coordinator_report(state: ProjectState, artifact_ids: list[str]) -> CoordinationOutput:

@@ -10,6 +10,12 @@ from produccion.orchestration.document_evidence import (
     SourceEvidenceFailure,
     prepare_evidence,
 )
+from produccion.orchestration.research_report import (
+    NOT_OBSERVED,
+    download_failures,
+    feedback,
+    known_failures,
+)
 from produccion.storage.consumption_documents import load_policy
 from produccion.storage.project_store import digest
 
@@ -46,11 +52,8 @@ def reports_for_cycle(state):
 
 
 def rejected_urls(state):
-    return {
-        failure["url"]
-        for report in all_reports_for_cycle(state)
-        for failure in report["failures"]
-    }
+    """URLs que no se pudieron adquirir en el ciclo; una no consultada puede consultarse."""
+    return set(download_failures(all_reports_for_cycle(state)))
 
 
 def attempt_limit(state):
@@ -74,8 +77,10 @@ def reject_candidate(store, state, failure):
     attempt = len(reports_for_cycle(state)) + 1
     limit = attempt_limit(state)
     brief = state.artifacts[state.active_brief_id]
-    rejected = rejected_urls(state) | {item["url"] for item in failure.failures}
-    failed_urls = sorted({item["url"] for item in failure.failures})
+    reasons = download_failures([*all_reports_for_cycle(state), {"failures": failure.failures}])
+    failed_urls = sorted(
+        {item["url"] for item in failure.failures if item["reason"] != NOT_OBSERVED}
+    )
     document = {
         "project_id": str(state.project_id),
         "editorial_cycle": state.editorial_cycle,
@@ -85,16 +90,13 @@ def reject_candidate(store, state, failure):
         "brief_id": state.active_brief_id,
         "brief_sha256": brief.sha256,
         "failures": failure.failures,
-        "rejected_urls": sorted(rejected),
+        "rejected_urls": sorted(reasons),
         "manual_download": {
             "directory": "01_investigacion/aportes/",
             "urls": failed_urls,
             "instruction": "Descarga el PDF o HTML original y apórtalo en la carpeta indicada.",
         },
-        "required_action": (
-            "Sustituir o eliminar cada fuente rechazada. No ampliar límites ni insistir con "
-            "la misma URL cuando la causa sea determinista."
-        ),
+        **feedback(state, reasons),
     }
     content = (
         json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
@@ -129,21 +131,13 @@ def reject_candidate(store, state, failure):
 
 
 def preflight_brief(store, state):
+    """Un solo informe por intento: las URLs ya rechazadas y las que ahora no descargan."""
     ensure_attempt_available(state)
-    rejected = rejected_urls(state)
-    brief = json.loads(read_input(state, state.active_brief_id).content)["output"]
-    repeated = [
-        {
-            "source_id": source["source_id"],
-            "url": source["url"],
-            "reason": "SOURCE_URL_PREVIOUSLY_REJECTED",
-        }
-        for source in brief["fuentes"]
-        if source["url"] in rejected
-    ]
-    if repeated:
-        return reject_candidate(store, state, SourceEvidenceFailure(repeated))
+    document = json.loads(read_input(state, state.active_brief_id).content)
+    known = known_failures(document, rejected_urls(state))
+    if len(known) == len(document["output"]["fuentes"]):
+        return reject_candidate(store, state, SourceEvidenceFailure(known))
     try:
-        return prepare_evidence(store, state, approved=False)
+        return prepare_evidence(store, state, approved=False, known_failures=known)
     except SourceEvidenceFailure as error:
         return reject_candidate(store, state, error)

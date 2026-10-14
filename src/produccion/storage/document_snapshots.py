@@ -78,7 +78,7 @@ def snapshot(
             # El navegador solo actúa sobre una descarga real hecha con el transporte por defecto.
             if renderer is None and supplied is None and fetcher is None:
                 renderer = BrowserRenderer()
-            pages, derived, rendered = extract_html_source(data, source.url, renderer)
+            pages, derived, rendered = extract_html_source(data, source.url, renderer, facts)
         header = f"# Fuente documental\n\nURL: {source.url}\nSHA-256: {digest(data)}\n\n"
         derived["contenido.md"] = header.encode() + derived["contenido.md"]
         refs = []

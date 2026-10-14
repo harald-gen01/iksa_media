@@ -48,14 +48,16 @@ class BrowserRenderer:
             return (directory / "rendered.html").read_bytes()
 
 
-def extract_html_source(data, url, renderer=None):
+def extract_html_source(data, url, renderer=None, facts=()):
     """Extrae el HTML recibido; si su texto depende de JavaScript, usa el DOM renderizado."""
     try:
-        pages, files = extract_html(data)
+        pages, files = extract_html(data, facts=facts)
         return pages, files, False
     except ValueError as error:
         if str(error) != "HTML_CONTENT_UNAVAILABLE" or renderer is None:
             raise
     rendered = renderer.render(url)
-    pages, files = extract_html(rendered, rendered_sha256=hashlib.sha256(rendered).hexdigest())
+    pages, files = extract_html(
+        rendered, rendered_sha256=hashlib.sha256(rendered).hexdigest(), facts=facts
+    )
     return pages, files, True

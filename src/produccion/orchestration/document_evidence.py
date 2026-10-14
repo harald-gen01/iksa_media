@@ -58,7 +58,8 @@ def load_evidence(state, *, approved=True):
     return ref
 
 
-def prepare_evidence(store, state, fetcher=None, *, approved=True):
+def prepare_evidence(store, state, fetcher=None, *, approved=True, known_failures=()):
+    """Adquiere cada fuente del brief; las de `known_failures` ya fallaron y no se descargan."""
     if approved:
         require_brief_authorization(state, state.active_brief_id)
     if load_evidence(state, approved=approved):
@@ -67,8 +68,11 @@ def prepare_evidence(store, state, fetcher=None, *, approved=True):
     sources = ResearchOutput.model_validate(json.loads(brief.content)["output"]).fuentes
     if len(sources) > 20:
         raise ValueError("SOURCE_COUNT_LIMIT")
-    candidate, collected, failures = state.model_copy(deep=True), [], []
+    candidate, collected, failures = state.model_copy(deep=True), [], list(known_failures)
+    skipped = {failure["source_id"] for failure in failures}
     for source in sources:
+        if source.source_id in skipped:
+            continue
         try:
             existing = latest_registered_document(state, source)
             facts = source_facts(brief.content, source.source_id)

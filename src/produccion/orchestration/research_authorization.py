@@ -13,6 +13,7 @@ from produccion.orchestration.research_preflight import (
     rejected_urls,
     reports_for_cycle,
 )
+from produccion.orchestration.research_report import download_failures, feedback
 from produccion.storage.project_store import digest
 
 
@@ -39,10 +40,7 @@ def authorize_second_batch(store, state, *, authorized_by, reason):
         "authorized_at": utc_now().isoformat(),
         "failures": failures,
         "rejected_urls": sorted(rejected_urls(state)),
-        "required_action": (
-            "Crear un candidato nuevo sin reutilizar ninguna URL rechazada. "
-            "No ampliar límites ni solicitar una tercera tanda."
-        ),
+        **feedback(state, download_failures(all_reports_for_cycle(state))),
     }
     content = (
         json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
