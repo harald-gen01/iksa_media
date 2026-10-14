@@ -7,13 +7,13 @@ from produccion.domain.hito7 import (
     HostOutput,
     MetadataInput,
     MetadataOutput,
-    MusicOutput,
     PackagingInput,
     PackagingOutput,
     ProductionInput,
 )
 from produccion.orchestration.audio_inputs import AudioInputs
 from produccion.orchestration.departments import read_input
+from produccion.orchestration.music_guide import MusicGuideCoordination
 
 ROLES = (
     "host_segments_writer",
@@ -45,6 +45,9 @@ class Hito7Coordinator:
         )
 
     def payload(self, state, role):
+        if role == "music_producer":
+            # El encargo de la guía pertenece al Coordinador Musical.
+            return MusicGuideCoordination(self.registry, self.store).payload(state)
         data = self.base(state)
         from produccion.orchestration.production_feedback import feedback
 
@@ -62,7 +65,7 @@ class Hito7Coordinator:
         if role == "metadata_producer":
             data["packaging"] = read_input(state, state.active_packaging_id)
             return MetadataInput(**data).model_dump(mode="json")
-        if role in ("host_segments_writer", "music_producer"):
+        if role == "host_segments_writer":
             return ProductionInput(**data).model_dump(mode="json")
         raise ValueError("Especialista ajeno al Hito 7.")
 
@@ -93,12 +96,6 @@ class Hito7Coordinator:
                     raise ValueError("Una aparición no puede repetir cortes.")
                 if not set(segment.linked_cut_ids).issubset(known):
                     raise ValueError("Una aparición menciona cortes inexistentes.")
-            return output
-        if role == "music_producer":
-            output = MusicOutput.model_validate(raw)
-            ordered = [cut for scene in output.scenes for cut in scene.cut_ids]
-            if ordered != state.cut_ids:
-                raise ValueError("Las escenas deben cubrir una vez todos los cortes y en orden.")
             return output
         if role == "packaging_producer":
             return PackagingOutput.model_validate(raw)

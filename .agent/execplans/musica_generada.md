@@ -48,6 +48,8 @@ Demostración: `uv run produccion producir --idea '…' --musica lyria` termina 
   cerrada tomada de las guías oficiales de Lyria e intensidad; se valida al nacer
   la guía y en el Coordinador Musical antes de reservar. Sustituye la lectura de
   ánimo y género por prefijo dentro de los filtros. Pendiente oírlo en un video real.
+- [x] 2026-10-14 — El Coordinador Musical encarga la guía a Music Producer y la
+  verifica; todo el departamento queda bajo su jefe.
 - [ ] Hito 5, segunda parte: un video nuevo completo con `producir --musica lyria`.
 - [ ] El usuario escucha el resultado: ausencia de voz, calidad y empalmes.
 
@@ -90,6 +92,12 @@ Demostración: `uv run produccion producir --idea '…' --musica lyria` termina 
   Producer ahora entrega el bloque `lyria`. Los géneros incluyen la lista
   completa de AI Studio para que otros tonos de canal sean posibles; «Dramatic»
   no está en ninguna guía y no se admite.
+- 2026-10-14 — **El Coordinador Musical encarga y verifica la guía.** Sustituye
+  la parte de la decisión del 2026-10-10 que dejaba a `music_producer` con su
+  encargo directo del corredor. El armado del encargo y la verificación pasan
+  de `Hito7Coordinator` a `orchestration/music_guide.py` sin cambiar su
+  contenido: la guía vigente no se rehace. Host, Packaging y Metadata siguen en
+  `Hito7Coordinator`; el archivado común (`Hito7Store`) es herramienta de apoyo.
 - 2026-10-14 — **Todo lo que va a Lyria se escribe en inglés.** Ninguna guía
   oficial lo exige; sus ejemplos y su vocabulario están en inglés y así no se
   mezclan idiomas. Los textos con letras del español se rechazan (detección

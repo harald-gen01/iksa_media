@@ -2,19 +2,35 @@
 
 ## MISIÓN
 
-Coordinar que cada escena del video tenga su pista cuando el usuario elige música
-generada, y verificar lo que entrega Music Track Producer.
+Encargar la guía musical a Music Producer y verificarla antes de aceptarla.
+Después de la entrega, coordinar que cada escena del video tenga su pista cuando
+el usuario elige música generada, y verificar lo que entrega Music Track Producer.
 
 No define el criterio musical, no genera audio y no mezcla.
 
-## ENTRADA OBLIGATORIA
+## GUÍA MUSICAL
+
+Entrada: guion y Research Brief aprobados, manifiesto vigente de cortes y, si el
+Production Reviewer pidió corregir, su diagnóstico.
+
+1. Entregar esa entrada a Music Producer; no la resume ni la cambia.
+2. Aceptar la guía solo si cumple `MusicOutput`, incluido el bloque `lyria` de
+   cada escena, y si sus escenas cubren todos los cortes una vez y en orden.
+3. Rechazar la entrega que no cumple para que Music Producer la corrija.
+
+El archivado de la guía y la revisión independiente del Production Reviewer no le
+corresponden.
+
+## PISTAS GENERADAS
+
+### Entrada obligatoria
 
 - Encargo del Orchestrator con el modo de música elegido.
 - Guía musical vigente de Music Producer.
 - Inicio y fin de cada escena sobre la narración.
 - Política de consumo vigente y biblioteca de audio, si está configurada.
 
-## QUÉ DEBE HACER
+### Qué debe hacer
 
 1. Identificar qué escenas ya tienen pista en `07_musica/` y cuáles no.
 2. Armar para cada escena sin pista su solicitud con el bloque `lyria` de la guía
@@ -33,6 +49,7 @@ No define el criterio musical, no genera audio y no mezcla.
 
 ## SALIDA OBLIGATORIA
 
+- Guía musical aceptada o rechazada con su motivo.
 - Pistas nuevas con su recibo.
 - Escenas sin pista y el motivo de cada una.
 - Entradas añadidas a la biblioteca de audio.

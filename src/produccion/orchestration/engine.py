@@ -31,6 +31,7 @@ from produccion.orchestration.execution_authorization import require_execution_a
 from produccion.orchestration.hito7 import ROLES as HITO7_ROLES
 from produccion.orchestration.hito7 import Hito7Coordinator
 from produccion.orchestration.invalidation import invalidate_script_derivatives
+from produccion.orchestration.music_guide import MusicGuideCoordination
 from produccion.orchestration.promotion import promote_script
 from produccion.orchestration.visual import VisualCoordinator
 from produccion.storage.execution_profiles import check_execution, ensure_profile
@@ -72,7 +73,9 @@ class WorkflowEngine:
     def validate_output(
         self, project: ProjectState, request: AgentRequest, result: AgentResult
     ) -> None:
-        if request.agent_id in HITO7_ROLES:
+        if request.agent_id == "music_producer":
+            MusicGuideCoordination(self.registry, self.store).validate(project, result.output)
+        elif request.agent_id in HITO7_ROLES:
             Hito7Coordinator(self.registry, self.store).validate(
                 project, request.agent_id, result.output
             )
@@ -333,6 +336,8 @@ class WorkflowEngine:
     def build_payload(self, project: ProjectState, agent_id: str) -> dict:
         if agent_id == "claim_auditor":
             return ClaimAuditCoordinator().payload(project)
+        if agent_id == "music_producer":
+            return MusicGuideCoordination(self.registry, self.store).payload(project)
         if agent_id in HITO7_ROLES:
             return Hito7Coordinator(self.registry, self.store).payload(project, agent_id)
         if agent_id == "visual_producer":

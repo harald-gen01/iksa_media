@@ -127,7 +127,7 @@ El sistema puede preparar instrucciones de edición, título, miniatura, descrip
 
 | ID del agente | Archivo de instrucciones | Rol principal |
 | :--- | :--- | :--- |
-| `coordinador_musical` | [`coordinador_musical.md`](./agentes/departamentos/musical/coordinador_musical.md) | Reparte las escenas sin pista y verifica cada entrega |
+| `coordinador_musical` | [`coordinador_musical.md`](./agentes/departamentos/musical/coordinador_musical.md) | Encarga y verifica la guía; reparte las escenas sin pista y verifica cada pista |
 | `music_producer` | [`music_producer.md`](./agentes/departamentos/musical/music_producer.md) | Define el mapa y la guía musical por escena |
 | `music_track_producer` | [`music_track_producer.md`](./agentes/departamentos/musical/music_track_producer.md) | Genera, si se pide, una pista instrumental por escena después de la entrega |
 
@@ -533,7 +533,8 @@ YouTube y, por escena, el bloque `lyria` en inglés con el esquema exacto que se
 mandaría a Lyria (género y ánimo de una lista cerrada tomada de sus guías
 oficiales); no genera ni descarga música. El esquema se valida al nacer la guía
 y otra vez en el Coordinador Musical antes de consumir; lo que no cumple no se
-manda. Ningún agente debe afirmar que generó un
+manda. El Coordinador Musical también encarga la guía a Music Producer y la
+verifica; el archivado común de textos y el Production Reviewer no cambian. Ningún agente debe afirmar que generó un
 archivo inexistente.
 
 La música tiene tres modos, elegidos por configuración o por video: `ninguna`
