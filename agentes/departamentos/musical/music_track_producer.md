@@ -7,20 +7,20 @@ Producer, y documentar cada resultado.
 
 ## ENTRADA OBLIGATORIA
 
-- Guía musical vigente de Music Producer, con sus escenas.
-- Inicio y fin de cada escena sobre la narración, tomados del video base.
+- Solicitud `MusicRequest` de la escena, ya validada por el Coordinador Musical.
 - Política de consumo con cuota de pistas de música.
 
 ## QUÉ DEBE HACER
 
 1. Generar una pista por escena que todavía no tenga archivo en `07_musica/`.
 2. Pedir siempre música instrumental: sin voz, sin letra, sin coros ni palabras.
-3. Construir la solicitud solo con los campos de la escena (atmósfera, energía,
-   tempo, instrumentación, intención y lo que debe evitarse) y su duración.
+3. Enviar la solicitud tal como la arma su plantilla única, sin añadir ni quitar
+   nada.
 4. Reservar una pista de la política antes de cada solicitud y enviar una sola
    solicitud, sin reintentos automáticos.
 5. Guardar el MP3 con el nombre exacto de la escena y registrar un recibo con
-   solicitud, modelo, duración medida, hash e intento de consumo.
+   la solicitud estructurada, el texto enviado, modelo, duración medida, hash e
+   intento de consumo.
 6. Informar las escenas que no obtuvieron pista y su motivo.
 
 ## SALIDA OBLIGATORIA

@@ -5,7 +5,7 @@ from music_helpers import FakeLyria, allow, deliver, music
 
 from produccion.default_consumption import canonical_limits
 from produccion.domain.consumption import ConsumptionLimits
-from produccion.domain.music_generation import music_prompt, requested_seconds
+from produccion.domain.music_generation import INVALID, requested_seconds, scene_request
 from produccion.integrations.lyria import LyriaFailure
 from produccion.orchestration.music_coordination import commission_tracks
 
@@ -15,34 +15,30 @@ def delivered(tmp_path):
     return deliver(tmp_path)
 
 
-SCENE = {
-    "atmosphere": "Tensa",
-    "avoid": ["Voces", "Épica"],
-    "tempo": "",
-    "search_terms": ["ticking tension subtle", "time pressure documentary"],
-    "filters": ["Biblioteca de audio de YouTube", "Género: Cinematic o Electronic",
-                "Estado de ánimo: Dramatic o Dark, con baja intensidad", "Solo instrumental"],
+LYRIA = {
+    "genre": ["Cinematic"],
+    "mood": ["Dark", "Tense"],
+    "intensity": "low",
+    "instrumentation": ["low strings"],
+    "tempo": "around 70 BPM",
+    "style": "documentary underscore",
+    "atmosphere": "cold",
+    "energy": "restrained",
+    "avoid": [],
 }
 
 
-def test_the_mood_and_genre_the_scene_asks_for_lead_the_prompt():
-    lines = music_prompt(SCENE, 400).splitlines()
-    assert lines[0] == (
-        "Dramatic or Dark, low intensity Cinematic or Electronic instrumental track "
-        "for a documentary."
-    )
-    assert lines[1:4] == [
-        "Mood: Dramatic or Dark, low intensity",
-        "Genre: Cinematic or Electronic",
-        "Style: ticking tension subtle, time pressure documentary",
+def test_the_coordinator_builds_the_request_from_the_lyria_block_only():
+    request, invalid = scene_request({"lyria": LYRIA, "filters": ["Ánimo: Dramatic"]}, 400)
+    assert invalid is None and request.length_seconds == 195
+    assert request.prompt().splitlines()[:2] == [
+        "Genre: Cinematic",
+        "Mood: Dark, Tense (low intensity)",
     ]
-    prompt = "\n".join(lines)
-    assert "Atmosphere: Tensa" in prompt and "Avoid: Voces; Épica" in prompt
-    assert "no vocals" in prompt and "Tempo" not in prompt and "about 3:15" in prompt
-    assert not any(word in prompt.lower() for word in ("background", "gently", "restrained"))
-    happy = music_prompt({**SCENE, "filters": ["Estado de ánimo: Happy o Emotional"]}, 60)
-    assert happy.startswith("Happy or Emotional instrumental track")
-    assert music_prompt({"atmosphere": "Serena"}, 60).startswith("Instrumental track.")
+    assert "Dramatic" not in request.prompt() and "no vocals" in request.prompt()
+    assert scene_request({"filters": ["Género: Cinematic"]}, 60) == (None, f"{INVALID}:lyria")
+    wrong = {**LYRIA, "mood": ["Dramatic"], "tempo": "más lento"}
+    assert scene_request({"lyria": wrong}, 60) == (None, f"{INVALID}:mood,tempo")
 
 
 def test_requested_length_adds_margin_and_policy_declares_music():
@@ -60,6 +56,7 @@ def test_generates_missing_tracks_once_and_keeps_the_delivery_valid(delivered):
     assert [r.scene_id for r in receipts] == [s.scene_id for s in manifest.scenes]
     assert all((root / r.path).is_file() and r.duration_seconds > 0 for r in receipts)
     assert all(r.model == "lyria-prueba" and "no vocals" in r.prompt for r in receipts)
+    assert all(r.prompt == r.request.prompt() for r in receipts)
     assert {a.status for a in music(store, root)} == {"received"}
     assert commission_tracks(store, lyria, renderer, root)[1:] == ([], {}, [])
     assert len(lyria.prompts) == len(receipts)
@@ -114,3 +111,24 @@ def test_the_coordinator_rejects_a_delivery_that_does_not_match_its_receipt(deli
     )
     assert receipts == [] and added == []
     assert set(missing.values()) == {"ENTREGA_NO_VERIFICADA"}
+
+
+def test_a_scene_outside_the_schema_is_not_sent_nor_charged(delivered, monkeypatch):
+    store, renderer, root, manifest, voice, _ = delivered
+    allow(store, root, 16)
+    from produccion.orchestration import music_coordination
+
+    honest = music_coordination.artifact_document
+
+    def broken(state, key):
+        document = honest(state, key)
+        document["output"]["scenes"][0]["lyria"]["genre"] = ["Dramatic"]
+        return document
+
+    monkeypatch.setattr(music_coordination, "artifact_document", broken)
+    lyria = FakeLyria(voice)
+    missing = commission_tracks(store, lyria, renderer, root)[2]
+    first = manifest.scenes[0].scene_id
+    assert missing == {first: f"{INVALID}:genre"}
+    assert len(lyria.prompts) == len(manifest.scenes) - 1
+    assert len(music(store, root)) == len(manifest.scenes) - 1

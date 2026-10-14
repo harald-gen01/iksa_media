@@ -30,7 +30,7 @@ def metadata(state, receipt):
         "prompt": receipt["prompt"],
         "duration_seconds": receipt["duration_seconds"],
         "scene_seconds": receipt["scene_seconds"],
-        **receipt["criteria"],
+        "request": receipt["request"],
         "project_id": str(state.project_id),
         "project_title": state.title,
         "scene_id": receipt["scene_id"],

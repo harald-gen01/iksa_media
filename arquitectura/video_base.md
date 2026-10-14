@@ -55,22 +55,38 @@ defecto es `ninguna`.
 
 El Coordinador Musical identifica las escenas sin pista, se las encarga una por
 una a Music Track Producer y verifica que cada archivo coincida con su recibo.
-Music Track Producer arma la solicitud con lo que la escena pide en la guía de
-Music Producer. Abre con el estado de ánimo y el género que la guía declaró para
-esa escena, sigue con sus términos de búsqueda, tempo, instrumentación, atmósfera,
-energía y lo que debe evitarse. El ánimo lo dicta cada escena: no hay un tono
-fijo. Pide 15 segundos más que la duración de la escena, entre 30 y 195, porque
-el proveedor respeta la duración solo de forma aproximada. Siempre pide música
-instrumental, sin voz, letra ni coros. Usa `lyria-3.5` con
-`GEMINI_API_KEY`; `GEMINI_MODEL_MUSIC` en `.env_modelos` sustituye el modelo.
+La solicitud a Lyria tiene un esquema exacto, `MusicRequest`
+(`src/produccion/domain/music_request.py`). Music Producer entrega en cada escena
+el bloque `lyria`, en inglés: de uno a dos géneros y de uno a tres ánimos tomados
+de una lista cerrada (`lyria_vocabulary.py`, copiada de las guías oficiales de
+prompts de Lyria de AI Studio y Google Cloud), intensidad `low`, `medium` o
+`high`, instrumentación, tempo, estilo, atmósfera, energía y lo que se evita. El
+ánimo lo dicta cada escena: no hay un tono fijo. Los campos en español, los
+términos y los filtros de la guía siguen siendo para la Biblioteca de audio de
+YouTube; Lyria no los lee.
+
+El esquema se valida dos veces. Al nacer la guía, una salida que no cumple se
+rechaza y se vuelve a pedir a Music Producer, con cobro y dentro del límite de
+intentos. Antes de mandar, el Coordinador Musical arma la solicitud con la
+duración; si no cumple, la escena no se manda ni consume cuota y se informa como
+`solicitud_musical_invalida:<campos>`. Los textos libres que traen letras propias
+del español se rechazan; es una detección parcial del idioma.
+
+La plantilla es una sola: género, ánimo con intensidad, instrumentación, tempo,
+estilo, atmósfera, energía, lo que se evita, la línea de solo instrumental y la
+duración. Pide 15 segundos más que la duración de la escena, entre 30 y 195,
+porque el proveedor respeta la duración solo de forma aproximada. Usa
+`lyria-3.5` con `GEMINI_API_KEY`; `GEMINI_MODEL_MUSIC` en `.env_modelos`
+sustituye el modelo.
 
 - Cada pista reserva una unidad de `music_tracks` de la política de consumo antes
   de pedirse y deja un recibo en `10_manifiestos/pista_escena_NNN_<hash>.json` con
-  solicitud, modelo, duración medida y hash.
+  la solicitud estructurada, el texto enviado, modelo, duración medida y hash.
 - Una pista que ya existe nunca se regenera. Para pedir otra versión de una
   escena se borra su archivo y se repite el comando; cada versión se cobra.
 - Si una escena no obtiene pista, el aviso `musica` nombra la escena y el motivo
-  (`BUDGET_EXHAUSTED`, `POLICY_REQUIRED` o el código del proveedor: `lyria_sin_audio_<estado>`,
+  (`solicitud_musical_invalida:<campos>`, `BUDGET_EXHAUSTED`, `POLICY_REQUIRED` o
+  el código del proveedor: `lyria_sin_audio_<estado>`,
   `lyria_audio_corrupt`, `lyria_audio_demasiado_corto`, `lyria_audio_no_reproducible`,
   `lyria_error_<clase>` o un `gemini_http_NNN`). Las demás se
   mezclan y el video base sigue disponible.
@@ -84,8 +100,8 @@ colocó el usuario y `generada` cuando su hash coincide con un recibo.
 ### Biblioteca de audio
 
 Con `produccion configurar --biblioteca /RUTA`, cada pista generada se copia a
-`pistas/<hash>.mp3` junto a `pistas/<hash>.json`, que guarda solicitud, modelo,
-duraciones, criterio de la escena, proyecto, escena y fecha. La carpeta vive
+`pistas/<hash>.mp3` junto a `pistas/<hash>.json`, que guarda el texto enviado,
+la solicitud estructurada, modelo, duraciones, proyecto, escena y fecha. La carpeta vive
 fuera del repositorio del motor. La copia es repetible y no incluye pistas
 aportadas ni pistas que el usuario sustituyó. El motor todavía no busca en la
 biblioteca: reutilizar una pista es copiarla a `07_musica/` y usar `propia`.

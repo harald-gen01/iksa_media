@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 
 from produccion.agents.contracts import InputArtifact
 from produccion.domain.models import Record, Text
+from produccion.domain.music_request import MusicCriteria
 from produccion.domain.revisable_input import RevisableInput
 
 
@@ -82,6 +83,7 @@ class MusicScene(Record):
     transition_notes: Text
     relative_level: Text
     continues_under_host: bool
+    lyria: MusicCriteria
 
 
 class MusicOutput(Record):

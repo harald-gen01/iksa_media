@@ -28,7 +28,7 @@ def test_generated_tracks_reach_the_library_once_with_metadata(delivered, tmp_pa
     assert meta["origin"] == "generada" and meta["model"] == "lyria-prueba"
     assert meta["project_id"] == str(state.project_id) and meta["scene_id"] == "escena_001"
     assert "no vocals" in meta["prompt"] and meta["duration_seconds"] > 0
-    assert meta["guide_id"] == state.active_music_id and meta["atmosphere"] and meta["energy"]
+    assert meta["guide_id"] == state.active_music_id and meta["request"]["mood"]
     assert assemble_video(root, "lyria", FakeLyria(voice), library)[3] == []
     assert sync_library(store, store.load(root), library) == []
 

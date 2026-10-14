@@ -2,13 +2,7 @@
 
 from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
-from produccion.domain.music_generation import (
-    AGENT,
-    RECEIPT_KIND,
-    MusicReceipt,
-    criteria,
-    music_prompt,
-)
+from produccion.domain.music_generation import AGENT, RECEIPT_KIND, MusicReceipt
 from produccion.orchestration.consumption_budget import reserve, settle
 from produccion.orchestration.known_failures import diagnostic_of, known_failure
 from produccion.orchestration.video_music import track_path
@@ -38,9 +32,12 @@ def _measure(renderer, path):
         raise invalid from None
 
 
-def produce_track(projects, generator, renderer, state, scene, guide, guide_id):
-    """Devuelve (estado, recibo) o (estado, código de la falla); reserva antes de pedir."""
-    prompt = music_prompt(guide, scene.end_seconds - scene.start_seconds)
+def produce_track(projects, generator, renderer, state, scene, request, guide_id):
+    """Devuelve (estado, recibo) o (estado, código de la falla); reserva antes de pedir.
+
+    `request` llega validada por el Coordinador Musical; se manda tal cual su plantilla.
+    """
+    prompt = request.prompt()
     work, resource = _keys(state, scene, prompt, generator.model)
     state, attempt = reserve(
         projects, state, work_key=work, resource_key=resource, agent_id=AGENT,
@@ -63,7 +60,7 @@ def produce_track(projects, generator, renderer, state, scene, guide, guide_id):
         scene_id=scene.scene_id, guide_id=guide_id, model=generator.model, prompt=prompt,
         scene_seconds=scene.end_seconds - scene.start_seconds, duration_seconds=duration,
         path=track_path(scene), sha256=projects.file_digest(target),
-        attempt_id=attempt.attempt_id, criteria=criteria(guide),
+        attempt_id=attempt.attempt_id, request=request,
     )
     key = f"pista_{scene.scene_id}_{receipt.sha256[:16]}"
     candidate, files = state.model_copy(deep=True), {}

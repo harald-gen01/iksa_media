@@ -529,7 +529,11 @@ instrucciones correspondientes, marca el estado como pendiente y reporta la
 dependencia. En `comercial_automatico`, audio, visuales y miniatura son obligatorios:
 la falta de proveedor, cuota o archivo bloquea en vez de degradarlos a pendientes
 humanos. El Music Producer entrega criterios para la Biblioteca de audio de
-YouTube; no genera ni descarga música. Ningún agente debe afirmar que generó un
+YouTube y, por escena, el bloque `lyria` en inglés con el esquema exacto que se
+mandaría a Lyria (género y ánimo de una lista cerrada tomada de sus guías
+oficiales); no genera ni descarga música. El esquema se valida al nacer la guía
+y otra vez en el Coordinador Musical antes de consumir; lo que no cumple no se
+manda. Ningún agente debe afirmar que generó un
 archivo inexistente.
 
 La música tiene tres modos, elegidos por configuración o por video: `ninguna`

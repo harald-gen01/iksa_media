@@ -22,6 +22,10 @@ def host_view(output):
     )
 
 
+def lyria_view(criteria):
+    return "".join(f"- {line}\n" for line in criteria.lines())
+
+
 def music_view(output):
     sections = []
     for scene in output.scenes:
@@ -34,7 +38,8 @@ def music_view(output):
             f"- Atmósfera: {scene.atmosphere}\n- Buscar: {', '.join(scene.search_terms)}\n"
             f"- Filtros: {', '.join(scene.filters)}\n- Evitar: {', '.join(scene.avoid)}\n"
             f"- Transición: {scene.transition_notes}\n- Nivel: {scene.relative_level}\n"
-            f"- Bajo conductor: {'sí' if scene.continues_under_host else 'no'}\n"
+            f"- Bajo conductor: {'sí' if scene.continues_under_host else 'no'}\n\n"
+            f"Para Lyria:\n\n{lyria_view(scene.lyria)}"
         )
     table = (
         "## Selección del usuario\n\n| Escena | Pista | Artista | Enlace | Atribución |\n"

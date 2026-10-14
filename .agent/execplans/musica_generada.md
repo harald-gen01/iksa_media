@@ -43,6 +43,11 @@ Demostración: `uv run produccion producir --idea '…' --musica lyria` termina 
 - [x] 2026-10-11 — La solicitud abre con el ánimo y el género que pide cada
   escena, incluye sus términos de búsqueda y pide 15 segundos de margen; las
   fallas de Lyria registran su motivo. Pendiente oírlo en un video real.
+- [x] 2026-10-14 — Esquema exacto de la solicitud (`MusicRequest`): Music
+  Producer entrega el bloque `lyria` en inglés con género y ánimo de una lista
+  cerrada tomada de las guías oficiales de Lyria e intensidad; se valida al nacer
+  la guía y en el Coordinador Musical antes de reservar. Sustituye la lectura de
+  ánimo y género por prefijo dentro de los filtros. Pendiente oírlo en un video real.
 - [ ] Hito 5, segunda parte: un video nuevo completo con `producir --musica lyria`.
 - [ ] El usuario escucha el resultado: ausencia de voz, calidad y empalmes.
 
@@ -78,6 +83,17 @@ Demostración: `uv run produccion producir --idea '…' --musica lyria` termina 
 - 2026-10-10 — **El prompt se arma en código** con los campos que
   `music_producer` ya entrega. No se modifican instrucciones de agentes
   existentes.
+- 2026-10-14 — **Lo que se manda a Lyria tiene un esquema en código y se
+  rechaza si no cumple.** Razón: el ánimo se perdió en un video real porque la
+  guía escribió «Ánimo:» y el código buscaba «Estado de ánimo:». Sustituye la
+  decisión del 2026-10-10 de armar el prompt sin cambiar instrucciones: Music
+  Producer ahora entrega el bloque `lyria`. Los géneros incluyen la lista
+  completa de AI Studio para que otros tonos de canal sean posibles; «Dramatic»
+  no está en ninguna guía y no se admite.
+- 2026-10-14 — **Todo lo que va a Lyria se escribe en inglés.** Ninguna guía
+  oficial lo exige; sus ejemplos y su vocabulario están en inglés y así no se
+  mezclan idiomas. Los textos con letras del español se rechazan (detección
+  parcial). La parte en español de la guía queda para YouTube.
 - 2026-10-10 — **No se diseña compatibilidad con videos anteriores.** El sistema
   está en pruebas; la capacidad se valida en un video nuevo.
 - 2026-10-10 — **Si una escena falla, se mezclan las demás** y la escena queda

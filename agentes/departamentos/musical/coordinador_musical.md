@@ -17,14 +17,18 @@ No define el criterio musical, no genera audio y no mezcla.
 ## QUÉ DEBE HACER
 
 1. Identificar qué escenas ya tienen pista en `07_musica/` y cuáles no.
-2. Entregar a Music Track Producer, una por una y en orden, solo las escenas sin
-   pista, con su criterio y su duración.
-3. Verificar cada entrega: que el archivo exista, que su hash coincida con el
+2. Armar para cada escena sin pista su solicitud con el bloque `lyria` de la guía
+   y su duración, y validarla contra el esquema `MusicRequest`. Si no cumple, la
+   escena no se encarga ni consume cuota: se reporta como
+   `solicitud_musical_invalida:<campos>`.
+3. Entregar a Music Track Producer, una por una y en orden, solo las solicitudes
+   válidas.
+4. Verificar cada entrega: que el archivo exista, que su hash coincida con el
    recibo y que tenga duración.
-4. Detener el encargo si la política no tiene cuota o hay un resultado externo
+5. Detener el encargo si la política no tiene cuota o hay un resultado externo
    sin conciliar, y dejar las escenas restantes sin pista.
-5. Conservar en la biblioteca de audio las pistas generadas e intactas.
-6. Reportar al Orchestrator las pistas nuevas y las escenas sin pista con su
+6. Conservar en la biblioteca de audio las pistas generadas e intactas.
+7. Reportar al Orchestrator las pistas nuevas y las escenas sin pista con su
    motivo.
 
 ## SALIDA OBLIGATORIA

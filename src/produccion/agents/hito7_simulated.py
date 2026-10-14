@@ -81,6 +81,17 @@ def music(payload):
                 transition_notes="Fundido suave hacia la escena siguiente.",
                 relative_level="Bajo la voz; nunca competir con ella.",
                 continues_under_host=number in (1, len(groups)),
+                lyria=dict(
+                    genre=["Cinematic"],
+                    mood=["Tense", "Ominous"],
+                    intensity="low",
+                    instrumentation=["sparse piano", "soft electronic texture"],
+                    tempo="around 90 BPM",
+                    style="SIMULATION: restrained documentary underscore",
+                    atmosphere="sober financial documentary",
+                    energy="medium and contained",
+                    avoid=["exaggerated epic brass", "invasive percussion"],
+                ),
             )
             for number, group in enumerate(groups, 1)
         ]

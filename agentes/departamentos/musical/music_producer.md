@@ -31,6 +31,25 @@ la voz y si continúa bajo un segmento del conductor. No afirmar que una pista f
 buscada o elegida. El motor genera la tabla vacía para que el usuario registre su
 selección posterior.
 
+Cada escena incluye además el bloque `lyria`, el criterio con que se generaría su
+pista si el usuario elige música generada. Todo el bloque se escribe en inglés,
+sin acentos, eñes ni signos de apertura:
+
+- `genre`: uno o dos géneros, sin repetir, tomados solo de la lista del esquema.
+- `mood`: de uno a tres ánimos, sin repetir, tomados solo de la lista del esquema.
+- `intensity`: `low`, `medium` o `high`; cuánto pesa el ánimo bajo la voz.
+- `instrumentation`: los instrumentos principales.
+- `tempo`: velocidad aproximada, de preferencia con BPM.
+- `style`: el carácter de la pieza en pocas palabras.
+- `atmosphere` y `energy`: el ambiente y la energía de la escena.
+- `avoid`: lo que la pista no debe tener; puede quedar vacío.
+
+Las listas del esquema provienen de las guías oficiales de prompts de Lyria. Elegir
+el género y el ánimo que pide la escena —oscuro, tenso, luminoso o triunfal—, no un
+tono neutro por costumbre. Una salida que no cumpla el esquema se rechaza y se
+vuelve a pedir. Los campos en español de la guía y los términos y filtros de búsqueda
+siguen siendo para la Biblioteca de audio de YouTube.
+
 En `comercial_automatico`, esta guía se genera como parte del flujo sin añadir un
 checkpoint. Las pistas finales y sus atribuciones permanecen como aportes humanos
 permitidos; su ausencia se registra en el inventario, pero no bloquea

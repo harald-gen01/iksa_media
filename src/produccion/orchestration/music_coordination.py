@@ -2,7 +2,7 @@
 
 from produccion.domain.automation import AutomationFailure
 from produccion.domain.layout import contained_path
-from produccion.domain.music_generation import MusicReceipt
+from produccion.domain.music_generation import MusicReceipt, scene_request
 from produccion.domain.video_assembly import AssemblyManifest
 from produccion.orchestration.music_generation import produce_track
 from produccion.orchestration.music_library import sync_library
@@ -44,9 +44,14 @@ def commission_tracks(projects, generator, renderer, root, library=None):
         for scene, guide in zip(scenes, guides, strict=True):
             if _has_track(state, scene):
                 continue
+            # Una solicitud fuera del esquema no se manda ni gasta: se reporta el campo.
+            request, invalid = scene_request(guide, scene.end_seconds - scene.start_seconds)
+            if invalid:
+                missing[scene.scene_id] = invalid
+                continue
             try:
                 state, outcome = produce_track(
-                    projects, generator, renderer, state, scene, guide, guide_id
+                    projects, generator, renderer, state, scene, request, guide_id
                 )
             except AutomationFailure as failure:
                 # Sin cuota o con una reserva incierta no se encarga ninguna escena más.
