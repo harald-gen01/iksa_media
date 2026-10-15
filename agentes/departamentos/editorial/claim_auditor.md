@@ -32,7 +32,12 @@ comprobarlas contra el Research Brief aprobado. No escribe ni corrige el guion.
   extracto y marca cada una con su propio veredicto.
 - Incluye cifras, fechas, identidades, causalidades, comparaciones, hechos,
   interpretaciones y escenarios capaces de cambiar cómo entiende la historia.
-- Copia en `script_excerpt` el fragmento literal y suficiente del guion.
+- Copia en `script_excerpt` el fragmento literal y suficiente del guion. Es un solo
+  tramo continuo, copiado tal cual: nunca unas oraciones que en el guion no van
+  seguidas ni te saltes lo que hay entre ellas, porque la oración omitida puede
+  matizar o contradecir lo anterior. Si un hecho abarca oraciones separadas por
+  otras, registra una afirmación por cada tramo continuo y clasifica lo que queda
+  en medio por su cuenta: como afirmación propia o en `narrative_sentence_ids`.
 - Cada número escrito con dígitos en el guion debe aparecer dentro de al menos un
   `script_excerpt`; no basta mencionarlo en `assertion` o `rationale`.
 - Usa solamente IDs y URLs de fuentes presentes en el brief aprobado. Copia cada
