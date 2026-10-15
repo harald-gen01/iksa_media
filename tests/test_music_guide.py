@@ -5,6 +5,7 @@ from production_helpers import production_flow
 from pydantic import ValidationError
 
 from produccion.orchestration.hito7 import Hito7Coordinator
+from produccion.orchestration.known_failures import rejection_note
 from produccion.orchestration.music_guide import MusicGuideCoordination
 from produccion.storage.authorization import artifact_document
 
@@ -36,8 +37,11 @@ def test_the_musical_coordinator_accepts_only_a_complete_guide(produced):
     cuts = scenes[0]["cut_ids"]
     for wrong in ([*cuts, cuts[0]], ["corte_999", *cuts[1:]], [*cuts[1:], "corte_999"]):
         broken = [{**scenes[0], "cut_ids": wrong}, *scenes[1:]]
-        with pytest.raises(ValueError, match="cubrir una vez"):
+        with pytest.raises(ValueError, match="cubrir una vez") as caught:
             musical.validate(state, {**guide, "scenes": broken})
+    # El reintento sabe qué cortes fallaron: el que falta y el ajeno.
+    assert rejection_note(caught.value) == f"music_cuts_not_covered: {cuts[0]}, corte_999"
     without = [{k: v for k, v in scenes[0].items() if k != "lyria"}, *scenes[1:]]
     with pytest.raises(ValidationError):
         musical.validate(state, {**guide, "scenes": without})
+

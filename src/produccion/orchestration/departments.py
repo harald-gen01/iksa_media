@@ -13,6 +13,7 @@ from produccion.agents.contracts import (
 )
 from produccion.domain.layout import contained_path
 from produccion.domain.models import ProjectState
+from produccion.domain.output_rejection import OutputRejected
 from produccion.domain.states import WorkflowState as S
 from produccion.storage.authorization import require_authorized_input
 from produccion.storage.project_store import ProjectStore
@@ -100,10 +101,17 @@ class EditorialCoordinator:
         self, state: ProjectState, output: ValidationOutput, artifact_id: str
     ) -> None:
         round_number = state.validator_round + 1
-        if round_number > 3 or (round_number == 3 and output.verdict == "REESCRIBIR"):
+        if round_number > 3:
             raise ValueError("No existe una cuarta ronda; tercera pasada no admite REESCRIBIR.")
-        if round_number < 3 and output.verdict == "APROBADO CON OBSERVACIONES":
-            raise ValueError("APROBADO CON OBSERVACIONES solo corresponde a la tercera pasada.")
+        if (round_number == 3 and output.verdict == "REESCRIBIR") or (
+            round_number < 3 and output.verdict == "APROBADO CON OBSERVACIONES"
+        ):
+            raise OutputRejected(
+                "validator_verdict_not_allowed",
+                [f"pasada_{round_number}", output.verdict.replace(" ", "_")],
+                "El veredicto no corresponde a la pasada: REESCRIBIR no existe en la "
+                "tercera y APROBADO CON OBSERVACIONES solo existe en la tercera.",
+            )
         state.validator_round = round_number
         state.active_diagnosis_id = artifact_id
         state.last_verdict = output.verdict

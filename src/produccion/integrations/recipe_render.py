@@ -5,6 +5,7 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
+from produccion.domain.output_rejection import OutputRejected
 from produccion.domain.render_recipe import RenderRecipe
 from produccion.integrations.production_render import explanation_card
 
@@ -51,7 +52,9 @@ def validate_plan_recipes(plan, brief):
                 visual.render_recipe, document, visual.required_source, visual.exact_fact
             )
         except ValueError as error:
-            raise ValueError(f"{visual.visual_id}: {error}") from error
+            raise OutputRejected(
+                "visual_recipe_invalid", [visual.visual_id], f"{visual.visual_id}: {error}"
+            ) from error
 
 
 def render_recipe(spec):

@@ -57,10 +57,46 @@ INCOMPLETE_OUTPUT = frozenset(
 )
 
 
-def retryable_output(error):
-    """Motivo para cobrar y repetir una salida incompleta, o None si no aplica."""
+# Rechazos que el propio especialista puede corregir si sabe qué partes fallaron.
+CORRECTABLE_OUTPUT = frozenset(
+    {
+        "claim_ids_not_consecutive",
+        "claim_source_not_in_brief",
+        "claim_url_mismatch",
+        "claim_source_not_retrieved",
+        "claim_inaccessible_without_retrieval_failure",
+        "music_cuts_not_covered",
+        "visual_too_many_cuts",
+        "visual_cut_unknown",
+        "visual_cuts_not_consecutive",
+        "visual_coverage_incomplete",
+        "visual_cuts_overlap",
+        "visual_source_not_in_brief",
+        "visual_recipe_invalid",
+        "host_cuts_repeated",
+        "host_cuts_unknown",
+        "metadata_chapters_without_times",
+        "validator_verdict_not_allowed",
+    }
+)
+
+
+def output_note(error):
+    """Código y partes de una salida rechazada que admite otro intento, o None."""
     code = getattr(error, "diagnostic_code", None)
-    return f"La salida no cubre lo exigido: {code}." if code in INCOMPLETE_OUTPUT else None
+    if code not in INCOMPLETE_OUTPUT | CORRECTABLE_OUTPUT:
+        return None
+    return getattr(error, "note", None) or code
+
+
+def retryable_output(error):
+    """Motivo para cobrar y repetir una salida rechazada, o None si no aplica."""
+    note = output_note(error)
+    if note is None:
+        return None
+    if error.diagnostic_code in INCOMPLETE_OUTPUT:
+        return f"La salida no cubre lo exigido: {note}."
+    return f"La salida incumple su contrato: {note}."
 
 
 # Fallas que rechazan la salida misma; una caída del servidor no le dice nada al modelo.
@@ -68,8 +104,8 @@ SCHEMA_FAILURES = frozenset({"ModelBehaviorError", "gemini_invalid_result"})
 
 
 def rejection_note(error):
-    """Código del motor que explica al siguiente intento por qué se rechazó, o None."""
-    code = getattr(error, "diagnostic_code", None)
-    if code in INCOMPLETE_OUTPUT:
-        return code
+    """Código y partes que explican al siguiente intento por qué se rechazó, o None."""
+    note = output_note(error)
+    if note is not None:
+        return note
     return "output_schema_invalid" if diagnostic_of(error) in SCHEMA_FAILURES else None

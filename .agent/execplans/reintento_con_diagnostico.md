@@ -20,8 +20,11 @@ instrucción de agente cambia, así que no se revisan perfiles de ejecución.
 - [x] 2026-10-15 — H1 — Campo `retry_note` fuera de la huella del trabajo; OpenAI
   y Gemini lo envían como `previous_rejection` (`agents/retry_note.py`). Por ahora
   la nota es solo el código: `output_schema_invalid` o el de `INCOMPLETE_OUTPUT`.
-  Pruebas en `tests/test_retry_note.py`; suite completa: 608 pasan.
-- [ ] H2 — Rechazos del motor con detalle; decidir cuáles se reintentan.
+  Prueba en `tests/test_retry_note.py`.
+- [x] 2026-10-15 — H2 — Rechazos del motor con detalle (`domain/output_rejection.py`).
+  Se reintentan además los 17 códigos de `CORRECTABLE_OUTPUT`. Pruebas en
+  `tests/test_rejection_detail.py` y una aserción en `tests/test_music_guide.py`.
+  Las pruebas de H1 y H2 se compactaron a tres por pedido del usuario; suite: 607.
 - [ ] H3 — Errores de esquema con la ruta del campo, sin texto del proveedor.
 - [ ] H4 — Al reanudar tras un bloqueo, el primer intento nuevo recibe la nota.
 
@@ -52,6 +55,28 @@ instrucción de agente cambia, así que no se revisan perfiles de ejecución.
   anterior.
 - 2026-10-15 — **Sin nota, la solicitud se serializa igual que antes.** El campo se
   omite cuando es `None`, así que `request_id` y los recibos existentes no cambian.
+
+- 2026-10-15 — **Qué rechazos se reintentan (acordado con el usuario).** Además de
+  los cuatro de cobertura del Claim Auditor:
+  - guía musical que no cubre cada corte una vez y en orden;
+  - cobertura, fuentes y recetas del plan visual;
+  - cortes repetidos o inexistentes de Host Segments;
+  - capítulos de Metadata sin tiempos;
+  - veredicto del Validator que no corresponde a su pasada;
+  - identificadores, fuentes y URLs de cada afirmación del Claim Auditor, incluidas
+    `claim_source_not_retrieved` y `claim_inaccessible_without_retrieval_failure`.
+    Las copias entregadas las registra el motor y el modelo no puede inventarlas;
+    el reintento pasa por las mismas barreras.
+- 2026-10-15 — **Siguen bloqueando.** `claim_retrieval_not_in_brief`, porque sería
+  una falla del motor, y las fuentes del Research Producer, que ya tienen su propio
+  camino de regreso. Tampoco se reintenta una cuarta pasada del Validator.
+- 2026-10-15 — **El Claim Auditor reporta todas las afirmaciones fallidas.** Antes
+  se detenía en la primera. Se revisa código por código, en el mismo orden de
+  gravedad, y se reportan todas las afirmaciones que fallan el primer código
+  afectado.
+- 2026-10-15 — **Identificadores seguros.** Solo pasan identificadores de hasta 40
+  caracteres sin espacios (`safe_ids`), como máximo 12. Las afirmaciones se
+  numeran por el motor; un identificador libre del modelo con espacios se descarta.
 
 ## Outcomes & Retrospective
 

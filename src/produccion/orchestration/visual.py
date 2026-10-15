@@ -7,6 +7,7 @@ from produccion.agents.contracts import CoordinationOutput, ResearchOutput
 from produccion.agents.visual_asset_producer import VisualAssetProducer
 from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
+from produccion.domain.output_rejection import OutputRejected
 from produccion.domain.visual import VisualInput, VisualPlan
 from produccion.domain.visual_assets import VisualAssets, VisualAssetsInput
 from produccion.integrations.recipe_render import validate_plan_recipes
@@ -45,8 +46,11 @@ class VisualCoordinator:
         payload = self.payload(state)
         brief = ResearchOutput.model_validate(json.loads(payload["brief"]["content"])["output"])
         sources = {str(source.url) for source in brief.fuentes}
-        if any(v.required_source and v.required_source not in sources for v in plan.visuals):
-            raise ValueError("La fuente visual debe estar en el brief aprobado; no se inventa.")
+        foreign = [v.visual_id for v in plan.visuals
+                   if v.required_source and v.required_source not in sources]
+        if foreign:
+            raise OutputRejected("visual_source_not_in_brief", foreign,
+                                 "La fuente visual debe estar en el brief aprobado; no se inventa.")
         validate_plan_recipes(plan, brief)
         return plan
 

@@ -11,6 +11,7 @@ from produccion.domain.hito7 import (
     PackagingOutput,
     ProductionInput,
 )
+from produccion.domain.output_rejection import OutputRejected, raise_first
 from produccion.orchestration.audio_inputs import AudioInputs
 from produccion.orchestration.departments import read_input
 from produccion.orchestration.music_guide import MusicGuideCoordination
@@ -91,19 +92,25 @@ class Hito7Coordinator:
         if role == "host_segments_writer":
             output = HostOutput.model_validate(raw)
             known = set(state.cut_ids)
-            for segment in output.camera_segments:
-                if len(segment.linked_cut_ids) != len(set(segment.linked_cut_ids)):
-                    raise ValueError("Una aparición no puede repetir cortes.")
-                if not set(segment.linked_cut_ids).issubset(known):
-                    raise ValueError("Una aparición menciona cortes inexistentes.")
+            segments = output.camera_segments
+            raise_first([
+                ("host_cuts_repeated", [
+                    s.segment_id for s in segments
+                    if len(s.linked_cut_ids) != len(set(s.linked_cut_ids))
+                ]),
+                ("host_cuts_unknown", [
+                    s.segment_id for s in segments if not set(s.linked_cut_ids) <= known
+                ]),
+            ])
             return output
         if role == "packaging_producer":
             return PackagingOutput.model_validate(raw)
         if role == "metadata_producer":
             output = MetadataOutput.model_validate(raw)
             if output.chapters:
-                raise ValueError(
-                    "Sin tiempos finales aportados, los capítulos deben quedar vacíos."
+                raise OutputRejected(
+                    "metadata_chapters_without_times",
+                    message="Sin tiempos finales aportados, los capítulos deben quedar vacíos.",
                 )
             return output
         raise ValueError("Especialista ajeno al Hito 7.")

@@ -4,6 +4,7 @@ import json
 
 from produccion.agents.contracts import ResearchOutput
 from produccion.domain.claims import ClaimAudit, ClaimAuditInput
+from produccion.domain.output_rejection import OutputRejected, raise_first
 from produccion.domain.states import WorkflowState as S
 from produccion.orchestration.claim_coverage import (
     has_literal_excerpt,
@@ -14,10 +15,8 @@ from produccion.orchestration.claim_coverage import (
 from produccion.orchestration.departments import read_input, reference_date
 
 
-class ClaimAuditViolation(ValueError):
-    def __init__(self, diagnostic_code):
-        self.diagnostic_code = diagnostic_code
-        super().__init__(diagnostic_code)
+class ClaimAuditViolation(OutputRejected):
+    """Rechazo del mapa de afirmaciones con las afirmaciones u oraciones que lo causan."""
 
 
 class ClaimAuditCoordinator:
@@ -36,11 +35,17 @@ class ClaimAuditCoordinator:
             raise ClaimAuditViolation("claim_retrieval_not_in_brief")
         failed = {r.url for r in records if r.status not in ("retrieved", "cited")}
         observed = {r.url for r in records if r.status in ("retrieved", "cited")} - failed
-        for claim in audit.claims:
-            if claim.verdict == "RESPALDADA" and not set(claim.source_urls).issubset(observed):
-                raise ClaimAuditViolation("claim_source_not_retrieved")
-            if claim.verdict == "FUENTE_INACCESIBLE" and not set(claim.source_urls) & failed:
-                raise ClaimAuditViolation("claim_inaccessible_without_retrieval_failure")
+        claims = list(enumerate(audit.claims, 1))
+        raise_first([
+            ("claim_source_not_retrieved", [
+                f"claim_{n:03d}" for n, c in claims
+                if c.verdict == "RESPALDADA" and not set(c.source_urls).issubset(observed)
+            ]),
+            ("claim_inaccessible_without_retrieval_failure", [
+                f"claim_{n:03d}" for n, c in claims
+                if c.verdict == "FUENTE_INACCESIBLE" and not set(c.source_urls) & failed
+            ]),
+        ], ClaimAuditViolation)
 
     def payload(self, state):
         from produccion.orchestration.document_evidence import load_evidence
@@ -61,24 +66,32 @@ class ClaimAuditCoordinator:
         brief = ResearchOutput.model_validate(json.loads(payload["brief"]["content"])["output"])
         script = json.loads(payload["script"]["content"])["output"]["script"]
         sources = {source.source_id: str(source.url) for source in brief.fuentes}
-        for number, claim in enumerate(audit.claims, 1):
-            if claim.claim_id != f"claim_{number:03d}":
-                raise ClaimAuditViolation("claim_ids_not_consecutive")
-            if not has_literal_excerpt(script, claim.script_excerpt):
-                raise ClaimAuditViolation("claim_excerpt_not_literal")
-            if not set(claim.source_ids).issubset(sources):
-                raise ClaimAuditViolation("claim_source_not_in_brief")
-            expected = sorted({sources[source_id] for source_id in claim.source_ids})
-            if sorted(set(claim.source_urls)) != expected:
-                raise ClaimAuditViolation("claim_url_mismatch")
-        missing = uncovered_numbers(script, [claim.script_excerpt for claim in audit.claims])
-        if missing:
-            raise ClaimAuditViolation("numeric_claim_not_mapped")
+        claims = [(f"claim_{n:03d}", c) for n, c in enumerate(audit.claims, 1)]
         excerpts = [claim.script_excerpt for claim in audit.claims]
-        if not set(audit.narrative_sentence_ids) <= {s[0] for s in sentences(script)}:
-            raise ClaimAuditViolation("narrative_sentence_unknown")
-        if uncovered_sentences(script, excerpts, audit.narrative_sentence_ids):
-            raise ClaimAuditViolation("sentence_not_classified")
+        known = {s[0] for s in sentences(script)}
+
+        def urls(claim):
+            return sorted({sources[i] for i in claim.source_ids if i in sources})
+
+        raise_first([
+            ("claim_ids_not_consecutive", [i for i, c in claims if c.claim_id != i]),
+            ("claim_excerpt_not_literal", [
+                i for i, c in claims if not has_literal_excerpt(script, c.script_excerpt)
+            ]),
+            ("claim_source_not_in_brief", [
+                i for i, c in claims if not set(c.source_ids).issubset(sources)
+            ]),
+            ("claim_url_mismatch", [
+                i for i, c in claims if sorted(set(c.source_urls)) != urls(c)
+            ]),
+            ("numeric_claim_not_mapped", uncovered_numbers(script, excerpts)),
+            ("narrative_sentence_unknown", [
+                i for i in audit.narrative_sentence_ids if i not in known
+            ]),
+            ("sentence_not_classified", uncovered_sentences(
+                script, excerpts, audit.narrative_sentence_ids
+            )),
+        ], ClaimAuditViolation)
         return audit
 
     def accept(self, state, audit, artifact_id):

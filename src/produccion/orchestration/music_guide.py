@@ -5,6 +5,7 @@ El archivado de la guía sigue en el registro común de textos de producción
 """
 
 from produccion.domain.hito7 import MusicOutput, ProductionInput
+from produccion.domain.output_rejection import OutputRejected
 from produccion.orchestration.audio_inputs import AudioInputs
 from produccion.orchestration.departments import read_input
 from produccion.orchestration.production_feedback import feedback
@@ -32,5 +33,13 @@ class MusicGuideCoordination:
         output = MusicOutput.model_validate(raw)
         ordered = [cut for scene in output.scenes for cut in scene.cut_ids]
         if ordered != state.cut_ids:
-            raise ValueError("Las escenas deben cubrir una vez todos los cortes y en orden.")
+            # Cortes faltantes, repetidos o ajenos; si solo cambió el orden, los desplazados.
+            wrong = [c for c in state.cut_ids if ordered.count(c) != 1]
+            wrong += [c for c in ordered if c not in state.cut_ids]
+            wrong = wrong or [c for c, e in zip(ordered, state.cut_ids, strict=False) if c != e]
+            raise OutputRejected(
+                "music_cuts_not_covered",
+                wrong,
+                "Las escenas deben cubrir una vez todos los cortes y en orden.",
+            )
         return output

@@ -5,6 +5,7 @@ import re
 from pydantic import model_validator
 
 from produccion.agents.contracts import InputArtifact, VisualOutput
+from produccion.domain.output_rejection import OutputRejected
 from produccion.domain.revisable_input import RevisableInput
 
 
@@ -47,21 +48,25 @@ class VisualPlan(VisualOutput):
         positions = {cut_id: index for index, cut_id in enumerate(cut_ids)}
         for visual in self.visuals:
             if len(visual.cut_ids) > 4:
-                raise ValueError("Un visual puede cubrir como máximo cuatro cortes.")
+                raise OutputRejected("visual_too_many_cuts", [visual.visual_id],
+                                     "Un visual puede cubrir como máximo cuatro cortes.")
             for cut_id in visual.cut_ids:
                 if cut_id not in result:
-                    raise ValueError(f"El plan menciona un corte desconocido: {cut_id}.")
+                    raise OutputRejected("visual_cut_unknown", [visual.visual_id, cut_id],
+                                         f"El plan menciona un corte desconocido: {cut_id}.")
                 result[cut_id].append(visual.visual_id)
             indexes = [positions[cut_id] for cut_id in visual.cut_ids]
             expected = list(range(indexes[0], indexes[0] + len(indexes)))
             if indexes != expected:
-                raise ValueError("Los cortes de un visual deben ser consecutivos y ordenados.")
+                raise OutputRejected("visual_cuts_not_consecutive", [visual.visual_id],
+                                     "Los cortes de un visual deben ser consecutivos y ordenados.")
         missing = [cut_id for cut_id, visuals in result.items() if not visuals]
         if missing:
-            raise ValueError("Cobertura visual incompleta: " + ", ".join(missing))
+            raise OutputRejected("visual_coverage_incomplete", missing,
+                                 "Cobertura visual incompleta: " + ", ".join(missing))
         overlaps = [cut_id for cut_id, visuals in result.items() if len(visuals) > 1]
         if overlaps:
-            raise ValueError(
-                "Cada corte debe consumir exactamente un visual: " + ", ".join(overlaps)
-            )
+            raise OutputRejected("visual_cuts_overlap", overlaps,
+                                 "Cada corte debe consumir exactamente un visual: "
+                                 + ", ".join(overlaps))
         return result

@@ -33,12 +33,13 @@ def test_a_sentence_is_covered_only_when_quoted_whole_or_declared_narrative():
     assert uncovered_sentences(SCRIPT, [SCRIPT], []) == []
 
 
-def test_only_coverage_violations_are_retryable():
+def test_only_correctable_violations_are_retryable():
     error = ValueError("x")
     assert retryable_output(error) is None
     error.diagnostic_code = "sentence_not_classified"
     assert "sentence_not_classified" in retryable_output(error)
-    error.diagnostic_code = "claim_source_not_in_brief"
+    # Una fuente entregada que no está en el brief es falla del motor, no del modelo.
+    error.diagnostic_code = "claim_retrieval_not_in_brief"
     assert retryable_output(error) is None
 
 
