@@ -5,10 +5,16 @@ import json
 from produccion.agents.contracts import AgentResult
 from produccion.domain.automation import AutomationFailure
 from produccion.domain.fingerprints import fingerprint
-from produccion.orchestration.consumption_budget import charge_and_retry, reserve, settle
+from produccion.orchestration.consumption_budget import (
+    charge_and_retry,
+    reserve,
+    settle,
+    stop_on_limit,
+)
 from produccion.orchestration.known_failures import (
     diagnostic_of,
     known_failure,
+    limited,
     retryable_output,
 )
 from produccion.orchestration.plan_correction import scoped_plan
@@ -59,7 +65,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
                 engine.validate_output(state, request, result)
             except ValueError:
                 result = None
-    elif previous and previous.status == "consumed" and not retry:
+    elif previous and previous.status == "consumed" and not retry and not limited(previous):
         raise AutomationFailure(
             "RESULT_UNAVAILABLE", "Consumo resuelto sin salida; indica un reintento seguro."
         )
@@ -81,6 +87,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
         try:
             result = AgentResult.model_validate(executor.run(request).model_dump())
         except Exception as error:
+            stop_on_limit(engine.store, state, previous, error)
             retried = charge_and_retry(engine.store, state, key, previous, known_failure(error))
             if retried is not None:
                 state = retried

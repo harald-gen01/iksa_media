@@ -3,7 +3,7 @@
 from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import contained_path
 from produccion.domain.music_generation import AGENT, RECEIPT_KIND, MusicReceipt
-from produccion.orchestration.consumption_budget import reserve, settle
+from produccion.orchestration.consumption_budget import reserve, settle, stop_on_limit
 from produccion.orchestration.known_failures import diagnostic_of, known_failure
 from produccion.orchestration.video_music import track_path
 from produccion.storage.consumption_documents import load_ledger
@@ -49,6 +49,8 @@ def produce_track(projects, generator, renderer, state, scene, request, guide_id
         duration = _measure(renderer, target)
     except Exception as error:
         target.unlink(missing_ok=True)
+        # Un 429 detiene el encargo: las escenas restantes esperan a que se revise la cuenta.
+        stop_on_limit(projects, state, attempt, error)
         reason = known_failure(error)
         # Sin respuesta cierta la reserva queda incierta y exige conciliación explícita.
         state = settle(

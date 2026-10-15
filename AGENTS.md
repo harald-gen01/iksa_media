@@ -442,7 +442,8 @@ Detalles y límites en [`arquitectura/evidencia_documental.md`](./arquitectura/e
 Hito D: `flujo automatico` conserva un estado operativo separado (`idle`,
 `running`, `blocked`, `complete`). Cada llamada comercial de modelo o ElevenLabs
 reserva cuota antes de ejecutarse. Los recibos se reutilizan sin repetir llamadas;
-los resultados inciertos requieren resolución explícita con evidencia. Cambiar
+los resultados inciertos requieren resolución explícita con evidencia. Un 429
+del proveedor no queda incierto: se cobra y detiene con `PROVIDER_LIMIT` hasta reanudar. Cambiar
 política o registrar un bloqueo no reinicia consumo ni rondas editoriales. Los
 límites de imágenes se aplican a generación narrativa y miniatura en E. Consultar
 [`arquitectura/consumo_automatico.md`](./arquitectura/consumo_automatico.md).

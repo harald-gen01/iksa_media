@@ -17,6 +17,26 @@ def diagnostic_of(error):
     return getattr(error, "diagnostic", None) or type(error).__name__
 
 
+# HTTP 429: límite de uso o saldo agotado. La guía de errores de Gemini
+# (ai.google.dev/gemini-api/docs/troubleshooting) no dice si se cobra; se cuenta
+# contra la política para protegerla y no se reintenta solo, porque con saldo
+# agotado la misma guía pide no reintentar.
+LIMIT = "El proveedor rechazó por límite de uso o saldo"
+
+
+def provider_limit(error):
+    """Motivo si el proveedor respondió 429, o None."""
+    diagnostic = diagnostic_of(error)
+    if diagnostic == "gemini_http_429" or "http=429" in diagnostic.split(";"):
+        return f"{LIMIT}: {diagnostic}."
+    return None
+
+
+def limited(attempt):
+    """El intento se cerró por un 429: reanudar puede pedirlo otra vez."""
+    return (attempt.resolution_reason or "").startswith(LIMIT)
+
+
 def known_failure(error):
     """Motivo de resolución automática, o None si el resultado es realmente incierto."""
     diagnostic = diagnostic_of(error)

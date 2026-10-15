@@ -2,6 +2,7 @@
 
 from produccion.domain.automation import AutomationFailure
 from produccion.domain.consumption import ConsumptionAttempt
+from produccion.orchestration.known_failures import diagnostic_of, provider_limit
 from produccion.storage.consumption_documents import load_ledger, load_policy, save_ledger
 
 
@@ -93,4 +94,20 @@ def charge_and_retry(store, state, work_key, attempt, reason):
         return None
     return settle(
         store, state, attempt.attempt_id, "consumed", actor="corredor_automatico", reason=reason
+    )
+
+
+def stop_on_limit(store, state, attempt, error):
+    """Ante un 429 cobra el intento y detiene el flujo hasta que el usuario revise la cuenta."""
+    reason = provider_limit(error)
+    if not reason:
+        return
+    settle(store, state, attempt.attempt_id, "consumed", actor="corredor_automatico", reason=reason)
+    raise AutomationFailure(
+        "PROVIDER_LIMIT",
+        "El proveedor rechazó la llamada por límite de uso o saldo; revisa la cuenta y reanuda.",
+        agent_id=attempt.agent_id,
+        work_key=attempt.work_key,
+        attempt_id=str(attempt.attempt_id),
+        diagnostic=diagnostic_of(error),
     )

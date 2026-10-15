@@ -88,7 +88,8 @@ sustituye el modelo.
 - Una pista que ya existe nunca se regenera. Para pedir otra versión de una
   escena se borra su archivo y se repite el comando; cada versión se cobra.
 - Si una escena no obtiene pista, el aviso `musica` nombra la escena y el motivo
-  (`solicitud_musical_invalida:<campos>`, `BUDGET_EXHAUSTED`, `POLICY_REQUIRED` o
+  (`solicitud_musical_invalida:<campos>`, `BUDGET_EXHAUSTED`, `POLICY_REQUIRED`,
+  `PROVIDER_LIMIT` o
   el código del proveedor: `lyria_sin_audio_<estado>`,
   `lyria_audio_corrupt`, `lyria_audio_demasiado_corto`, `lyria_audio_no_reproducible`,
   `lyria_error_<clase>` o un `gemini_http_NNN`). Las demás se

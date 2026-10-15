@@ -161,6 +161,7 @@ integridad rota sin modificar ni autorizar el artefacto dañado.
 | `SOURCE_INACCESSIBLE` | Corregir disponibilidad; repetir intenta auditar bajo la cuota existente. |
 | `SOURCE_PREFLIGHT_EXHAUSTED` | Investigación agotó sus intentos de fuentes; requiere decisión humana, sin cuarto candidato automático. |
 | `UNKNOWN_EXTERNAL_RESULT` | Reconciliar la reserva con evidencia antes de otra llamada. El campo `diagnostic` del bloqueo nombra el tipo de falla. |
+| `PROVIDER_LIMIT` | El proveedor respondió 429: límite de uso o saldo agotado. El intento queda `consumed` y se detiene sin reintentar. Revisar la cuenta y reanudar; no hace falta `consumo resolver`. |
 | `OUTPUT_REJECTED` | Revisar el contrato; un reintento cierto requiere `--reintentar-seguro`. Un brief con URLs ajenas a la búsqueda registrada no bloquea: vuelve a Research Producer con `rechazo_fuentes_cNNN_NNN.json`. |
 | `INTEGRITY_ERROR` | Restaurar o incorporar el cambio por el procedimiento del artefacto. |
 | `CONTROL_BLOCKED` | Consultar `control validar`, restaurar las entradas/revisiones indicadas y repetir. |
@@ -174,6 +175,14 @@ aplicable (`ModelBehaviorError` de OpenAI, `gemini_invalid_result` o un 500, 502
 cargo y repite la llamada mientras no se alcance `max_attempts_per_work`. Al
 agotarlo, el último intento queda `uncertain` y bloquea. Los tiempos de espera y
 los errores de conexión siguen siendo inciertos y nunca se repiten solos.
+
+Un 429 de OpenAI, Gemini o Lyria no queda incierto. La guía de errores de Gemini
+(`ai.google.dev/gemini-api/docs/troubleshooting`) lo describe como límite de
+uso, y también como saldo prepagado agotado, caso en que pide no reintentar; no
+dice si se cobra. Por eso el corredor marca el intento como `consumed` (protege
+el límite de la política), se detiene con `PROVIDER_LIMIT` y, al reanudar, vuelve
+a pedir el mismo trabajo dentro de `max_attempts_per_work`. En música, el 429
+detiene el encargo y las escenas restantes quedan para el siguiente ensamblado.
 
 Una reserva `reserved` tras una caída se trata como incierta. Ampliar presupuesto,
 cambiar configuración o usar `--reintentar-seguro` no autoriza repetirla.
