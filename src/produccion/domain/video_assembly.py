@@ -7,7 +7,13 @@ from pydantic import Field
 from produccion.domain.models import Digest, Record, Text
 
 FPS = 30
-RENDERER = "video-base-v1"
+RENDERER = "video-base-v2"
+# Aire para transiciones en la edición: imagen sin voz antes del primer corte y
+# después del último.
+LEAD_IN_SECONDS = 1.0
+TAIL_SECONDS = 1.0
+LEAD_IN_FRAMES = round(LEAD_IN_SECONDS * FPS)
+TAIL_FRAMES = round(TAIL_SECONDS * FPS)
 ZOOM = 0.12
 # La música queda a esta distancia de sonoridad (LU) por debajo de la voz.
 MUSIC_BELOW_VOICE = 17.0
@@ -81,15 +87,15 @@ def timeline(cut_ids, durations, visuals):
             raise ValueError(f"El corte {cut_id} es demasiado breve para el video.")
         visual_id, motion = by_cut[cut_id]
         rows.append(
-            dict(cut_id=cut_id, visual_id=visual_id, motion=motion, start_seconds=start,
-                 frames=frames)
+            dict(cut_id=cut_id, visual_id=visual_id, motion=motion,
+                 start_seconds=LEAD_IN_SECONDS + start, frames=frames)
         )
     return rows
 
 
 def scene_marks(cut_ids, durations, scenes):
-    """Tiempos de inicio y fin de cada escena musical sobre la narración."""
-    starts, elapsed = {}, 0.0
+    """Tiempos de inicio y fin de cada escena musical sobre la narración ya desplazada."""
+    starts, elapsed = {}, LEAD_IN_SECONDS
     for cut_id in cut_ids:
         starts[cut_id] = elapsed
         elapsed += durations[cut_id]

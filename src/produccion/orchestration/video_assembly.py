@@ -9,7 +9,11 @@ from produccion.domain.models import ArtifactRecord, TaskRecord
 from produccion.domain.production_keys import audio_artifact_id
 from produccion.domain.video_assembly import (
     FPS,
+    LEAD_IN_FRAMES,
+    LEAD_IN_SECONDS,
     RENDERER,
+    TAIL_FRAMES,
+    TAIL_SECONDS,
     ZOOM,
     AssemblyManifest,
     Segment,
@@ -59,7 +63,8 @@ class VideoAssembler:
             if state.active_music_id
             else []
         )
-        return segments, scene_marks(state.cut_ids, durations, music), sum(durations.values())
+        duration = LEAD_IN_SECONDS + sum(durations.values()) + TAIL_SECONDS
+        return segments, scene_marks(state.cut_ids, durations, music), duration
 
     def assemble(self, root):
         initial = self.projects.load(root)
@@ -97,6 +102,8 @@ class VideoAssembler:
                     self.renderer.segment(
                         contained_path(state.root, segment.image_path), segment.frames,
                         segment.motion, draft,
+                        lead=LEAD_IN_FRAMES if index == 0 else 0,
+                        tail=TAIL_FRAMES if index == len(segments) - 1 else 0,
                     )
                     os.replace(draft, part)
                 parts.append(part)

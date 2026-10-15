@@ -27,6 +27,9 @@ entradas. Repetir el comando sin cambios no vuelve a renderizar.
 
 Cada corte de audio muestra el visual que el plan le asigna, durante exactamente
 la duración de ese corte. Los cambios entre visuales son por corte directo.
+El video deja 1 s de aire al inicio, antes de la voz, y 1 s al final, después del
+último corte, para transiciones en la edición. Durante ese aire la imagen queda
+quieta, sin voz. Escenas, capítulos y música se recorren ese segundo.
 
 - Visual explicativo o evidencia real: imagen fija, sin movimiento.
 - Escena realista: Ken Burns centrado de 12 % a lo largo del corte.

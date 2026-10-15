@@ -5,8 +5,10 @@ from pathlib import Path
 
 from produccion.domain.video_assembly import (
     FPS,
+    LEAD_IN_SECONDS,
     MUSIC_FADE_IN,
     MUSIC_FADE_OUT,
+    TAIL_SECONDS,
     ZOOM,
 )
 from produccion.integrations.ffmpeg import FFmpeg
@@ -24,31 +26,41 @@ class VideoRenderer:
             [self.media.executable, "-hide_banner", "-loglevel", "error", "-y", *arguments]
         )
 
-    def segment(self, image, frames, motion, destination):
-        """Imagen fija, o Ken Burns suave de acercamiento o alejamiento centrado."""
+    def segment(self, image, frames, motion, destination, lead=0, tail=0):
+        """Imagen fija, o Ken Burns suave de acercamiento o alejamiento centrado.
+
+        `lead` y `tail` son cuadros extra quietos al inicio y al final: el aire de los
+        extremos. Durante ellos el acercamiento queda detenido en su punto de partida o
+        de llegada.
+        """
+        total = frames + lead + tail
         if motion == "static":
             scale = f"scale={SIZE}:force_original_aspect_ratio=decrease"
             filters = f"{scale},pad={SIZE}:(ow-iw)/2:(oh-ih)/2:color=black,format=yuv420p"
             source = ["-loop", "1", "-framerate", str(FPS), "-i", str(image)]
         else:
             steps = max(frames - 1, 1)
+            # Avance del acercamiento: 0 durante el aire inicial y `steps` durante el final.
+            step = f"min(max(on-{lead},0),{steps})"
             zoom = (
-                f"1+{ZOOM}*on/{steps}" if motion == "zoom_in" else f"{1 + ZOOM}-{ZOOM}*on/{steps}"
+                f"1+{ZOOM}*{step}/{steps}" if motion == "zoom_in"
+                else f"{1 + ZOOM}-{ZOOM}*{step}/{steps}"
             )
             # Escalar antes del zoom evita el temblor por redondeo de píxeles.
             filters = (
                 "scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,"
                 f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-                f":d={frames}:s=1920x1080:fps={FPS},format=yuv420p"
+                f":d={total}:s=1920x1080:fps={FPS},format=yuv420p"
             )
             source = ["-i", str(image)]
-        self._run([*source, "-vf", filters, "-frames:v", str(frames), *ENCODE, str(destination)])
+        self._run([*source, "-vf", filters, "-frames:v", str(total), *ENCODE, str(destination)])
 
     def assemble(self, segments, audios, chapters, destination):
         """Une los segmentos sin recodificar y la voz corte por corte, con capítulos.
 
         La voz se concatena decodificada: unir los MP3 por copia añade relleno en cada
-        frontera y desfasa la imagen respecto de la narración.
+        frontera y desfasa la imagen respecto de la narración. Entra después del aire
+        inicial y termina con silencio durante el aire final.
         """
         listing = Path(destination).with_suffix(".txt")
         listing.write_text("".join(f"file '{Path(path).resolve()}'\n" for path in segments))
@@ -62,7 +74,9 @@ class VideoRenderer:
                     "-i", str(metadata),
                     "-filter_complex",
                     "".join(f"[{n}:a]" for n in range(1, len(audios) + 1))
-                    + f"concat=n={len(audios)}:v=0:a=1[voz]",
+                    + f"concat=n={len(audios)}:v=0:a=1,"
+                    f"adelay={round(LEAD_IN_SECONDS * 1000)}:all=1,"
+                    f"apad=pad_dur={TAIL_SECONDS}[voz]",
                     "-map", "0:v:0", "-map", "[voz]",
                     "-map_metadata", str(len(audios) + 1), "-map_chapters", str(len(audios) + 1),
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
