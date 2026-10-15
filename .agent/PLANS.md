@@ -118,4 +118,4 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
 - [`execplans/afirmaciones_con_fuente.md`](./execplans/afirmaciones_con_fuente.md)
   — activo.
 - [`execplans/reintento_con_diagnostico.md`](./execplans/reintento_con_diagnostico.md)
-  — activo.
+  — cerrado.

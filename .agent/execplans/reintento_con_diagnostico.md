@@ -25,8 +25,10 @@ instrucción de agente cambia, así que no se revisan perfiles de ejecución.
   Se reintentan además los 17 códigos de `CORRECTABLE_OUTPUT`. Pruebas en
   `tests/test_rejection_detail.py` y una aserción en `tests/test_music_guide.py`.
   Las pruebas de H1 y H2 se compactaron a tres por pedido del usuario; suite: 607.
-- [ ] H3 — Errores de esquema con la ruta del campo, sin texto del proveedor.
-- [ ] H4 — Al reanudar tras un bloqueo, el primer intento nuevo recibe la nota.
+- [ ] H3 — Pospuesto (2026-10-15). Errores de esquema con la ruta del campo.
+- [ ] H4 — Pospuesto (2026-10-15). Al reanudar tras un bloqueo, el primer intento
+  nuevo recibe la nota.
+- [x] 2026-10-15 — Plan cerrado con H1 y H2; razones en el Decision Log.
 
 ## Surprises & Discoveries
 
@@ -78,9 +80,41 @@ instrucción de agente cambia, así que no se revisan perfiles de ejecución.
   caracteres sin espacios (`safe_ids`), como máximo 12. Las afirmaciones se
   numeran por el motor; un identificador libre del modelo con espacios se descarta.
 
+- 2026-10-15 — **H3 pospuesto, sin evidencia.** En las bitácoras de consumo de
+  todos los videos hay cero `ModelBehaviorError` y cero `gemini_invalid_result`:
+  los proveedores ya fuerzan el esquema. H1 cubre el caso con la nota genérica
+  `output_schema_invalid`. El usuario prefiere prevenir con esquemas precisos,
+  como el de Lyria (listas cerradas como `enum`), antes que corregir después.
+  Se descartó auditar todos los esquemas por sobreingeniería. **Se retoma** cuando
+  la bitácora registre uno de esos errores; entonces se corrige el esquema de ese
+  agente, verificando en la documentación oficial qué acepta su proveedor.
+- 2026-10-15 — **H4 pospuesto, caso raro.** Tras tres intentos rechazados,
+  `reserve` ya no admite otro intento del mismo trabajo. Reanudarlo exige que el
+  usuario suba `max_attempts_per_work` y use `--reintentar-seguro`. El bloqueo de
+  Wall Street no era este caso: se resolvió cambiando instrucciones, lo que crea
+  una huella y un trabajo nuevos. Sin nota, ese intento extra queda igual que
+  antes de H1. **Se retoma** si un video llega a reanudarse de esa forma. La
+  versión mínima toma la nota del rechazo que detecta la revisión del recibo, sin
+  leer la bitácora.
+
 ## Outcomes & Retrospective
 
-Sin resultados todavía.
+Cerrado el 2026-10-15 con H1 y H2.
+
+- Cada reintento de un mismo trabajo lleva la nota del rechazo anterior. La nota
+  trae el código del motor y las partes que fallaron (afirmaciones, cortes,
+  visuales, segmentos). Nunca lleva texto del proveedor.
+- Además de los cuatro rechazos de cobertura del Claim Auditor, se reintentan 17
+  códigos corregibles (`CORRECTABLE_OUTPUT`). Antes bloqueaban al primer intento.
+- El caso que motivó el plan, extractos con huecos en dos afirmaciones de Wall
+  Street, hoy produciría un reintento con la nota
+  `claim_excerpt_not_literal: claim_002, claim_006`. Es una deducción a partir de
+  las pruebas; no se volvió a correr ese video.
+- Pendiente de comprobar en el siguiente video real: que el recibo del reintento
+  muestre la nota (criterio de aceptación de este plan).
+
+Lección: dos hitos se pensaron para casos que no se habían visto. Antes de
+construir, revisar en las bitácoras reales si el problema ocurre.
 
 ## Context and Orientation
 
