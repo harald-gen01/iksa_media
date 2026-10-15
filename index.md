@@ -31,6 +31,7 @@ Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
 | Rutina de un video, reanudación y recuperación | [`arquitectura/operacion.md`](./arquitectura/operacion.md) |
 | Comandos de cada etapa por separado y modo supervisado | [`arquitectura/comandos_por_etapa.md`](./arquitectura/comandos_por_etapa.md) |
 | Orden, dependencias y ciclos entre agentes | [`arquitectura/flujo_produccion.md`](./arquitectura/flujo_produccion.md) |
+| Quién manda a quién y anatomía de una llamada con modelo | [`arquitectura/mapa_mando.md`](./arquitectura/mapa_mando.md) |
 | Carpetas y artefactos obligatorios de un video | [`arquitectura/estructura_proyecto.md`](./arquitectura/estructura_proyecto.md) |
 | Proveedores, modelos y perfil de ejecución | [`arquitectura/enrutamiento_proveedores.md`](./arquitectura/enrutamiento_proveedores.md) |
 | Política de consumo, bloqueos y reanudación | [`arquitectura/consumo_automatico.md`](./arquitectura/consumo_automatico.md) |
