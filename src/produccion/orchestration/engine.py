@@ -354,6 +354,7 @@ class WorkflowEngine:
         agent_id: str,
         payload: dict[str, JsonValue],
         executor: AgentExecutor,
+        retry_note: str | None = None,
     ) -> AgentRequest:
         spec = self.registry.get(agent_id)
         require_execution_authorization(project, executor.name)
@@ -375,6 +376,7 @@ class WorkflowEngine:
             executor=executor.name,
             model=executor.model_for(agent_id),
             input=validated.model_dump(mode="json"),
+            retry_note=retry_note,
         )
         temporary = AgentRequest(request_id="0" * 64, **data)
         request_id = digest(

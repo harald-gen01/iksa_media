@@ -9,6 +9,7 @@ from produccion.agents.contracts import AgentRequest, AgentResult
 from produccion.agents.editorial_contracts import review_output_type
 from produccion.agents.executor import validate_request
 from produccion.agents.registry import AgentRegistry
+from produccion.agents.retry_note import with_rejection
 from produccion.agents.reviewer_input import reviewer_input
 from produccion.config import Settings
 
@@ -89,12 +90,15 @@ class OpenAIExecutor:
             )
             response = await Runner.run(
                 agent,
-                input=json.dumps(
-                    {
-                        "channel_profile": request.channel.model_dump(mode="json"),
-                        "input": reviewer_input(request),
-                    },
-                    ensure_ascii=False,
+                input=with_rejection(
+                    json.dumps(
+                        {
+                            "channel_profile": request.channel.model_dump(mode="json"),
+                            "input": reviewer_input(request),
+                        },
+                        ensure_ascii=False,
+                    ),
+                    request,
                 ),
                 max_turns=3 if research else 1,
                 run_config=RunConfig(

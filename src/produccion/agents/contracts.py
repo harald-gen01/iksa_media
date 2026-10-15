@@ -271,6 +271,15 @@ class AgentRequest(Record):
     executor: Literal["simulated", "openai", "gemini"]
     model: str | None
     input: dict[str, JsonValue]
+    # Motivo del rechazo anterior del mismo trabajo; no forma parte de su huella.
+    retry_note: Text | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_empty_note(self, handler):
+        data = handler(self)
+        if self.retry_note is None:
+            data.pop("retry_note", None)
+        return data
 
 
 class AgentResult(Record):

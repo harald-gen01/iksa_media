@@ -11,7 +11,9 @@ from produccion.storage.consumption_documents import load_ledger
 
 
 def work_key(request):
-    return fingerprint(request.model_dump(mode="json", exclude={"request_id", "revision"}))
+    return fingerprint(
+        request.model_dump(mode="json", exclude={"request_id", "revision", "retry_note"})
+    )
 
 
 def stage_receipt(state, request, result, attempt):

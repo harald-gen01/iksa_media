@@ -61,3 +61,15 @@ def retryable_output(error):
     """Motivo para cobrar y repetir una salida incompleta, o None si no aplica."""
     code = getattr(error, "diagnostic_code", None)
     return f"La salida no cubre lo exigido: {code}." if code in INCOMPLETE_OUTPUT else None
+
+
+# Fallas que rechazan la salida misma; una caída del servidor no le dice nada al modelo.
+SCHEMA_FAILURES = frozenset({"ModelBehaviorError", "gemini_invalid_result"})
+
+
+def rejection_note(error):
+    """Código del motor que explica al siguiente intento por qué se rechazó, o None."""
+    code = getattr(error, "diagnostic_code", None)
+    if code in INCOMPLETE_OUTPUT:
+        return code
+    return "output_schema_invalid" if diagnostic_of(error) in SCHEMA_FAILURES else None

@@ -17,8 +17,10 @@ instrucción de agente cambia, así que no se revisan perfiles de ejecución.
 ## Progress
 
 - [x] 2026-10-14 — Plan acordado con el usuario.
-- [ ] H1 — Campo `retry_note` fuera de la huella del trabajo; OpenAI y Gemini lo
-  envían.
+- [x] 2026-10-15 — H1 — Campo `retry_note` fuera de la huella del trabajo; OpenAI
+  y Gemini lo envían como `previous_rejection` (`agents/retry_note.py`). Por ahora
+  la nota es solo el código: `output_schema_invalid` o el de `INCOMPLETE_OUTPUT`.
+  Pruebas en `tests/test_retry_note.py`; suite completa: 608 pasan.
 - [ ] H2 — Rechazos del motor con detalle; decidir cuáles se reintentan.
 - [ ] H3 — Errores de esquema con la ruta del campo, sin texto del proveedor.
 - [ ] H4 — Al reanudar tras un bloqueo, el primer intento nuevo recibe la nota.
@@ -44,6 +46,12 @@ instrucción de agente cambia, así que no se revisan perfiles de ejecución.
 - 2026-10-14 — **La nota solo lleva códigos del motor e identificadores de la
   salida del propio agente.** Nunca texto ni cuerpo del proveedor, prompts ni
   credenciales, igual que `safe_diagnostic`.
+- 2026-10-15 — **Una caída del servidor no genera nota.** `rejection_note` solo
+  responde a rechazos de la salida (esquema o cobertura). Un 5xx no le dice nada
+  al modelo; si llega después de un rechazo, el siguiente intento conserva la nota
+  anterior.
+- 2026-10-15 — **Sin nota, la solicitud se serializa igual que antes.** El campo se
+  omite cuando es `None`, así que `request_id` y los recibos existentes no cambian.
 
 ## Outcomes & Retrospective
 

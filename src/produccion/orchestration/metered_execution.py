@@ -15,6 +15,7 @@ from produccion.orchestration.known_failures import (
     diagnostic_of,
     known_failure,
     limited,
+    rejection_note,
     retryable_output,
 )
 from produccion.orchestration.plan_correction import scoped_plan
@@ -69,6 +70,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
         raise AutomationFailure(
             "RESULT_UNAVAILABLE", "Consumo resuelto sin salida; indica un reintento seguro."
         )
+    note = None
     while result is None:
         resource_key = consumption_resource_key(state, request)
         state, previous = reserve(
@@ -83,14 +85,14 @@ def execute_metered(engine, state, request, executor, *, retry=False):
             if request.executor == "openai" and request.agent_id == "research_producer"
             else 1,
         )
-        request = engine.prepare(state, request.agent_id, request.input, executor)
+        request = engine.prepare(state, request.agent_id, request.input, executor, note)
         try:
             result = AgentResult.model_validate(executor.run(request).model_dump())
         except Exception as error:
             stop_on_limit(engine.store, state, previous, error)
             retried = charge_and_retry(engine.store, state, key, previous, known_failure(error))
             if retried is not None:
-                state = retried
+                state, note = retried, rejection_note(error) or note
                 continue
             settle(engine.store, state, previous.attempt_id, "uncertain")
             raise AutomationFailure(
@@ -107,7 +109,7 @@ def execute_metered(engine, state, request, executor, *, retry=False):
             # Salida incompleta: se repite sin registrarla; otro rechazo sigue su curso normal.
             retried = charge_and_retry(engine.store, state, key, previous, retryable_output(error))
             if retried is not None:
-                state, result = retried, None
+                state, result, note = retried, None, rejection_note(error) or note
                 continue
         receipt_id, files = stage_receipt(state, request, result, previous)
         state = settle(

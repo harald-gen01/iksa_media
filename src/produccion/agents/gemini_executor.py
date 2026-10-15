@@ -10,6 +10,7 @@ from produccion.agents.claim_media import claim_contents
 from produccion.agents.contracts import AgentResult
 from produccion.agents.editorial_contracts import review_output_type
 from produccion.agents.executor import validate_request
+from produccion.agents.retry_note import with_rejection
 from produccion.agents.reviewer_input import reviewer_input
 
 
@@ -76,6 +77,7 @@ class GeminiExecutor:
         )
         if audit:
             contents, sources = claim_contents(request, self.project_root, payload)
+        contents = with_rejection(contents, request)
         try:
             with genai.Client(
                 api_key=self.settings.gemini_api_key.get_secret_value(),
