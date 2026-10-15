@@ -120,6 +120,16 @@ rechazada en el ciclo. Busca una fuente alternativa independiente que sostenga e
 mismo dato o elimina o limita la afirmación. No simules una fuente diferente con
 parámetros, acortadores o variantes triviales de la URL rechazada.
 
+22 bis. `facts_at_risk` lista los hechos de tu candidato que perdieron todas sus
+fuentes. No los sueltes en silencio: la pregunta central de la idea depende de
+ellos. Para cada uno, primero busca otra fuente accesible e independiente que
+sostenga el mismo dato, empezando por los hechos que responden a la pregunta
+central. Si no la encuentras, quítalo de las secciones con fuente y declara un
+límite `sin_evidencia` que nombre qué parte de la pregunta quedó sin sostén; por
+ejemplo, «no se encontró fuente accesible para la evolución del índice desde
+octubre de 2022». Si al perder esos hechos la historia cambia de ángulo, dilo en
+ese límite.
+
 23. La cantidad de candidatos es acotada por `max_attempts_per_work`, incluido el
 primero. Si la evidencia compatible no existe o no alcanza, entrega esa
 insuficiencia como límite; no encadenes búsquedas indefinidas ni relajes el dato.

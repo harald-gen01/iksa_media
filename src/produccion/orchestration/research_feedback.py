@@ -84,7 +84,7 @@ def return_unobserved(store, state, request, result, error):
         "observed_urls": sorted(allowed),
         # El candidato devuelto: el siguiente intento lo corrige en vez de empezar de nuevo.
         "candidate": result.output,
-        **feedback(state, reasons, allowed),
+        **feedback(state, reasons, allowed, result.output),
     }
     content = (
         json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
