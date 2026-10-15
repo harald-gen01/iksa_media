@@ -18,7 +18,6 @@ MODEL = "lyria-3.5"
 RECEIPT_KIND = "music_track_receipt"
 # Lyria respeta la duración solo de forma aproximada: se pide de más para que no falte.
 EXTRA_SECONDS = 15
-MusicMode = Literal["ninguna", "propia", "lyria"]
 INVALID = "solicitud_musical_invalida"
 
 

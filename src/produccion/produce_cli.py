@@ -21,6 +21,7 @@ from produccion.orchestration.idea_production import (
     save_defaults,
     start_project,
 )
+from produccion.orchestration.music_choice import music_choice
 from produccion.project_cli import user_errors
 from produccion.storage.execution_profiles import ensure_profile
 from produccion.video_cli import assemble_video
@@ -97,15 +98,21 @@ def produce(
                 ensure_profile(state, profile, engine.store)
 
             root, payload = start_project(
-                engine, defaults, entry, title, pin_profile=pin if execution == "real" else None
+                engine,
+                defaults,
+                entry,
+                title,
+                pin_profile=pin if execution == "real" else None,
+                music=musica,
             )
+        music_mode = music_choice(engine.store, root, musica, defaults.music)
         state = run_until_done(runner, root, execution, defaults.max_actions, payload)
         video = music_video = None
         notes = []
         if state.stage.value == "READY_FOR_EDIT" and not sin_video:
             # El video base no usa APIs; la música se añade después de la entrega y aparte.
             state, base, music, notes = assemble_video(
-                state.root, musica or defaults.music, library=defaults.audio_library
+                state.root, music_mode, library=defaults.audio_library
             )
             video = str(state.root / base.output_path)
             music_video = str(state.root / music.output_path) if music else None

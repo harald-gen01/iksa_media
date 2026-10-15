@@ -19,6 +19,7 @@ from produccion.domain.workflow_mode import WorkflowMode
 
 Text = Annotated[str, Field(min_length=1)]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+MusicMode = Literal["ninguna", "propia", "lyria"]
 
 
 def utc_now() -> datetime:
@@ -137,6 +138,8 @@ class ProjectState(Record):
     consumption_policy_id: str | None = None
     consumption_ledger_id: str | None = None
     automation: AutomationState | None = None
+    # Música elegida para este video; sin valor se usa la configuración local.
+    music_mode: MusicMode | None = None
     production_reviews: dict[str, str] = Field(default_factory=dict)
     active_audio_quality_id: str | None = None
     production_e_started: bool = False

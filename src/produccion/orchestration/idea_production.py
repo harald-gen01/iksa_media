@@ -12,8 +12,7 @@ from pydantic import Field
 from produccion.agents.contracts import IdeaInput
 from produccion.config import system_root
 from produccion.default_consumption import ensure_canonical_policy
-from produccion.domain.models import ProjectState, Record, Text
-from produccion.domain.music_generation import MusicMode
+from produccion.domain.models import MusicMode, ProjectState, Record, Text
 from produccion.domain.workflow_mode import WorkflowMode
 from produccion.orchestration.music_library import library_root
 from produccion.storage.channel_store import ChannelStore
@@ -90,8 +89,11 @@ def reserve_folder(defaults, title, now=None):
     return folder
 
 
-def start_project(engine, defaults, idea, title, *, pin_profile, now=None):
-    """Deja el proyecto listo para el corredor: manifiesto, política, idea y perfil."""
+def start_project(engine, defaults, idea, title, *, pin_profile, now=None, music=None):
+    """Deja el proyecto listo para el corredor: manifiesto, política, idea y perfil.
+
+    La música elegida para el video queda en el proyecto para usarse al reanudar.
+    """
     folder = reserve_folder(defaults, title, now)
     channel = ChannelStore().load(defaults.channel_profile)
     state = engine.store.create(
@@ -101,6 +103,7 @@ def start_project(engine, defaults, idea, title, *, pin_profile, now=None):
             channel_id=channel.channel_id,
             channel_profile=channel,
             workflow_mode=WorkflowMode.COMMERCIAL,
+            music_mode=music or defaults.music,
         )
     )
     ensure_canonical_policy(state.root, store=engine.store)

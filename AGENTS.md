@@ -538,7 +538,8 @@ verifica; el archivado común de textos y el Production Reviewer no cambian. Nin
 archivo inexistente.
 
 La música tiene tres modos, elegidos por configuración o por video: `ninguna`
-(predeterminado), `propia` y `lyria`. Con `propia` el usuario aporta las pistas y
+(predeterminado), `propia` y `lyria`. El modo de cada video queda guardado en su
+proyecto al crearlo y se respeta al reanudar. Con `propia` el usuario aporta las pistas y
 responde por sus derechos. Con `lyria`, el Coordinador Musical encarga a Music
 Track Producer una pista instrumental por cada escena sin archivo después de
 `READY_FOR_EDIT` y verifica cada entrega contra su recibo, bajo el límite

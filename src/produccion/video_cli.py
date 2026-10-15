@@ -8,6 +8,7 @@ from produccion.config import Settings, system_root
 from produccion.integrations.lyria import LyriaMusic
 from produccion.integrations.video_render import VideoRenderer
 from produccion.orchestration.idea_production import CONFIG, load_defaults
+from produccion.orchestration.music_choice import music_choice
 from produccion.orchestration.music_coordination import commission_tracks
 from produccion.orchestration.postproduction import (
     commission_base,
@@ -72,7 +73,8 @@ def assemble(
     """Crea el MP4 con narración y visuales; con --musica mezcla o genera las pistas."""
     with user_errors():
         mode, library = local_defaults()
-        state, base, music, notes = assemble_video(ruta, musica or mode, library=library)
+        mode = music_choice(ProjectStore(), ruta, musica, mode)
+        state, base, music, notes = assemble_video(ruta, mode, library=library)
         typer.echo(f"Video base: {state.root / base.output_path}")
         typer.echo(f"Escenas: {len(base.scenes)} | cortes: {len(base.segments)}")
         if music:

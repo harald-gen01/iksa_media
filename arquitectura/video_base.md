@@ -42,8 +42,11 @@ relleno en cada frontera y desfasa la imagen respecto de la narración.
 
 La música se añade después de la entrega y nunca forma parte del paquete
 `READY_FOR_EDIT`. El modo se elige con `--musica` en `producir` o en
-`video ensamblar`; sin la opción se usa el de `produccion configurar`, que por
-defecto es `ninguna`.
+`video ensamblar`. Al crear el video, el modo vigente (el de `--musica` o el de
+`produccion configurar`, que por defecto es `ninguna`) queda guardado en su
+`project.json` como `music_mode`. Reanudar o ensamblar sin `--musica` usa ese
+modo guardado; un `--musica` nuevo lo reemplaza. Un proyecto sin modo guardado
+usa la configuración local.
 
 | Modo | Qué hace |
 | :--- | :--- |
