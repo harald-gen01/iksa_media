@@ -1,0 +1,132 @@
+# Reintento con diagnóstico
+
+## Purpose / Big Picture
+
+Cuando el motor rechaza la salida de un agente con modelo, cobra el intento y la
+vuelve a pedir exactamente igual: el agente no sabe qué falló y suele repetir el
+error. Ejemplo real (video de Wall Street, 2026-10-14): Claim Auditor entregó tres
+veces extractos con huecos (`claim_excerpt_not_literal` en `claim_002` y
+`claim_006`) y el video se bloqueó con `OUTPUT_REJECTED`.
+
+Al terminar, cada reintento lleva una nota de rechazo con el código del motor y
+los identificadores concretos de la salida que fallaron (afirmaciones, escenas,
+campos). El reintento sigue siendo el mismo trabajo: cuenta dentro de
+`max_attempts_per_work`, no cobra doble y el recibo conserva la nota. Ninguna
+instrucción de agente cambia, así que no se revisan perfiles de ejecución.
+
+## Progress
+
+- [x] 2026-10-14 — Plan acordado con el usuario.
+- [ ] H1 — Campo `retry_note` fuera de la huella del trabajo; OpenAI y Gemini lo
+  envían.
+- [ ] H2 — Rechazos del motor con detalle; decidir cuáles se reintentan.
+- [ ] H3 — Errores de esquema con la ruta del campo, sin texto del proveedor.
+- [ ] H4 — Al reanudar tras un bloqueo, el primer intento nuevo recibe la nota.
+
+## Surprises & Discoveries
+
+- Hoy solo se reintentan, tras `validate_output`, los códigos de
+  `INCOMPLETE_OUTPUT` (`known_failures.py`), todos de Claim Auditor. Otros
+  rechazos del motor (por ejemplo, la guía musical que no cubre todos los cortes)
+  no se reintentan: el recibo se registra y el flujo se bloquea con
+  `OUTPUT_REJECTED`. Los errores de esquema sí se reintentan porque llegan como
+  `ModelBehaviorError` (OpenAI) o `gemini_invalid_result` (Gemini).
+
+## Decision Log
+
+- 2026-10-14 — **La nota va fuera de la huella del trabajo.** `work_key` hoy es la
+  huella de toda la solicitud salvo `request_id` y `revision`; la nota se excluye
+  también. Si cambiara la huella, cada reintento contaría como trabajo nuevo y se
+  saltaría el límite de intentos y de revisiones.
+- 2026-10-14 — **Sin cambios de instrucciones.** La nota se explica sola («tu salida
+  anterior fue rechazada por…; corrige solo eso y conserva lo demás»). Cambiar
+  instrucciones obligaría a revisar el perfil de cada video en curso.
+- 2026-10-14 — **La nota solo lleva códigos del motor e identificadores de la
+  salida del propio agente.** Nunca texto ni cuerpo del proveedor, prompts ni
+  credenciales, igual que `safe_diagnostic`.
+
+## Outcomes & Retrospective
+
+Sin resultados todavía.
+
+## Context and Orientation
+
+- `src/produccion/orchestration/metered_execution.py` — `execute_metered`: reserva,
+  llama al ejecutor, valida y registra. Los reintentos ocurren en su ciclo
+  `while result is None` mediante `charge_and_retry` (cobra el intento y repite).
+  Dos fuentes de rechazo: la excepción del ejecutor (`known_failure`) y el
+  `ValueError` de `engine.validate_output` (`retryable_output`).
+- `src/produccion/storage/consumption_receipts.py` — `work_key(request)` y el
+  recibo que guarda solicitud y resultado.
+- `src/produccion/agents/contracts.py` — `AgentRequest`, el sobre que reciben los
+  ejecutores.
+- `src/produccion/agents/openai_executor.py` y `gemini_executor.py` — arman el
+  mensaje al modelo con `agent_id` y la entrada; `safe_diagnostic` y
+  `gemini_invalid_result` describen fallas sin texto remoto.
+- `src/produccion/orchestration/known_failures.py` — qué fallas se cobran y
+  repiten.
+- Validadores del motor: `orchestration/claims.py` (`ClaimAuditViolation`),
+  `music_guide.py`, `hito7.py`, `visual.py`, `engine.py` (`ContractViolation`).
+- Huella: identificador de un trabajo calculado sobre la solicitud; con ella se
+  cuentan intentos y se reutilizan recibos.
+
+## Plan of Work
+
+**H1 — El sobre.** `AgentRequest` gana `retry_note: str | None = None`.
+`work_key` lo excluye. `engine.prepare` acepta la nota. En `execute_metered`,
+cuando `charge_and_retry` concede otro intento, la siguiente solicitud lleva la
+nota del rechazo (por ahora el motivo que ya existe). OpenAI y Gemini añaden al
+mensaje un campo `previous_rejection` solo si hay nota. Pruebas: un ejecutor que
+falla una vez y luego acierta; el segundo `request` trae la nota, `work_key` es
+igual en ambos y el registro de consumo queda `consumed, received`.
+
+**H2 — Detalle de los rechazos del motor.** Las violaciones llevan, además del
+código, una lista corta de identificadores (`claim_002`, `escena_003`, cortes
+faltantes). Se decide con el usuario qué rechazos pasan a reintentarse (al menos
+la cobertura de la guía musical). La nota resultante, por ejemplo:
+`claim_excerpt_not_literal: claim_002, claim_006 — el extracto debe ser un solo
+tramo continuo del guion`.
+
+**H3 — Errores de esquema.** Investigar si el error del SDK de OpenAI expone las
+rutas de campo de Pydantic sin el cuerpo de la respuesta; en Gemini el motor ya
+valida con `model_validate_json` y puede tomar `loc`. Si OpenAI no lo permite de
+forma segura, la nota queda genérica («no cumplió el esquema»). Criterio para
+conservar el prototipo: ninguna prueba encuentra texto de la respuesta en la nota.
+
+**H4 — Entre ejecuciones.** El motivo del intento cobrado se guarda en la bitácora
+(`resolution_reason`); al reanudar un trabajo cuyo último intento fue cobrado por
+rechazo, la primera solicitud nueva lleva esa nota.
+
+## Concrete Steps
+
+Desde `/ruta/local/produccion3`:
+
+    uv run python -m pytest -q tests/test_retry_note.py
+    uv run ruff check src tests
+    uv run python -m pytest -q
+
+Resultado esperado: todas las pruebas pasan y ruff no reporta errores.
+
+## Validation and Acceptance
+
+- Un rechazo reintentable produce un segundo intento con la nota y el mismo
+  `work_key`; el tercer rechazo bloquea como hoy.
+- La nota nunca contiene texto del proveedor (prueba con un cuerpo marcado
+  `PRIVATE_REMOTE_BODY`).
+- En el siguiente video real, el recibo del reintento muestra la nota.
+
+## Idempotence and Recovery
+
+Los recibos existentes siguen reproduciéndose: la nota no forma parte de la
+huella. Revertir un hito no deja datos incompatibles porque el campo es opcional.
+
+## Artifacts and Notes
+
+Ninguno todavía.
+
+## Interfaces and Dependencies
+
+- `AgentRequest.retry_note: str | None`.
+- `WorkflowEngine.prepare(state, agent_id, payload, executor, retry_note=None)`.
+- `rejection_note(error) -> str | None` en `known_failures.py`.
+- Sin dependencias nuevas.
