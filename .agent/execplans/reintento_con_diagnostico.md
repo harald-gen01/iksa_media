@@ -4,9 +4,8 @@
 
 Cuando el motor rechaza la salida de un agente con modelo, cobra el intento y la
 vuelve a pedir exactamente igual: el agente no sabe qué falló y suele repetir el
-error. Ejemplo real (video de Wall Street, 2026-10-14): Claim Auditor entregó tres
-veces extractos con huecos (`claim_excerpt_not_literal` en `claim_002` y
-`claim_006`) y el video se bloqueó con `OUTPUT_REJECTED`.
+error. Ejemplo: Claim Auditor entrega tres veces extractos con huecos
+(`claim_excerpt_not_literal`) y el flujo se bloquea con `OUTPUT_REJECTED`.
 
 Al terminar, cada reintento lleva una nota de rechazo con el código del motor y
 los identificadores concretos de la salida que fallaron (afirmaciones, escenas,
@@ -90,9 +89,9 @@ instrucción de agente cambia, así que no se revisan perfiles de ejecución.
   agente, verificando en la documentación oficial qué acepta su proveedor.
 - 2026-10-15 — **H4 pospuesto, caso raro.** Tras tres intentos rechazados,
   `reserve` ya no admite otro intento del mismo trabajo. Reanudarlo exige que el
-  usuario suba `max_attempts_per_work` y use `--reintentar-seguro`. El bloqueo de
-  Wall Street no era este caso: se resolvió cambiando instrucciones, lo que crea
-  una huella y un trabajo nuevos. Sin nota, ese intento extra queda igual que
+  usuario suba `max_attempts_per_work` y use `--reintentar-seguro`. Un bloqueo que
+  se resuelve cambiando instrucciones tampoco es este caso: eso crea una huella y
+  un trabajo nuevos. Sin nota, ese intento extra queda igual que
   antes de H1. **Se retoma** si un video llega a reanudarse de esa forma. La
   versión mínima toma la nota del rechazo que detecta la revisión del recibo, sin
   leer la bitácora.
