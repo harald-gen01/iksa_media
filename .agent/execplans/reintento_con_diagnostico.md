@@ -106,10 +106,6 @@ Cerrado el 2026-10-15 con H1 y H2.
   visuales, segmentos). Nunca lleva texto del proveedor.
 - Además de los cuatro rechazos de cobertura del Claim Auditor, se reintentan 17
   códigos corregibles (`CORRECTABLE_OUTPUT`). Antes bloqueaban al primer intento.
-- El caso que motivó el plan, extractos con huecos en dos afirmaciones de Wall
-  Street, hoy produciría un reintento con la nota
-  `claim_excerpt_not_literal: claim_002, claim_006`. Es una deducción a partir de
-  las pruebas; no se volvió a correr ese video.
 - Pendiente de comprobar en el siguiente video real: que el recibo del reintento
   muestre la nota (criterio de aceptación de este plan).
 
