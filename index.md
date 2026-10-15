@@ -198,7 +198,7 @@ Si la ruta elegida ya contiene `project.json`:
 
 El sistema no debe crear ni usar una carpeta interna `proyectos/` como destino predeterminado.
 
-Una bitácora dentro de `flujos/` documenta lo ocurrido, pero no sustituye el manifiesto operativo del proyecto.
+La historia de cada video (errores, recibos y bitácora) vive en la carpeta de su proyecto. El motor no guarda ni menciona videos producidos: las lecciones se incorporan como reglas generales.
 
 ---
 
