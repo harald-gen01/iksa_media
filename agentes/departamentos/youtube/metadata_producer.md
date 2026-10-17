@@ -13,7 +13,8 @@ video en YouTube de forma clara, precisa y coherente con el empaque vigente.
 
 ## QUÉ DEBE HACER
 
-1. Escribir una descripción breve con gancho, tema y pregunta central.
+1. Escribir una descripción breve con gancho, tema y pregunta central, de 200 a 400
+   caracteres contando espacios, sin incluir hashtags.
 2. Incluir matices necesarios para no distorsionar la tesis.
 3. Preparar hashtags relevantes y limitados.
 4. Preparar etiquetas de búsqueda específicas.
@@ -26,7 +27,7 @@ video en YouTube de forma clara, precisa y coherente con el empaque vigente.
 
 En el motor local, devolver `MetadataOutput` usando la opción principal del empaque
 vigente como referencia de trabajo. Entregar de uno a cinco hashtags únicos con
-`#`, etiquetas únicas, descripción y notas de carga. En el Hito 7 no se reciben
+`#`, etiquetas únicas, descripción de 200 a 400 caracteres y notas de carga. En el Hito 7 no se reciben
 tiempos finales: `chapters` debe ser una lista vacía y las notas deben recordar
 que se agreguen después de editar. No afirmar que el empaque fue elegido por el
 usuario ni que el video fue publicado o programado.

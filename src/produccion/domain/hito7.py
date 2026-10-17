@@ -136,7 +136,8 @@ class Chapter(Record):
 
 
 class MetadataOutput(Record):
-    description: Text
+    # Solo el texto de la descripción, contando espacios; los hashtags van aparte.
+    description: str = Field(min_length=200, max_length=400)
     hashtags: list[Text] = Field(min_length=1, max_length=5)
     tags: list[Text] = Field(min_length=1, max_length=20)
     chapters: list[Chapter]

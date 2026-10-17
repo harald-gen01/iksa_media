@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from pydantic import ValidationError
 
 from produccion.agents.hito7_simulated import result
 from produccion.domain.hito7 import HostOutput, MetadataOutput, MusicOutput, PackagingOutput
@@ -63,6 +64,11 @@ def test_packaging_feeds_metadata_without_third_approval(hito7_project):
     metadata = output(root, state, state.active_metadata_id, MetadataOutput)
     assert packaging.primary.title != packaging.primary.thumbnail_text
     assert metadata.chapters == []
+    assert 200 <= len(metadata.description) <= 400
+    data = metadata.model_dump()
+    for length in (199, 401):
+        with pytest.raises(ValidationError):
+            MetadataOutput.model_validate({**data, "description": "x" * length})
     assert state.artifacts["miniatura_youtube_v001"].status == "pending"
     assert not (root / "09_empaque_youtube/miniatura_v001.png").exists()
     assert len(state.approvals) == 2

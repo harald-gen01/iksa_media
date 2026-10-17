@@ -118,7 +118,11 @@ def packaging(_payload):
 
 def metadata(_payload):
     return MetadataOutput(
-        description="SIMULACIÓN: descripción ficticia para probar la carga, no publicar.",
+        description=(
+            "SIMULACIÓN: descripción ficticia para probar la carga, no publicar. Resume el "
+            "gancho, el tema y la pregunta central de un video de prueba local, con la "
+            "longitud acordada para la descripción, sin hashtags ni datos reales del canal."
+        ),
         hashtags=["#Simulacion", "#PruebaLocal"],
         tags=["simulación", "prueba local"],
         chapters=[],
