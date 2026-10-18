@@ -23,7 +23,8 @@ class OpenAIExecutionError(ValueError):
 def request_timeout(agent_id: str) -> float:
     if agent_id in {"visual_producer", "claim_auditor", "music_producer"}:
         return 300.0
-    return 180.0 if agent_id == "research_producer" else 60.0
+    # La investigación con búsqueda web de un tema con mucha evidencia supera 180 s.
+    return 900.0 if agent_id == "research_producer" else 60.0
 
 
 def safe_diagnostic(error: Exception) -> str:

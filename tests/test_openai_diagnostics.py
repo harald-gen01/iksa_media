@@ -23,7 +23,7 @@ class FakeAPIError(Exception):
 
 
 def test_long_structured_roles_have_explicit_timeout():
-    assert request_timeout("research_producer") == 180.0
+    assert request_timeout("research_producer") == 900.0
     assert request_timeout("visual_producer") == 300.0
     assert request_timeout("claim_auditor") == 300.0
     assert request_timeout("music_producer") == 300.0
