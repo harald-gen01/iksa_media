@@ -119,7 +119,7 @@ def test_only_local_renderers_have_cache_identity():
         "renderer_version": "declarative-render-v2"
     }
     assert renderer_identity("deterministic_render", "bars") == {
-        "renderer_version": "declarative-bars-v3"
+        "renderer_version": "declarative-bars-v4"
     }
     assert renderer_identity("narrative_generation") == {}
 

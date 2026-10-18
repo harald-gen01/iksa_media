@@ -8,7 +8,7 @@ VERSIONS = {
 
 def renderer_identity(route, recipe_kind=None):
     version = (
-        "declarative-bars-v3"
+        "declarative-bars-v4"
         if route == "deterministic_render" and recipe_kind == "bars"
         else VERSIONS.get(route)
     )

@@ -47,7 +47,9 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
         raise ValueError(f"Existe un render temporal pendiente: {temporary}")
 
     figure = plt.figure(figsize=(16, 9), dpi=120, facecolor="#0b0f14")
-    axis = figure.add_axes((0.08, 0.19, 0.84, 0.49), facecolor="#0b0f14")
+    # Con nota, la gráfica sube para dejarle espacio debajo de las etiquetas.
+    bottom = 0.27 if spec.highlight else 0.19
+    axis = figure.add_axes((0.08, bottom, 0.84, 0.68 - bottom), facecolor="#0b0f14")
     bars = axis.bar(
         [0, 1],
         [item.value for item in spec.bars],
@@ -88,20 +90,22 @@ def render_bar_comparison(spec: BarComparison, destination: Path) -> Path:
         fontweight="bold", va="top", linespacing=1.05,
     )
     if spec.highlight:
+        # Se parte en renglones y se alinea con el título: nunca sale del margen.
         figure.text(
-            0.92,
-            0.095,
-            spec.highlight,
-            ha="right",
+            0.08,
+            0.105,
+            fill(spec.highlight, 78),
+            ha="left",
             va="center",
             color="#8ab9ff",
             fontsize=19,
             fontweight="bold",
+            linespacing=1.2,
             bbox={"boxstyle": "round,pad=0.45", "facecolor": "#16253a", "edgecolor": "none"},
         )
     # La fuente va sola en su renglón: una URL no se parte ni choca con otro bloque.
-    source = fill(spec.source, 150, break_long_words=False, break_on_hyphens=False)
-    figure.text(0.08, 0.03, source, color="#778391", fontsize=10, va="bottom")
+    source = fill(spec.source, 120, break_long_words=False, break_on_hyphens=False)
+    figure.text(0.08, 0.02, source, color="#a4afbb", fontsize=13, va="bottom")
     try:
         figure.savefig(temporary, dpi=120, facecolor=figure.get_facecolor(), metadata={})
         temporary.replace(destination)
