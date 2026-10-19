@@ -13,9 +13,9 @@ Markdown. Intro y outro viven fuera de la numeración de cortes; las apariciones
 intermedias usan `camara_NNN` y se relacionan con cortes existentes. Cada segmento
 separa `spoken_text`, el texto literal para decir o entregar a GeminiFlow, de
 encuadre, tono, gesto y ambiente. La vista incluye el texto una sola vez y pide
-mantenerlo literalmente al generar el video. La duración estimada de `intro` y
-`outro` no puede superar 11 segundos por compatibilidad con Google Flow; las
-apariciones intermedias conservan su rango de 5–20 segundos.
+mantenerlo literalmente al generar el video. Cada segmento dura de 5 a 20 segundos
+y tiene como máximo 55 palabras. La introducción termina en «Acompáñame.» y la
+salida en «Seguimos.»; el motor rechaza y vuelve a pedir lo que no cumpla.
 
 El motor declara un MP4 pendiente bajo la carpeta correspondiente para cada
 segmento. Producir el texto no crea esos archivos. El usuario puede grabarlos o

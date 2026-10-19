@@ -75,6 +75,8 @@ CORRECTABLE_OUTPUT = frozenset(
         "visual_recipe_invalid",
         "host_cuts_repeated",
         "host_cuts_unknown",
+        "host_too_many_words",
+        "host_closing_missing",
         "metadata_chapters_without_times",
         "validator_verdict_not_allowed",
     }

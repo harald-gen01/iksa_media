@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 
 from produccion.domain.hito7 import (
     HostOutput,
@@ -15,6 +16,13 @@ from produccion.domain.output_rejection import OutputRejected, raise_first
 from produccion.orchestration.audio_inputs import AudioInputs
 from produccion.orchestration.departments import read_input
 from produccion.orchestration.music_guide import MusicGuideCoordination
+
+# Manual de estilo del conductor: bloques de máximo 55 palabras y cierres fijos.
+MAX_WORDS = 55
+CLOSINGS = {
+    "intro": re.compile(r"Acompáñame[.!]?$"),
+    "outro": re.compile(r"Seguimos[.!]?$"),
+}
 
 ROLES = (
     "host_segments_writer",
@@ -92,6 +100,16 @@ class Hito7Coordinator:
         if role == "host_segments_writer":
             output = HostOutput.model_validate(raw)
             known = set(state.cut_ids)
+            segments = [output.intro, *output.camera_segments, output.outro]
+            raise_first([
+                ("host_too_many_words", [
+                    s.segment_id for s in segments if len(s.spoken_text.split()) > MAX_WORDS
+                ]),
+                ("host_closing_missing", [
+                    s.segment_id for s in (output.intro, output.outro)
+                    if not CLOSINGS[s.kind].search(s.spoken_text)
+                ]),
+            ])
             segments = output.camera_segments
             raise_first([
                 ("host_cuts_repeated", [

@@ -7,7 +7,9 @@ from pydantic import ValidationError
 
 from produccion.agents.hito7_simulated import result
 from produccion.domain.hito7 import HostOutput, MetadataOutput, MusicOutput, PackagingOutput
+from produccion.domain.output_rejection import OutputRejected
 from produccion.orchestration.engine import WorkflowEngine
+from produccion.orchestration.hito7 import Hito7Coordinator
 
 
 def output(root, state, key, model):
@@ -31,16 +33,24 @@ def test_host_text_is_exact_geminiflow_source_and_videos_pending(hito7_project):
 
 
 @pytest.mark.parametrize("segment", ["intro", "outro"])
-def test_host_intro_and_outro_allow_at_most_11_seconds(hito7_project, segment):
+def test_host_blocks_follow_the_style_manual(hito7_project, segment):
     registry, root, engine, _ = hito7_project()
     assert registry.get("host_segments_writer").contract_version == 3
     state = engine.store.load(root)
     data = output(root, state, state.active_host_segments_id, HostOutput).model_dump()
-    data[segment]["estimated_seconds"] = 11
+    data[segment]["estimated_seconds"] = 20
     HostOutput.model_validate(data)
-    data[segment]["estimated_seconds"] = 12
-    with pytest.raises(ValueError, match="máximo de 11 segundos"):
+    data[segment]["estimated_seconds"] = 21
+    with pytest.raises(ValueError):
         HostOutput.model_validate(data)
+    data[segment]["estimated_seconds"] = 20
+    coordinator = Hito7Coordinator(registry, engine.store)
+    closing = data[segment]["spoken_text"].split()[-1]
+    for text, code in ((" ".join(["palabra"] * 55 + [closing]), "host_too_many_words"),
+                       ("Un bloque sin su cierre fijo.", "host_closing_missing")):
+        data[segment]["spoken_text"] = text
+        with pytest.raises(OutputRejected, match=code):
+            coordinator.validate(state, "host_segments_writer", data)
 
 
 def test_music_partitions_cuts_and_selection_is_empty(hito7_project):

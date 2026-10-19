@@ -45,8 +45,6 @@ class HostSegment(Record):
             not self.segment_id.startswith("camara_") or not self.linked_cut_ids
         ):
             raise ValueError("Una aparición a cámara requiere ID y cortes relacionados.")
-        if self.kind != "camera" and self.estimated_seconds > 11:
-            raise ValueError("Intro y outro admiten un máximo de 11 segundos.")
         return self
 
 
