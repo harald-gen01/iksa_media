@@ -25,7 +25,7 @@ del usuario; no se llama a Gemini Flow ni se edita o publica por su cuenta.
 ## Proveedores y controles
 
 - OpenAI conserva todos los autores. Gemini ejecuta `production_reviewer` con
-  `PRODUCTION_REVIEW_MODEL` o, si está vacío, el modelo configurado de Validator.
+  `PRODUCTION_REVIEW_MODEL`, obligatorio en `.env_modelos`; no hereda otro modelo.
   El rol y sus instrucciones se fijan en el perfil de ejecución.
 - Al corregir, Visual Producer recibe en `previous_plan` su plan vigente y
   devuelve el plan completo, cambiando solo los recursos que el diagnóstico

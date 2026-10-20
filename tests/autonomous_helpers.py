@@ -59,6 +59,7 @@ def real_editorial(
             }
             for role in OPENAI_MODEL_FIELDS
         },
+        production_review_model="test-review",
     )
     profile = build_profile(state, registry, settings)
     state = ensure_profile(state, profile, engine.store)

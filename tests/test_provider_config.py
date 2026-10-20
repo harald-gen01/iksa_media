@@ -16,8 +16,8 @@ def test_neutral_selection_and_legacy_fallback(tmp_path):
     assert settings.model_for("validator") == "review-model"
     assert settings.provider_for("writer") == "openai"
     assert settings.model_for("writer") == "author-model"
-    with pytest.raises(ValueError):
-        Settings.load(tmp_path, {"MODEL_VALIDATOR": ""})
+    # El entorno no sustituye a .env_modelos.
+    assert Settings.load(tmp_path, {"MODEL_VALIDATOR": "otro"}).model_for("validator") == "review-model"
 
 
 @pytest.mark.parametrize(

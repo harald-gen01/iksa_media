@@ -48,6 +48,7 @@ def setup_job(tmp_path):
             )
             for r in OPENAI_MODEL_FIELDS
         },
+        production_review_model="test",
     )
     ensure_profile(state, build_profile(state, engine.registry, settings), engine.store)
     state = policy(state.root)

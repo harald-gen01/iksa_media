@@ -219,7 +219,7 @@ veces la misma pista no la duplica.
 ## Interfaces and Dependencies
 
 - `integrations/lyria.py`: `LyriaMusic(settings, client=None).generate(prompt) -> bytes`;
-  modelo `lyria-3.5`, sustituible con `GEMINI_MODEL_MUSIC`; usa `GEMINI_API_KEY`.
+  modelo obligatorio de `GEMINI_MODEL_MUSIC` en `.env_modelos`; usa `GEMINI_API_KEY`.
 - `domain/music_generation.py`: `MusicMode = Literal["ninguna","propia","lyria"]`,
   `music_prompt(scene, seconds) -> str`, `MusicReceipt`.
 - `orchestration/music_coordination.py`: `commission_tracks(projects, generator, renderer, root, library=None)`

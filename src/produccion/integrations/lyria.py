@@ -8,8 +8,6 @@ import httpx
 from google import genai
 from google.genai import types
 
-from produccion.domain.music_generation import MODEL
-
 TIMEOUT_MS = 600_000
 
 
@@ -48,7 +46,9 @@ class LyriaMusic:
     def __init__(self, settings, *, client=None):
         if client is None and not settings.gemini_api_key:
             raise ValueError("Configura GEMINI_API_KEY para generar música.")
-        self.model = settings.gemini_model_music or MODEL
+        if not settings.gemini_model_music:
+            raise ValueError("Configura GEMINI_MODEL_MUSIC en .env_modelos para generar música.")
+        self.model = settings.gemini_model_music
         self.client = client or genai.Client(
             api_key=settings.gemini_api_key.get_secret_value(),
             vertexai=False,

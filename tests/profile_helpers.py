@@ -33,6 +33,7 @@ def profiled_project(tmp_path, *, simulated=False):
         },
         openai_api_key="test-key",
         gemini_api_key="test-key",
+        production_review_model="test-model",
     )
     profile = build_profile(state, registry, settings, simulated=simulated)
     state = ensure_profile(state, profile, engine.store)

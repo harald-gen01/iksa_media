@@ -136,7 +136,7 @@ def test_visual_model_comes_only_from_model_env(tmp_path):
     (tmp_path / ".env_modelos").write_text("OPENAI_MODEL_VISUAL_PRODUCER=chosen-model\n")
     assert Settings.load(tmp_path, {}).model_for("visual_producer") == "chosen-model"
     settings = Settings.load(tmp_path, {"OPENAI_MODEL_VISUAL_PRODUCER": "override-model"})
-    assert settings.model_for("visual_producer") == "override-model"
+    assert settings.model_for("visual_producer") == "chosen-model"
 
 
 def test_csv_formulas_are_inert(visual_project):

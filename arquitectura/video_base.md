@@ -81,9 +81,9 @@ del español se rechazan; es una detección parcial del idioma.
 La plantilla es una sola: género, ánimo con intensidad, instrumentación, tempo,
 estilo, atmósfera, energía, lo que se evita, la línea de solo instrumental y la
 duración. Pide 15 segundos más que la duración de la escena, entre 30 y 195,
-porque el proveedor respeta la duración solo de forma aproximada. Usa
-`lyria-3.5` con `GEMINI_API_KEY`; `GEMINI_MODEL_MUSIC` en `.env_modelos`
-sustituye el modelo.
+porque el proveedor respeta la duración solo de forma aproximada. Usa el
+modelo de `GEMINI_MODEL_MUSIC`, obligatorio en `.env_modelos`, con `GEMINI_API_KEY`;
+sin esa línea no se genera música.
 
 - Cada pista reserva una unidad de `music_tracks` de la política de consumo antes
   de pedirse y deja un recibo en `10_manifiestos/pista_escena_NNN_<hash>.json` con

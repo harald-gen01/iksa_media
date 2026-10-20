@@ -63,12 +63,14 @@ class Settings(BaseModel):
         models = dotenv_values(root / ".env_modelos", interpolate=False)
         process = os.environ if environ is None else environ
         return cls(
-            role_models=load_roles(OPENAI_MODEL_FIELDS, models, process),
+            # Los modelos se leen solo de .env_modelos; el entorno no los sustituye.
+            role_models=load_roles(OPENAI_MODEL_FIELDS, models),
             **{
                 field: (
-                    process.get(
-                        field.upper(),
-                        (models if field in MODEL_SETTING_FIELDS else secrets).get(field.upper()),
+                    (
+                        models.get(field.upper())
+                        if field in MODEL_SETTING_FIELDS
+                        else process.get(field.upper(), secrets.get(field.upper()))
                     )
                     or ""
                 ).strip()
@@ -80,7 +82,9 @@ class Settings(BaseModel):
 
     def model_for(self, agent_id: str) -> str:
         if agent_id == "production_reviewer":
-            return self.production_review_model or self.model_for("validator")
+            if not self.production_review_model:
+                raise ValueError("Configura PRODUCTION_REVIEW_MODEL para usar production_reviewer.")
+            return self.production_review_model
         if agent_id in self.role_models:
             return self.role_models[agent_id].model
         try:

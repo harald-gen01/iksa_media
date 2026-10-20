@@ -28,10 +28,12 @@ def audio(data):
 
 def test_one_request_returns_the_audio_bytes():
     client = Client(audio(b"m" * 20_000))
-    lyria = LyriaMusic(Settings(), client=client)
+    lyria = LyriaMusic(Settings(gemini_model_music="lyria-test"), client=client)
     assert lyria.generate("Instrumental only") == b"m" * 20_000
-    assert client.calls == [{"model": "lyria-3.5", "input": "Instrumental only"}]
-    assert LyriaMusic(Settings(gemini_model_music="otro"), client=client).model == "otro"
+    assert client.calls == [{"model": "lyria-test", "input": "Instrumental only"}]
+    # Sin modelo en .env_modelos no se adivina uno.
+    with pytest.raises(ValueError, match="GEMINI_MODEL_MUSIC"):
+        LyriaMusic(Settings(), client=client)
 
 
 @pytest.mark.parametrize(
@@ -47,7 +49,7 @@ def test_one_request_returns_the_audio_bytes():
 )
 def test_failures_say_why_without_copying_provider_text(result, diagnostic):
     with pytest.raises(LyriaFailure) as failure:
-        LyriaMusic(Settings(), client=Client(result)).generate("x")
+        LyriaMusic(Settings(gemini_model_music="lyria-test"), client=Client(result)).generate("x")
     assert failure.value.diagnostic == diagnostic
     assert "texto del proveedor" not in str(failure.value)
 
@@ -57,7 +59,7 @@ def test_an_empty_answer_reports_the_interaction_status():
     client.create = lambda **_: SimpleNamespace(output_audio=None, status="BLOCKED: Safety!")
     client.interactions = SimpleNamespace(create=client.create)
     with pytest.raises(LyriaFailure) as failure:
-        LyriaMusic(Settings(), client=client).generate("x")
+        LyriaMusic(Settings(gemini_model_music="lyria-test"), client=client).generate("x")
     assert failure.value.diagnostic == "lyria_sin_audio_blocked_safety"
     assert known_failure(failure.value) and known_failure(TimeoutError()) is None
 

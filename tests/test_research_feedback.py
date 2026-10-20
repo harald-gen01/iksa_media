@@ -56,7 +56,7 @@ def project(tmp_path):
         }
         for role in OPENAI_MODEL_FIELDS
     }
-    profile = build_profile(state, registry, Settings(role_models=roles))
+    profile = build_profile(state, registry, Settings(role_models=roles, production_review_model="test"))
     state = ensure_profile(state, profile, engine.store)
     policy(state.root)
     router = GuessingResearch(registry, profile)

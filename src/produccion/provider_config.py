@@ -11,12 +11,11 @@ class RoleModel(BaseModel):
     model: str = Field(min_length=1)
 
 
-def load_roles(roles, models, process):
+def load_roles(roles, models):
     selected = {}
     for role in roles:
         provider_key, model_key = f"PROVIDER_{role.upper()}", f"MODEL_{role.upper()}"
-        provider = process.get(provider_key, models.get(provider_key))
-        model = process.get(model_key, models.get(model_key))
+        provider, model = models.get(provider_key), models.get(model_key)
         if provider is None and model is None:
             continue
         provider, model = (provider or "").strip(), (model or "").strip()
