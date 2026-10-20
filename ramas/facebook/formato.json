@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "platform_id": "facebook",
+  "width": 1080,
+  "height": 1920,
+  "max_shorts": 3,
+  "review_rounds": 3,
+  "max_words": 130,
+  "max_seconds": 65,
+  "blocks": [
+    "hook",
+    "dato_1",
+    "dato_2",
+    "por_que_importa",
+    "pregunta"
+  ],
+  "fact_blocks": [
+    "dato_1",
+    "dato_2"
+  ],
+  "optional_fact_blocks": [
+    "por_que_importa"
+  ],
+  "figure_blocks": [
+    "dato_1",
+    "dato_2"
+  ],
+  "money_currency": "USD",
+  "hook_pause_seconds": 0.5,
+  "shot_seconds": 3,
+  "fixed_hashtags": 2,
+  "variable_hashtags": 1,
+  "forbidden_phrases": [
+    "mucho dinero",
+    "inversión masiva",
+    "el futuro es la IA"
+  ],
+  "source_label": {
+    "position": "bottom_right",
+    "height_px": 30,
+    "opacity": 0.6
+  }
+}

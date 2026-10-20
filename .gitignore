@@ -14,6 +14,7 @@ build/
 !.env.example
 .env_modelos
 .env_modelos.*
+.env_modelos_*
 !.env_modelos.example
 .DS_Store
 *.log
