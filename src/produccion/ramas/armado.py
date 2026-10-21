@@ -63,13 +63,20 @@ def assemble_shorts(store, state, platform, music, montage=None):
         entries, name = frames["shorts"][n - 1], f"short_{n:02d}"
         blocks = {e["block"]: voice["blocks"][f"{name}_{e['block']}"] for e in entries}
         durations = {block: item["duration_seconds"] for block, item in blocks.items()}
-        shots, starts, total = timeline(entries, durations, fmt)
+        intro = frames["intro"]
+        shots, starts, total = timeline(entries, durations, fmt, intro and intro["path"])
         scene_id, track = music_track(short, fmt, music)
         source = {
             "renderer": RENDERER,
             "constants": [FPS, MUSIC_BELOW_VOICE, MUSIC_FADE_IN, MUSIC_FADE_OUT],
-            "format": [fmt.hook_pause_seconds, fmt.dissolve_seconds],
-            "frames": [e["sha256"] for e in entries],
+            "format": [
+                fmt.intro_seconds,
+                fmt.lead_in_seconds,
+                fmt.hook_pause_seconds,
+                fmt.dissolve_seconds,
+                fmt.tail_seconds,
+            ],
+            "frames": [intro and intro["sha256"], *(e["sha256"] for e in entries)],
             "voice": {block: item["sha256"] for block, item in blocks.items()},
             "track": hashlib.sha256(track.read_bytes()).hexdigest(),
         }

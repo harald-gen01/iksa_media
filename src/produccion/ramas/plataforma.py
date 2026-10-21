@@ -43,6 +43,10 @@ class ShortFormat(Record):
     figure_blocks: list[Text]
     money_currency: Literal["USD"]
     hook_pause_seconds: float = Field(ge=0, le=5)
+    # Portada de marca al arranque, dentro del aire inicial; la voz entra al terminarlo.
+    intro_seconds: float = Field(ge=0, le=5)
+    lead_in_seconds: float = Field(ge=0, le=5)
+    tail_seconds: float = Field(ge=0, le=5)
     # Todo es estático: cada cambio de imagen se difumina durante este tiempo.
     dissolve_seconds: float = Field(gt=0, le=2)
     # Franjas verticales libres: arriba la cifra; abajo gráficas, tarjetas y evidencia.
@@ -66,6 +70,8 @@ class ShortFormat(Record):
             or not (facts | optional) <= set(self.blocks)
         ):
             raise ValueError("Las cifras solo pueden ir en bloques de datos declarados.")
+        if self.intro_seconds > self.lead_in_seconds:
+            raise ValueError("La portada no puede quedar encima de la voz.")
         return self
 
 

@@ -60,7 +60,10 @@ def test_assembly_places_voice_and_music_and_never_renders_twice(tmp_path):
         }
         state = store.write(state, f"c{n}", f"cuadros/{n}.png", "short_frame", png((n * 40, 0, 0)))
         frames.append({"block": block, "path": f"cuadros/{n}.png", "sha256": "0" * 64})
-    for key, data in {"locucion": {"blocks": blocks}, "cuadros": {"shorts": [frames]}}.items():
+    state = store.write(state, "portada", "cuadros/p.png", "short_frame", png((0, 0, 255)))
+    intro = {"path": "cuadros/p.png", "sha256": "1" * 64}
+    cuadros = {"shorts": [frames], "intro": intro}
+    for key, data in {"locucion": {"blocks": blocks}, "cuadros": cuadros}.items():
         text = json.dumps({"shorts_id": shorts_id, **data}).encode()
         state = store.write(state, key, f"{key}.json", key, text)
     music = {
@@ -75,12 +78,17 @@ def test_assembly_places_voice_and_music_and_never_renders_twice(tmp_path):
     tone(tmp_path / "video/07_musica/escena_001_pista.mp3", 2.0, 220)
     document, state = assemble_shorts(store, store.load(project.root, "facebook"), platform, music)
     video = document["shorts"][0]
-    # 1 s de aire, cinco bloques de 0.6 s, 0.5 s de pausa tras el hook y 1 s de aire.
-    assert video["duration_seconds"] == pytest.approx(5.5, abs=1 / FPS)
+    # Portada en el aire de 0.5 s, cinco bloques de 0.6 s, pausa de 0.5 s y 1 s de aire.
+    assert video["duration_seconds"] == pytest.approx(5.0, abs=1 / FPS)
     assert video["music"]["scene_id"] == "escena_001" and video["gain_db"] <= 0
     mp4 = root / video["path"]
-    assert FFmpeg().duration(mp4) == pytest.approx(5.5, abs=0.05)
+    assert FFmpeg().duration(mp4) == pytest.approx(5.0, abs=0.05)
     probe = subprocess.run([FFmpeg().executable, "-i", str(mp4)], capture_output=True, text=True)
     assert "1080x1920" in probe.stderr
+    # El video abre con la portada antes de que entre la voz.
+    first = tmp_path / "primero.png"
+    FFmpeg().execute([FFmpeg().executable, "-y", "-i", str(mp4), "-frames:v", "1", str(first)])
+    red, _, blue = Image.open(first).getpixel((540, 960))
+    assert blue > 200 and red < 50
     again, _ = assemble_shorts(store, store.load(project.root, "facebook"), platform, music, Idle())
     assert again == document

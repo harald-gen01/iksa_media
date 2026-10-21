@@ -63,7 +63,8 @@ VISUALS = {
 
 def test_scenes_are_reviewed_and_frames_are_native_vertical(tmp_path):
     platform, canal, project, store = branch(tmp_path)
-    Image.new("RGB", (90, 160), (5, 20, 60)).save(tmp_path / "fondo.png")
+    Image.new("RGB", (90, 160), (5, 20, 60)).save(tmp_path / "data_background.png")
+    Image.new("RGB", (90, 160), (180, 90, 40)).save(tmp_path / "intro_card.png")
     project.stage = WorkflowState.READY_FOR_EDIT
     profile, sha = load_branch_profile(canal, platform, project.channel_id)
     state = store.open(project, platform, profile, sha, "real")
@@ -98,6 +99,7 @@ def test_scenes_are_reviewed_and_frames_are_native_vertical(tmp_path):
     ]
     for frame in frames:
         assert Image.open(store.root(state) / frame["path"]).size == (1080, 1920)
+    assert document["intro"]["path"] == "cuadros/portada.png"
     saved = json.loads((store.root(state) / "cuadros/cuadros.json").read_text())
     assert saved == document
     # Repetir reutiliza los recibos sin generar ni revisar otra vez.

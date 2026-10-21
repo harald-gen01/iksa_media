@@ -1,13 +1,14 @@
 """Tomas de un short y su línea de tiempo: qué cuadro va en cada bloque y cuánto dura.
 
-Todo es estático. El hook usa la imagen principal; los demás bloques, sus visuales.
+Todo es estático. Abre la portada de marca; el hook usa la imagen principal y los
+demás bloques, sus visuales.
 Una toma es la pareja imagen + cifra: si cambia cualquiera, cambia la imagen y entre
 dos tomas siempre hay difuminado.
 """
 
 from dataclasses import dataclass
 
-from produccion.domain.video_assembly import FPS, LEAD_IN_SECONDS, TAIL_SECONDS
+from produccion.domain.video_assembly import FPS
 
 
 @dataclass(frozen=True)
@@ -35,22 +36,24 @@ class Shot:
     frames: int
 
 
-def timeline(entries, durations, fmt):
+def timeline(entries, durations, fmt, intro=None):
     """Cuadros con su duración y el segundo en que entra la voz de cada bloque.
 
     `entries`: cuadros del short en orden (`block`, `path`); `durations`: segundos de
-    voz por bloque. El hook cubre el aire inicial y su pausa; el último bloque, el
-    aire final. Las fronteras van en cuadros enteros para no desfasar imagen y voz.
+    voz por bloque; `intro`: cuadro de la portada. La portada abre el aire inicial y el
+    hook cubre el resto y su pausa; el último bloque, el aire final. Las fronteras van
+    en cuadros enteros para no desfasar imagen y voz.
     """
     blocks = list(dict.fromkeys(entry["block"] for entry in entries))
-    voice, at = {}, LEAD_IN_SECONDS
+    voice, at = {}, fmt.lead_in_seconds
     for n, block in enumerate(blocks):
         voice[block] = at
         at += durations[block] + (fmt.hook_pause_seconds if n == 0 else 0)
-    total = at + TAIL_SECONDS
-    shots = []
+    total = at + fmt.tail_seconds
+    opening = fmt.intro_seconds if intro else 0.0
+    shots = [Shot(intro, 0, round(opening * FPS))] if intro else []
     for n, block in enumerate(blocks):
-        start = 0.0 if n == 0 else voice[block]
+        start = opening if n == 0 else voice[block]
         end = voice[blocks[n + 1]] if n + 1 < len(blocks) else total
         frames = [entry for entry in entries if entry["block"] == block]
         share = (end - start) / len(frames)

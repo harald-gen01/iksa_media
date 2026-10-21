@@ -27,7 +27,7 @@ def branch(tmp_path):
     platform, channel = load_platform("facebook"), uuid4()
     profile = {"channel_id": str(channel), "platform_id": "facebook", "version": 1}
     profile |= {"fixed_hashtags": ["#Uno", "#Dos"], "voice": VOICE}
-    profile["data_background"] = str(tmp_path / "fondo.png")
+    profile |= {k: str(tmp_path / f"{k}.png") for k in ("data_background", "intro_card")}
     (tmp_path / "canal.facebook.json").write_text(json.dumps(profile))
     project = SimpleNamespace(
         root=tmp_path / "video",

@@ -44,7 +44,8 @@ Demostración final, desde `/ruta/local/produccion3`:
 - [x] 2026-10-20 — R4 real: 4 escenas aprobadas a la primera (commit `afed0b7`).
 - [x] 2026-10-20 — R5 (código): `linea_tiempo.timeline`, `montaje.py` (FFmpeg) y
   `armado.py`. Prueba 5 de 6 (`tests/test_ramas_armado.py`). Armado real de los 3
-  shorts del último video: 36.5, 42.6 y 38.1 s, sin gasto de API.
+  shorts del último video, sin gasto de API.
+- [x] 2026-10-20 — Portada de 0.5 s al arranque y voz en 0.5 s: 36.0, 42.1 y 37.6 s.
 - [ ] R6 — Entrega y documentación.
 
 ## Surprises & Discoveries
@@ -123,6 +124,9 @@ Demostración final, desde `/ruta/local/produccion3`:
   tarjetas se redibujan desde su receta sobre el fondo de marca del perfil
   (`data_background`, fuera del motor y de los videos). Las escenas se generan en
   vertical con el prompt de YouTube y Gemini revisa cada imagen.
+- Abre la portada de marca del perfil (`intro_card`) durante `intro_seconds` 0.5,
+  que es todo el aire inicial (`lead_in_seconds` 0.5): la voz entra en 0.5 s. El
+  aire final (`tail_seconds`) es 1 s. Valores propios de Facebook en `formato.json`.
 - Todo estático: sin zoom, Ken Burns ni paneo. Difuminado de 0.5 s en cada cambio
   de imagen; la misma gráfica con otra cifra cuenta como cambio.
 - La cifra (Impact), su contexto (lo que va tras `|` en `display`) y la fuente, a

@@ -1,4 +1,4 @@
-"""Perfil de una rama por canal: voz, hashtags fijos y fondo, junto al perfil del canal."""
+"""Perfil de una rama por canal: voz, hashtags y marca, junto al perfil del canal."""
 
 import hashlib
 import re
@@ -33,14 +33,16 @@ class BranchProfile(Record):
     version: int = Field(ge=1)
     fixed_hashtags: list[str]
     voice: BranchVoiceSettings
-    # Fondo de marca de gráficas y tarjetas; vive fuera del motor y de los videos.
+    # Fondo de gráficas y tarjetas y portada del arranque; viven fuera del motor y de
+    # los videos.
     data_background: Text
+    intro_card: Text
 
-    @field_validator("data_background")
+    @field_validator("data_background", "intro_card")
     @classmethod
-    def absolute_background(cls, value: str) -> str:
+    def absolute_brand(cls, value: str) -> str:
         if not Path(value).is_absolute():
-            raise ValueError("El fondo de marca se declara con ruta absoluta.")
+            raise ValueError("Los archivos de marca se declaran con ruta absoluta.")
         return value
 
     @field_validator("fixed_hashtags")

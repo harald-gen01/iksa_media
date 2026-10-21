@@ -71,6 +71,14 @@ def build_frames(store, state, platform, visuals, images=None, reviewer=None, ro
     if not background.is_file():
         raise BranchBlocked("BACKGROUND_MISSING", f"No existe el fondo {background}.")
     plain = fill_frame(Image.open(background), fmt)
+    intro = None
+    if fmt.intro_seconds:
+        card = Path(state.profile.intro_card)
+        if not card.is_file():
+            raise BranchBlocked("INTRO_MISSING", f"No existe la portada {card}.")
+        data = png(fill_frame(Image.open(card), fmt))
+        state = keep(store, state, "portada", "cuadros/portada.png", "short_frame", data)
+        intro = {"path": "cuadros/portada.png", "sha256": state.artifacts["portada"].sha256}
     scenes, frames = {}, []
     for n, short in enumerate(shorts.shorts, 1):
         entries = []
@@ -104,6 +112,7 @@ def build_frames(store, state, platform, visuals, images=None, reviewer=None, ro
         "shorts_id": shorts_id,
         "shorts_sha256": state.artifacts[shorts_id].sha256,
         "background": {"path": str(background), "sha256": file_sha(background)},
+        "intro": intro,
         "scenes": scenes,
         "shorts": frames,
     }
