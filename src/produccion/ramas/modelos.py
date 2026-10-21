@@ -9,6 +9,8 @@ KEYS = {
     "short_writer": ("openai", "OPENAI_MODEL_SHORT_WRITER"),
     "short_reviewer": ("gemini", "GEMINI_MODEL_SHORT_REVIEWER"),
     "voice": ("elevenlabs", "ELEVENLABS_MODEL_ID"),
+    "image_generator": ("openai", "OPENAI_MODEL_IMAGE_GENERATOR"),
+    "scene_reviewer": ("gemini", "GEMINI_MODEL_IMAGE_REVIEWER"),
 }
 
 

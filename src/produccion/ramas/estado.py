@@ -40,7 +40,7 @@ class BranchState(Record):
     project_id: UUID
     channel_id: UUID
     execution: Literal["real", "simulada"]
-    # Reglas, formato y límites vigentes de la plataforma; el perfil queda fijo.
+    # Reglas, formato, límites y perfil vigentes, cada uno con su hash.
     platform_sha256: dict[str, Digest]
     profile: BranchProfile
     profile_sha256: Digest
@@ -77,7 +77,7 @@ class BranchStore:
         return BranchState.model_validate_json(path.read_bytes())
 
     def open(self, project, platform: Platform, profile, profile_sha256, execution):
-        """Crea o reanuda la rama; el perfil queda fijo y la plataforma se actualiza."""
+        """Crea o reanuda la rama con la plataforma y el perfil vigentes."""
         if project.stage not in DELIVERED:
             raise ValueError(
                 "La rama YouTube del video no está en READY_FOR_EDIT; la rama no arranca."
@@ -92,8 +92,11 @@ class BranchStore:
                     raise ValueError("La rama pertenece a otro video o canal.")
                 if state.execution != execution:
                     raise ValueError("No se mezcla ejecución simulada y real en una misma rama.")
-                if state.platform_sha256 == platform.sha256:
+                current = (platform.sha256, profile_sha256)
+                if (state.platform_sha256, state.profile_sha256) == current:
                     return state
+                # El perfil vigente queda con su hash; los recibos anteriores no cambian.
+                state.profile, state.profile_sha256 = profile, profile_sha256
                 state.platform_sha256 = platform.sha256
                 previous = state.policies[-1]
                 if previous.limits != platform.limits:

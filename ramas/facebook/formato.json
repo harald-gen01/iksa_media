@@ -27,7 +27,16 @@
   ],
   "money_currency": "USD",
   "hook_pause_seconds": 0.5,
-  "shot_seconds": 3,
+  "dissolve_seconds": 0.5,
+  "figure_band_px": [
+    270,
+    670
+  ],
+  "content_zone_px": [
+    740,
+    1240
+  ],
+  "image_size": "1152x2048",
   "fixed_hashtags": 2,
   "variable_hashtags": 1,
   "forbidden_phrases": [
@@ -36,8 +45,9 @@
     "el futuro es la IA"
   ],
   "source_label": {
-    "position": "bottom_right",
+    "position": "below_figure",
+    "gap_px": 20,
     "height_px": 30,
-    "opacity": 0.6
+    "opacity": 1.0
   }
 }

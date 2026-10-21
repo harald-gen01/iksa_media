@@ -17,7 +17,9 @@ FILES = ("reglas.md", "formato.json", "limites.json")
 
 
 class SourceLabel(Record):
-    position: Literal["bottom_right"]
+    # Debajo de la cifra: la zona inferior de los Reels la tapan perfil, post y botones.
+    position: Literal["below_figure"]
+    gap_px: int = Field(ge=0, le=200)
     height_px: int = Field(ge=12, le=120)
     opacity: float = Field(gt=0, le=1)
 
@@ -41,7 +43,13 @@ class ShortFormat(Record):
     figure_blocks: list[Text]
     money_currency: Literal["USD"]
     hook_pause_seconds: float = Field(ge=0, le=5)
-    shot_seconds: float = Field(gt=0, le=10)
+    # Todo es estático: cada cambio de imagen se difumina durante este tiempo.
+    dissolve_seconds: float = Field(gt=0, le=2)
+    # Franjas verticales libres: arriba la cifra; abajo gráficas, tarjetas y evidencia.
+    figure_band_px: tuple[int, int]
+    content_zone_px: tuple[int, int]
+    # Medida exacta que se pide al generar escenas verticales.
+    image_size: str = Field(pattern=r"^[0-9]{3,4}x[0-9]{3,4}$")
     fixed_hashtags: int = Field(ge=0, le=10)
     variable_hashtags: int = Field(ge=0, le=10)
     forbidden_phrases: list[Text] = Field(default_factory=list)

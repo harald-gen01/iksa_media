@@ -106,3 +106,17 @@ class ShortsReviewInput(Record):
     reference_date: Text
     evidence: list[Evidence] = Field(min_length=1)
     shorts: ShortsOutput
+
+
+class SceneReviewInput(Record):
+    visual_id: Text
+    description: Text
+    prompt: Text
+    width: int = Field(ge=1)
+    height: int = Field(ge=1)
+
+
+class SceneReview(Record):
+    verdict: Literal["APROBADO", "RECHAZADO"]
+    # Problema concreto y qué debe cambiar; vacío solo si se aprueba.
+    findings: list[Text]

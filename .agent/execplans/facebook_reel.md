@@ -37,8 +37,13 @@ Demostración final, desde `/ruta/local/produccion3`:
   (un MP3 por bloque, inspector del motor, reintento como YouTube hasta
   `max_resource_revisions`, `voz/locucion.json` con duraciones). Prueba 3 de 5
   (`tests/test_ramas_voz.py`). Corrida real: 15 bloques aprobados por el usuario.
-- [ ] R4 — Cuadros verticales, música y armado de cada short.
-- [ ] R5 — Entrega y documentación.
+- [x] 2026-10-20 — R4 (código): visuales nativos 9:16 (`ramas/visuales.py`,
+  `graficas.py`, `cuadros.py`, `escenas.py`, `imagenes.py`, `linea_tiempo.py`) y
+  `ramas/agentes/scene_reviewer.md`. Prueba 4 de 6 (`tests/test_ramas_visuales.py`).
+  Vista sin gasto de los cuadros de datos del último video.
+- [ ] R4 — Corrida real de las 4 escenas del último video (requiere OK de gasto).
+- [ ] R5 — Armado: difuminados, voz, pausa, aire y música.
+- [ ] R6 — Entrega y documentación.
 
 ## Surprises & Discoveries
 
@@ -54,9 +59,16 @@ Demostración final, desde `/ruta/local/produccion3`:
   Similarity (sin Style ni Speed, así que la duración no se controla por
   velocidad); `language_code` `es` («Spanish (LatAm)»); no acepta pausas SSML;
   10 000 caracteres por solicitud; `mp3_44100_192` requiere plan Creator o superior.
-- **Imágenes de YouTube.** Las narrativas miden 1536×1024
-  (`integrations/image_generation.py`). Por contrato, las escenas realistas no
-  llevan texto ni cifras; las gráficas y la evidencia documental sí.
+- **El material de YouTube es 16:9.** Narrativas generadas en 1536×1024 y gráficas
+  y tarjetas dibujadas en 1920×1080. Meterlas en 9:16 se veía mal; por eso la rama
+  hace visuales nuevos. Las gráficas y tarjetas guardan su receta verificada
+  (`render_recipe`) en el plan visual y se redibujan sin inventar datos.
+- **`gpt-image-2.5-sunburst`** (developers.openai.com, Create image, 2026-10-20)
+  acepta medidas libres divisibles entre 16 con proporción entre 1:3 y 3:1; se pide
+  1152×2048, 9:16 exacto.
+- **Zona segura de Reels** (guía de anuncios de Meta para Instagram Reels; no hay
+  medida publicada para Facebook orgánico): libres 14 % arriba, 35 % abajo y 6 % a
+  los lados.
 - **Data dura, no solo dinero (2026-10-19).** Cifra exacta con fuente en cualquier
   unidad; el dinero en dólares, que comprueba el revisor.
 - **Prueba real (2026-10-19).** 1 llamada, 3 shorts; el mínimo de palabras forzaba relleno.
@@ -104,15 +116,17 @@ Demostración final, desde `/ruta/local/produccion3`:
   masiva», «el futuro es la IA») se listan en `formato.json` y el motor las
   rechaza.
 
-**Visual**
-- 1080×1920. El HOOK va sobre la imagen principal con Ken Burns lento; después,
-  cambios cada ~3 s que alternan fija, zoom afuera, zoom adentro y paneo.
-- Las escenas realistas se recortan a 9:16; gráficas y evidencia van completas,
-  sin deformar, sobre su propio fondo desenfocado.
-- Texto en pantalla solo para las 2 cifras: grande, blanco y con sombra, mientras
-  se dice su dato.
-- **Fuente al pie** de cada cifra: abajo a la derecha, blanca al 60 %, de unos
-  30 px de alto. La etiqueta corta sale de una fuente del brief.
+**Visual (2026-10-20, con maquetas)**
+- No se reutilizan imágenes de YouTube: todo nace en 1080×1920. Gráficas y
+  tarjetas se redibujan desde su receta sobre el fondo de marca del perfil
+  (`data_background`, fuera del motor y de los videos). Las escenas se generan en
+  vertical con el prompt de YouTube y Gemini revisa cada imagen.
+- Todo estático: sin zoom, Ken Burns ni paneo. Difuminado de 0.5 s en cada cambio
+  de imagen; la misma gráfica con otra cifra cuenta como cambio.
+- La cifra (Impact), su contexto (lo que va tras `|` en `display`) y la fuente, a
+  20 px, se centran en la franja 270–670 con un velo oscuro detrás. Gráficas y
+  tarjetas, en la zona lisa 740–1240. Nada clave en el 35 % inferior. Todo el texto
+  en blanco; en las barras, la del dato que se dice en azul y la otra en gris.
 
 **Audio**
 - Voz de la rama: modelo `eleven_v4` en `.env_modelos_facebook` (`ELEVENLABS_MODEL_ID`);
@@ -181,67 +195,40 @@ los suyos):
 Estructura nueva:
 
     ramas/facebook/          reglas.md, formato.json, limites.json
-    ramas/agentes/           short_writer.md, short_reviewer.md
+    ramas/agentes/           short_writer.md, short_reviewer.md, scene_reviewer.md
     src/produccion/ramas/    código común de las ramas cortas
-    <video>/ramas/facebook/  rama.json, guion/, audio/, cuadros/, video/, READY_FOR_EDIT/
+    <video>/ramas/facebook/  rama.json, guion/, voz/, visuales/, cuadros/, video/, READY_FOR_EDIT/
 
 ## Plan of Work
 
 Cada archivo de código nuevo tiene 150 líneas como máximo.
 
-**R0 — Plataforma y perfil.**
-- `ramas/plataforma.py` carga `ramas/<id>/` y valida `formato.json` y
-  `limites.json`.
-- `ramas/perfil.py` (`BranchProfile`) lee `<perfil>.facebook.json` y comprueba
-  que su `channel_id` sea el del video.
-- `ramas/estado.py` (`BranchState`) es el manifiesto `rama.json`: copias y hashes
-  de plataforma y perfil, libro de consumo y artefactos con hash.
+**R0–R3 (hechos).** `plataforma.py`, `perfil.py` y `estado.py` (manifiesto
+`rama.json` con plataforma y perfil vigentes, libro de consumo y artefactos con
+hash); `guionista.py`, `guion.py` y `revision.py` (rechazos deterministas con todos
+los códigos a la vez y revisión de Gemini por short); `guion_entrega.py` (guion y
+post por short); `voz.py` y `locucion.py` (un MP3 por bloque, inspector técnico y
+reintento como YouTube). El detalle vive en el código y en `git show 4e8aaa3`.
 
-**R1 — Guiones y posts.**
-- Una llamada a `short_writer` (OpenAI) recibe el brief, las afirmaciones
-  RESPALDADAS, los `visual_id` con su tipo, la fecha de referencia, el tono del
-  canal y `reglas.md`.
-- Devuelve de 1 a 3 shorts. Cada short trae:
-  - los cinco bloques, con `spoken_text` y `visual_ids`;
-  - dos cifras, cada una con `display`, respaldo (`claim_id` o `source_id`),
-    `fuente_corta` y `fuente_larga`;
-  - la imagen del hook;
-  - las 3 líneas del post;
-  - el hashtag variable.
-- El motor rechaza con detalle, para reintentar con `retry_note`: más de 130
-  palabras, frase prohibida, respaldo inexistente o no RESPALDADO, cifra que no
-  aparece en su respaldo o que se repite entre shorts, PREGUNTA sin «?», post sin
-  👇, hashtag variable que choca con los fijos y `visual_id` desconocido.
+**R4 — Visuales verticales.**
+- `linea_tiempo.takes`: una toma por bloque y visual (el hook, su imagen principal),
+  con la cifra del bloque si va en pantalla.
+- `visuales.build_frames` compone cada toma en `cuadros/short_NN_toma_KK.png` y
+  escribe `cuadros/cuadros.json`; un archivo modificado por fuera detiene.
+- Escenas (`escenas.generate_scene`): reserva una imagen, genera
+  (`imagenes.BranchImages`, `OPENAI_MODEL_IMAGE_GENERATOR`), revisa con Gemini
+  (`GEMINI_MODEL_IMAGE_REVIEWER`, la imagen va adjunta) y, al rechazo número
+  `max_resource_revisions`, se detiene con `SCENE_REVIEW_LIMIT`.
+- Datos (`graficas.py`): barras, tarjeta o evidencia real completa en la zona lisa;
+  si el texto no cabe ni reduciendo la letra, se detiene.
 
-**R2 — Revisión factual.**
-- `short_reviewer` (Gemini) da un veredicto por short con hallazgos por bloque. Un
-  rechazo vuelve al guionista con `previous_shorts` y `review`; tras `review_rounds`
-  rondas solo quedan los aprobados. Se escriben `guion/shorts_vNNN.json` y, por
-  short, `short_NN_guion.txt` y `short_NN_post.txt` («Fuentes:» y hashtags fijos).
+**R5 — Armado.**
+- Une los cuadros con difuminados según la duración real de cada MP3, con la pausa
+  de 0.5 s tras el hook y 1 s de aire al inicio y al final.
+- Música de YouTube de la escena del primer dato, 17 LU bajo la voz.
+- Resultado `video/short_NN.mp4`; más de 65 s queda como aviso, sin bloquear.
 
-**R3 — Voz.**
-- `ramas/voz.py` (`BranchVoice.synthesize`) llama a ElevenLabs; `ramas/locucion.py`
-  (`voice_shorts`) produce un MP3 por bloque y short, hasta 15 en total.
-- Antes de cada llamada se reservan caracteres; después se guarda el recibo.
-- Cada MP3 pasa por `integrations/audio_quality.py`; un fallo se reintenta y deja su
-  reporte en `voz/fallas/`; al llegar a `max_resource_revisions` se detiene con
-  `AUDIO_QUALITY_LIMIT`, igual que YouTube.
-- Al reanudar, un MP3 con recibo y hash correcto no se vuelve a pedir.
-
-**R4 — Cuadros, música y armado.**
-- `ramas/cuadros.py` adapta las imágenes según su tipo y dibuja la capa de cada
-  cifra con su fuente al pie. Su renderer es `branch-frames-v1`, en
-  `integrations/renderer_versions.py`.
-- `ramas/armado.py` arma cada short:
-  - el HOOK con Ken Burns y, después, tomas de ~3 s con movimientos alternados
-    según la duración real de cada MP3;
-  - la capa de la cifra durante su bloque DATO;
-  - la pausa de 0.5 s y 1 s de aire al inicio y al final;
-  - la música reutilizada, a volumen bajo.
-- El resultado es `video/short_NN.mp4`. Una duración mayor a 65 s queda como aviso,
-  sin bloquear; más corta es válida.
-
-**R5 — Entrega y documentación.**
+**R6 — Entrega y documentación.**
 - Se copia a `READY_FOR_EDIT/short_NN/` el MP4, `guion.txt` y `post.txt`, con un
   inventario de hashes.
 - Al reanudar se verifican los hashes; un archivo modificado por fuera nunca se
@@ -267,13 +254,11 @@ simulado y MP3 silenciosos; no se mezclan en la misma rama de un video.
   y no crea `ramas/`.
 - La ejecución simulada entrega los shorts completos y `project.json` conserva su
   SHA-256.
-- La ejecución real da MP4 de 1080×1920 con la voz del perfil, las 2 cifras con
-  fuente al pie y la pausa tras el hook; el post lleva «Fuentes:» y 3 hashtags.
-- Pruebas: 5, en `tests/test_ramas.py`: (1) la rama solo arranca con
-  `READY_FOR_EDIT` y registra sola sus límites (hecha); (2) guion inválido rechazado
-  con detalle y revisión que regresa al guionista; (3) voz que se reanuda sin repetir
-  la llamada; (4) cuadro de gráfica sin recorte y cuenta de cuadros con pausa y aire;
-  (5) entrega simulada completa.
+- La ejecución real da MP4 de 1080×1920 con la voz del perfil, las 2 cifras con su
+  fuente y la pausa tras el hook; el post lleva «Fuentes:» y 3 hashtags.
+- Pruebas: 6, en `tests/test_ramas*.py`: (1) arranque y límites; (2) guion y
+  revisión; (3) voz; (4) escenas revisadas y cuadros verticales; (5) armado con
+  difuminados, pausa y aire; (6) entrega simulada completa.
 - La suite de YouTube pasa sin cambios.
 
 ## Idempotence and Recovery
@@ -297,4 +282,6 @@ están en el entorno.
     ramas/perfil.py: BranchProfile, BranchVoiceSettings
     ramas/estado.py: BranchState
     ramas/contratos.py: ShortInput, ShortBlock, ShortFigure, Short, ShortsOutput, ShortsReview
-    ramas/voz.py: BranchVoice.synthesize(text, key) -> bytes
+    ramas/voz.py: BranchVoice.synthesize(text) -> bytes
+    ramas/imagenes.py: BranchImages.generate(prompt) -> bytes
+    ramas/visuales.py: build_frames(store, state, platform, visuals, images, reviewer)

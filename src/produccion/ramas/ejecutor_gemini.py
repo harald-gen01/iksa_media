@@ -32,7 +32,7 @@ class BranchGemini:
         self.api_key = api_key
         self.model = model
 
-    def _generate(self, instructions, payload, output_type, retry_note):
+    def _generate(self, instructions, payload, output_type, retry_note, images):
         with genai.Client(
             api_key=self.api_key.get_secret_value(),
             vertexai=False,
@@ -44,7 +44,10 @@ class BranchGemini:
         ) as client:
             response = client.models.generate_content(
                 model=self.model,
-                contents=message(payload, retry_note),
+                contents=[
+                    *(types.Part.from_bytes(data=data, mime_type="image/png") for data in images),
+                    message(payload, retry_note),
+                ],
                 config=types.GenerateContentConfig(
                     system_instruction=instructions + GUARD,
                     response_mime_type="application/json",
@@ -62,9 +65,10 @@ class BranchGemini:
             part.text or "" for part in candidate.content.parts or [] if not part.thought
         )
 
-    def run(self, agent_id, instructions, payload, output_type, retry_note=None):
+    def run(self, agent_id, instructions, payload, output_type, retry_note=None, images=()):
+        """`images`: PNG que el revisor ve junto con la entrada, como en la revisión de YouTube."""
         try:
-            raw = self._generate(instructions, payload, output_type, retry_note)
+            raw = self._generate(instructions, payload, output_type, retry_note, images)
         except Exception as error:
             raise BranchCallError(diagnostic(error)) from None
         try:
