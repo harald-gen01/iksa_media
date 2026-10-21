@@ -30,16 +30,13 @@ Demostración final, desde `/ruta/local/produccion3`:
 
 ## Progress
 
-- [x] 2026-10-19 — R0: `ramas/facebook/` (reglas, formato, límites), `src/produccion/ramas/`
-  (`plataforma.py`, `perfil.py`, `estado.py`), `.env_modelos_*` en `.gitignore` y el perfil
-  `canal_principal.facebook.json` junto al perfil del canal. Prueba 1 de 5 en verde.
-- [x] 2026-10-19 — R1: `short_writer` (`ramas/agentes/short_writer.md`), contratos, entrada
-  leída del tronco, reglas deterministas (`ramas/guion.py`), ejecutor OpenAI propio,
-  modelos de `.env_modelos_facebook` (`OPENAI_MODEL_SHORT_WRITER`) y consumo con recibos.
-  Prueba 2 de 5 en verde (parte del guionista).
-- [x] 2026-10-19 — R2: `short_reviewer` (Gemini), ejecutor propio, ciclo de rondas
-  (`ramas/revision.py`) y guiones aprobados (`ramas/guion_entrega.py`). Prueba 2 lista.
-- [ ] R3 — Voz con el generador propio de las ramas.
+- [x] 2026-10-19 — R0: plataforma, perfil y manifiesto de la rama. Prueba 1 de 5.
+- [x] 2026-10-19 — R1: `short_writer`, reglas deterministas y consumo con recibos.
+- [x] 2026-10-19 — R2: `short_reviewer`, rondas y guiones aprobados. Prueba 2 de 5.
+- [x] 2026-10-20 — R3: `ramas/voz.py` (solo Stability y Similarity) y `ramas/locucion.py`
+  (un MP3 por bloque, inspector del motor, reintento como YouTube hasta
+  `max_resource_revisions`, `voz/locucion.json` con duraciones). Prueba 3 de 5
+  (`tests/test_ramas_voz.py`). Corrida real: 15 bloques aprobados por el usuario.
 - [ ] R4 — Cuadros verticales, música y armado de cada short.
 - [ ] R5 — Entrega y documentación.
 
@@ -223,9 +220,12 @@ Cada archivo de código nuevo tiene 150 líneas como máximo.
   short, `short_NN_guion.txt` y `short_NN_post.txt` («Fuentes:» y hashtags fijos).
 
 **R3 — Voz.**
-- `ramas/voz.py` (`BranchVoice.synthesize`) produce un MP3 por bloque y short,
-  hasta 15 en total.
+- `ramas/voz.py` (`BranchVoice.synthesize`) llama a ElevenLabs; `ramas/locucion.py`
+  (`voice_shorts`) produce un MP3 por bloque y short, hasta 15 en total.
 - Antes de cada llamada se reservan caracteres; después se guarda el recibo.
+- Cada MP3 pasa por `integrations/audio_quality.py`; un fallo se reintenta y deja su
+  reporte en `voz/fallas/`; al llegar a `max_resource_revisions` se detiene con
+  `AUDIO_QUALITY_LIMIT`, igual que YouTube.
 - Al reanudar, un MP3 con recibo y hash correcto no se vuelve a pedir.
 
 **R4 — Cuadros, música y armado.**
