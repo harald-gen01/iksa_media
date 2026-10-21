@@ -41,8 +41,10 @@ Demostración final, desde `/ruta/local/produccion3`:
   `graficas.py`, `cuadros.py`, `escenas.py`, `imagenes.py`, `linea_tiempo.py`) y
   `ramas/agentes/scene_reviewer.md`. Prueba 4 de 6 (`tests/test_ramas_visuales.py`).
   Vista sin gasto de los cuadros de datos del último video.
-- [ ] R4 — Corrida real de las 4 escenas del último video (requiere OK de gasto).
-- [ ] R5 — Armado: difuminados, voz, pausa, aire y música.
+- [x] 2026-10-20 — R4 real: 4 escenas aprobadas a la primera (commit `afed0b7`).
+- [x] 2026-10-20 — R5 (código): `linea_tiempo.timeline`, `montaje.py` (FFmpeg) y
+  `armado.py`. Prueba 5 de 6 (`tests/test_ramas_armado.py`). Armado real de los 3
+  shorts del último video: 36.5, 42.6 y 38.1 s, sin gasto de API.
 - [ ] R6 — Entrega y documentación.
 
 ## Surprises & Discoveries
@@ -223,8 +225,9 @@ reintento como YouTube). El detalle vive en el código y en `git show 4e8aaa3`.
   si el texto no cabe ni reduciendo la letra, se detiene.
 
 **R5 — Armado.**
-- Une los cuadros con difuminados según la duración real de cada MP3, con la pausa
-  de 0.5 s tras el hook y 1 s de aire al inicio y al final.
+- Une los cuadros con difuminados centrados en cada cambio, según la duración real
+  de cada MP3, con la pausa de 0.5 s tras el hook y 1 s de aire al inicio y al final.
+- `video/armado.json` guarda los hashes de entrada; sin cambios no se re-renderiza.
 - Música de YouTube de la escena del primer dato, 17 LU bajo la voz.
 - Resultado `video/short_NN.mp4`; más de 65 s queda como aviso, sin bloquear.
 
