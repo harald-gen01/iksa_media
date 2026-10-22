@@ -20,6 +20,10 @@ rutina completa está en
 [operación](./arquitectura/operacion.md#rutina-para-un-video-nuevo). Instalación y
 configuración: [`README.md`](./README.md).
 
+Con el video en `READY_FOR_EDIT`, los shorts de Facebook se producen con
+`uv run produccion rama facebook --ruta /RUTA/ABSOLUTA/DEL/VIDEO --perfil /RUTA/DEL/PERFIL.json`;
+véase [ramas](./arquitectura/ramas.md).
+
 Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
 `uv run`. Las pruebas se ejecutan con `uv run python -m pytest`.
 
@@ -42,6 +46,7 @@ Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
 | Producción, revisiones y replanteamiento | [`arquitectura/produccion_automatica.md`](./arquitectura/produccion_automatica.md) |
 | Video ensamblado, Ken Burns, música generada o propia y biblioteca de audio | [`arquitectura/video_base.md`](./arquitectura/video_base.md) |
 | Control, entrega e instalación comercial | [`arquitectura/control_entrega.md`](./arquitectura/control_entrega.md), [`arquitectura/entrega_comercial.md`](./arquitectura/entrega_comercial.md) |
+| Shorts verticales de otra plataforma a partir de un video entregado | [`arquitectura/ramas.md`](./arquitectura/ramas.md) |
 | Trabajo de ingeniería amplio y planes vigentes | [`.agent/PLANS.md`](./.agent/PLANS.md) |
 
 El modo `comercial_automatico` es el recorrido vigente y no pide aprobaciones

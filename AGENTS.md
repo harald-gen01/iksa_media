@@ -343,6 +343,17 @@ El paquete final debe incluir, según lo producido:
 - instrucciones breves para ensamblar el material en iMovie;
 - inventario de archivos faltantes o pendientes.
 
+### Ramas de plataforma
+
+La investigación es el tronco común. Con la rama YouTube en `READY_FOR_EDIT`,
+`produccion rama <plataforma>` produce los shorts de otra plataforma y su paquete
+de publicación en `<video>/ramas/<plataforma>/READY_FOR_EDIT/`, sin escribir en
+`project.json` ni en las carpetas de YouTube. Sus agentes (`short_writer`,
+`short_reviewer`, `scene_reviewer`) viven en `ramas/agentes/`, fuera del catálogo
+de YouTube. Tienen ejecutores, límites de consumo, recibos y modelos propios
+(`.env_modelos_<plataforma>`). El usuario publica los shorts. Detalles en
+[`arquitectura/ramas.md`](./arquitectura/ramas.md).
+
 ---
 
 ## Estado persistente y reanudación

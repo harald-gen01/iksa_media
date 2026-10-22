@@ -14,6 +14,7 @@ from produccion.execution_profile_cli import profiles_app
 from produccion.hito7_cli import human_app, music_app, youtube_app
 from produccion.produce_cli import configure, produce
 from produccion.project_cli import channels, projects
+from produccion.rama_cli import branch
 from produccion.source_cli import sources_app
 from produccion.video_cli import video_app
 from produccion.visual_cli import visual_app
@@ -40,6 +41,7 @@ app.add_typer(delivery_app, name="entrega")
 app.command("ejecutar")(execute_workflow)
 app.command("configurar")(configure)
 app.command("producir")(produce)
+app.command("rama")(branch)
 
 
 @app.callback()

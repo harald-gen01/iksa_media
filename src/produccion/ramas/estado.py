@@ -47,6 +47,7 @@ class BranchState(Record):
     policies: list[ConsumptionPolicy] = Field(min_length=1)
     ledger: ConsumptionLedger
     artifacts: dict[str, BranchArtifact] = Field(default_factory=dict)
+    youtube_url: Text | None = None  # Video completo que el post enlaza.
     revision: int = Field(default=0, ge=0)
     created_at: datetime = Field(default_factory=utc_now)
 

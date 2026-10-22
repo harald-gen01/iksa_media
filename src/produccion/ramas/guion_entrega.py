@@ -3,15 +3,17 @@
 import json
 
 KIND = "shorts"
+LINK = "¿Quieres ver el video completo? Dale aquí 👉 {}"
 
 
 def script_text(short):
     return "\n\n".join(f"[{b.block.upper()}]\n{b.spoken_text}" for b in short.blocks) + "\n"
 
 
-def post_text(short, fixed_hashtags):
+def post_text(short, fixed_hashtags, link=None):
     sources = list(dict.fromkeys(f.long_source for f in short.figures))
     lines = [short.post_hook, short.post_curiosity, short.post_question, ""]
+    lines += [LINK.format(link), ""] if link else []
     lines += ["Fuentes: " + "; ".join(sources), ""]
     lines.append(" ".join([*fixed_hashtags, short.variable_hashtag]))
     return "\n".join(lines) + "\n"
