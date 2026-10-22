@@ -47,6 +47,11 @@ class ShortFormat(Record):
     intro_seconds: float = Field(ge=0, le=5)
     lead_in_seconds: float = Field(ge=0, le=5)
     tail_seconds: float = Field(ge=0, le=5)
+    # Distancia de la música bajo la voz; en el teléfono pide menos que en YouTube.
+    music_below_voice_lu: float = Field(ge=0, le=40)
+    # Subida de la música al entrar (0: entra directa); el logo suena con la portada.
+    music_fade_in_seconds: float = Field(ge=0, le=5)
+    intro_sound_below_voice_lu: float = Field(ge=0, le=40)
     # Todo es estático: cada cambio de imagen se difumina durante este tiempo.
     dissolve_seconds: float = Field(gt=0, le=2)
     # Franjas verticales libres: arriba la cifra; abajo gráficas, tarjetas y evidencia.

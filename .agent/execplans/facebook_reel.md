@@ -127,6 +127,9 @@ Demostración final, desde `/ruta/local/produccion3`:
 - Abre la portada de marca del perfil (`intro_card`) durante `intro_seconds` 0.5,
   que es todo el aire inicial (`lead_in_seconds` 0.5): la voz entra en 0.5 s. El
   aire final (`tail_seconds`) es 1 s. Valores propios de Facebook en `formato.json`.
+- Con la portada suena el logo sonoro del perfil (`intro_sound`, generado una vez con
+  ElevenLabs Sound Effects y elegido por el usuario), al nivel de la voz. La música
+  entra con la voz, directa a su volumen, sin subida (`music_fade_in_seconds` 0).
 - Todo estático: sin zoom, Ken Burns ni paneo. Difuminado de 0.5 s en cada cambio
   de imagen; la misma gráfica con otra cifra cuenta como cambio.
 - La cifra (Impact), su contexto (lo que va tras `|` en `display`) y la fuente, a
@@ -232,7 +235,7 @@ reintento como YouTube). El detalle vive en el código y en `git show 4e8aaa3`.
 - Une los cuadros con difuminados centrados en cada cambio, según la duración real
   de cada MP3, con la pausa de 0.5 s tras el hook y 1 s de aire al inicio y al final.
 - `video/armado.json` guarda los hashes de entrada; sin cambios no se re-renderiza.
-- Música de YouTube de la escena del primer dato, 17 LU bajo la voz.
+- Música de YouTube de la escena del primer dato, `music_below_voice_lu` (9 LU, elegido de oído; YouTube usa 17) bajo la voz.
 - Resultado `video/short_NN.mp4`; más de 65 s queda como aviso, sin bloquear.
 
 **R6 — Entrega y documentación.**

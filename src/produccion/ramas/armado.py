@@ -12,11 +12,11 @@ from dataclasses import replace
 from pathlib import Path
 
 from produccion.domain.fingerprints import fingerprint
-from produccion.domain.video_assembly import FPS, MUSIC_BELOW_VOICE, MUSIC_FADE_IN, MUSIC_FADE_OUT
+from produccion.domain.video_assembly import FPS, MUSIC_FADE_OUT
 from produccion.ramas.consumo import BranchBlocked
 from produccion.ramas.linea_tiempo import timeline
 from produccion.ramas.locucion import current_shorts
-from produccion.ramas.montaje import Montage
+from produccion.ramas.montaje import Mix, Montage
 from produccion.storage.authorization import artifact_document
 
 RENDERER = "branch-assembly-v1"
@@ -59,6 +59,10 @@ def assemble_shorts(store, state, platform, music, montage=None):
     voice = document_of(store, state, "locucion", shorts_id)
     previous = json.loads(store.read(state, KEY))["shorts"] if KEY in state.artifacts else []
     root, results = store.root(state), []
+    sting = Path(state.profile.intro_sound) if fmt.intro_seconds else None
+    if sting and not sting.is_file():
+        raise BranchBlocked("INTRO_SOUND_MISSING", f"No existe el logo sonoro {sting}.")
+    sting_sha = sting and hashlib.sha256(sting.read_bytes()).hexdigest()
     for n, short in enumerate(shorts.shorts, 1):
         entries, name = frames["shorts"][n - 1], f"short_{n:02d}"
         blocks = {e["block"]: voice["blocks"][f"{name}_{e['block']}"] for e in entries}
@@ -68,7 +72,12 @@ def assemble_shorts(store, state, platform, music, montage=None):
         scene_id, track = music_track(short, fmt, music)
         source = {
             "renderer": RENDERER,
-            "constants": [FPS, MUSIC_BELOW_VOICE, MUSIC_FADE_IN, MUSIC_FADE_OUT],
+            "constants": [FPS, MUSIC_FADE_OUT],
+            "levels": [
+                fmt.music_below_voice_lu,
+                fmt.music_fade_in_seconds,
+                fmt.intro_sound_below_voice_lu,
+            ],
             "format": [
                 fmt.intro_seconds,
                 fmt.lead_in_seconds,
@@ -79,6 +88,7 @@ def assemble_shorts(store, state, platform, music, montage=None):
             "frames": [intro and intro["sha256"], *(e["sha256"] for e in entries)],
             "voice": {block: item["sha256"] for block, item in blocks.items()},
             "track": hashlib.sha256(track.read_bytes()).hexdigest(),
+            "intro_sound": sting_sha,
         }
         key, digest = f"{name}_video", fingerprint(source)
         old = previous[n - 1] if n <= len(previous) else None
@@ -91,10 +101,15 @@ def assemble_shorts(store, state, platform, music, montage=None):
             placed = [(root / blocks[b]["path"], at) for b, at in starts.items()]
             montage.voice(placed, total, wav)
             voice_lufs, music_lufs = montage.loudness(wav), montage.loudness(track)
-            # Nivela la pista bajo la voz como en YouTube; nunca se amplifica.
-            gain = min(0.0, voice_lufs - MUSIC_BELOW_VOICE - music_lufs)
+            # Nivela pista y logo bajo la voz como en YouTube; nunca se amplifican.
+            gain = min(0.0, voice_lufs - fmt.music_below_voice_lu - music_lufs)
+            below = fmt.intro_sound_below_voice_lu
+            sting_gain = min(0.0, voice_lufs - below - montage.loudness(sting)) if sting else 0.0
+            # La música entra con la voz; antes suena el logo sobre la portada.
+            start = fmt.lead_in_seconds if sting else 0.0
+            mix = Mix(track, gain, start, fmt.music_fade_in_seconds, sting, sting_gain)
             absolute = [replace(shot, path=str(root / shot.path)) for shot in shots]
-            montage.render(absolute, wav, track, gain, total, fmt.dissolve_seconds, mp4)
+            montage.render(absolute, wav, mix, total, fmt.dissolve_seconds, mp4)
             state = store.write(state, key, f"video/{name}.mp4", "short_video", mp4.read_bytes())
         seconds = total / FPS
         results.append(
@@ -107,6 +122,7 @@ def assemble_shorts(store, state, platform, music, montage=None):
                 "voice_lufs": voice_lufs,
                 "music_lufs": music_lufs,
                 "gain_db": round(gain, 2),
+                "intro_sound": {"path": str(sting), "sha256": sting_sha} if sting else None,
                 "warning": "max_seconds_exceeded" if seconds > fmt.max_seconds else None,
             }
         )

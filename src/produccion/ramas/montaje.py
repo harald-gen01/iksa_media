@@ -5,9 +5,24 @@ la voz del bloque y termina medio después. La voz se coloca ya decodificada en 
 segundo exacto; unir MP3 por copia mete relleno y desfasa la imagen.
 """
 
-from produccion.domain.video_assembly import FPS, MUSIC_FADE_IN, MUSIC_FADE_OUT
+from dataclasses import dataclass
+from pathlib import Path
+
+from produccion.domain.video_assembly import FPS, MUSIC_FADE_OUT
 from produccion.integrations.ffmpeg import FFmpeg
 from produccion.integrations.video_render import VideoRenderer
+
+
+@dataclass(frozen=True)
+class Mix:
+    """Pista bajo la voz desde `start` y, si hay, logo sonoro desde el segundo 0."""
+
+    track: Path
+    gain_db: float
+    start: float
+    fade_in: float
+    sting: Path | None = None
+    sting_gain_db: float = 0.0
 
 
 class Montage:
@@ -36,8 +51,8 @@ class Montage:
         graph = ";".join([*delays, mix])
         self._run([*inputs, "-filter_complex", graph, "-map", "[voz]", str(destination)])
 
-    def render(self, shots, voice, track, gain_db, total_frames, dissolve, destination):
-        """Une los cuadros con difuminados y mezcla la pista bajo la voz, sin normalizar."""
+    def render(self, shots, voice, mix: Mix, total_frames, dissolve, destination):
+        """Une los cuadros con difuminados y mezcla pista y logo bajo la voz, sin normalizar."""
         half = round(dissolve * FPS / 2)
         last = len(shots) - 1
         inputs, graph = [], []
@@ -56,16 +71,23 @@ class Montage:
                 f":offset={offset:.6f}[x{n}]"
             )
             current = f"[x{n}]"
-        total = total_frames / FPS
         voice_in, music_in = len(shots), len(shots) + 1
-        inputs += ["-i", str(voice), "-stream_loop", "-1", "-i", str(track)]
-        fade = min(MUSIC_FADE_OUT, total / 2)
-        graph += [
-            f"[{music_in}:a]atrim=0:{total:.6f},asetpts=PTS-STARTPTS,"
-            f"afade=t=in:d={min(MUSIC_FADE_IN, total / 2):.3f},"
-            f"afade=t=out:st={total - fade:.3f}:d={fade:.3f},volume={gain_db:.2f}dB[m]",
-            f"[{voice_in}:a][m]amix=inputs=2:duration=first:normalize=0[mix]",
-        ]
+        inputs += ["-i", str(voice), "-stream_loop", "-1", "-i", str(mix.track)]
+        length = total_frames / FPS - mix.start
+        fade = min(MUSIC_FADE_OUT, length / 2)
+        rise = f"afade=t=in:d={min(mix.fade_in, length / 2):.3f}," if mix.fade_in else ""
+        graph.append(
+            f"[{music_in}:a]atrim=0:{length:.6f},asetpts=PTS-STARTPTS,{rise}"
+            f"afade=t=out:st={length - fade:.3f}:d={fade:.3f},volume={mix.gain_db:.2f}dB,"
+            f"adelay={round(mix.start * 1000)}:all=1[m]"
+        )
+        labels = f"[{voice_in}:a][m]"
+        if mix.sting:
+            inputs += ["-i", str(mix.sting)]
+            graph.append(f"[{music_in + 1}:a]volume={mix.sting_gain_db:.2f}dB[s]")
+            labels += "[s]"
+        count = labels.count("[")
+        graph.append(f"{labels}amix=inputs={count}:duration=first:normalize=0[mix]")
         self._run(
             [
                 *inputs,

@@ -33,12 +33,13 @@ class BranchProfile(Record):
     version: int = Field(ge=1)
     fixed_hashtags: list[str]
     voice: BranchVoiceSettings
-    # Fondo de gráficas y tarjetas y portada del arranque; viven fuera del motor y de
-    # los videos.
+    # Fondo de gráficas y tarjetas, portada y logo sonoro del arranque; viven fuera del
+    # motor y de los videos.
     data_background: Text
     intro_card: Text
+    intro_sound: Text
 
-    @field_validator("data_background", "intro_card")
+    @field_validator("data_background", "intro_card", "intro_sound")
     @classmethod
     def absolute_brand(cls, value: str) -> str:
         if not Path(value).is_absolute():

@@ -21,7 +21,7 @@ from produccion.ramas.perfil import load_branch_profile
 def tone(path, seconds, frequency):
     media = FFmpeg()
     source = f"sine=frequency={frequency}:duration={seconds}"
-    media.execute([media.executable, "-y", "-f", "lavfi", "-i", source, str(path)])
+    media.execute([media.executable, "-y", "-f", "lavfi", "-i", source, "-f", "mp3", str(path)])
 
 
 def png(color):
@@ -71,6 +71,7 @@ def test_assembly_places_voice_and_music_and_never_renders_twice(tmp_path):
         "cuts": {"v2": ["corte_003"]},
         "scenes": [{"scene_id": "escena_001", "cut_ids": ["corte_003"]}],
     }
+    tone(tmp_path / "intro_sound", 0.4, 880)
     # Todo video de YouTube tiene música: sin la pista, la rama se detiene.
     with pytest.raises(BranchBlocked, match="MUSIC_MISSING"):
         assemble_shorts(store, state, platform, music)
@@ -81,6 +82,7 @@ def test_assembly_places_voice_and_music_and_never_renders_twice(tmp_path):
     # Portada en el aire de 0.5 s, cinco bloques de 0.6 s, pausa de 0.5 s y 1 s de aire.
     assert video["duration_seconds"] == pytest.approx(5.0, abs=1 / FPS)
     assert video["music"]["scene_id"] == "escena_001" and video["gain_db"] <= 0
+    assert video["intro_sound"]["path"] == str(tmp_path / "intro_sound")
     mp4 = root / video["path"]
     assert FFmpeg().duration(mp4) == pytest.approx(5.0, abs=0.05)
     probe = subprocess.run([FFmpeg().executable, "-i", str(mp4)], capture_output=True, text=True)

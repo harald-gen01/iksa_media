@@ -30,6 +30,9 @@
   "intro_seconds": 0.5,
   "lead_in_seconds": 0.5,
   "tail_seconds": 1.0,
+  "music_below_voice_lu": 9.0,
+  "music_fade_in_seconds": 0.0,
+  "intro_sound_below_voice_lu": 0.0,
   "dissolve_seconds": 0.5,
   "figure_band_px": [
     270,
