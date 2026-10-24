@@ -11,10 +11,9 @@ def script_text(short):
 
 
 def post_text(short, fixed_hashtags, link=None):
-    sources = list(dict.fromkeys(f.long_source for f in short.figures))
+    # La fuente va en pantalla en el video; el post no la repite.
     lines = [short.post_hook, short.post_curiosity, short.post_question, ""]
     lines += [LINK.format(link), ""] if link else []
-    lines += ["Fuentes: " + "; ".join(sources), ""]
     lines.append(" ".join([*fixed_hashtags, short.variable_hashtag]))
     return "\n".join(lines) + "\n"
 

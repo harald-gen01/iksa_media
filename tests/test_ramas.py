@@ -142,7 +142,7 @@ def test_writer_and_reviewer_correct_with_detail_and_never_pay_twice(tmp_path):
     assert [a.status for a in state.ledger.attempts] == ["consumed"] + ["received"] * 4
     state = save_shorts(store, state, output)
     post = (store.root(state) / "guion/short_01_post.txt").read_text()
-    assert "Fuentes: A" in post and post.endswith("#Uno #Dos #Tema\n")
+    assert "Fuentes" not in post and post.endswith("#Uno #Dos #Tema\n")
     # Repetir el mismo trabajo reutiliza los recibos sin otra llamada.
     again, _ = write_and_review(
         store, store.load(project.root, "facebook"), data, Fake("openai"), Fake("gemini"), 3

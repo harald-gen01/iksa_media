@@ -32,9 +32,9 @@ def test_delivery_publishes_once_archives_previous_and_detects_changes(tmp_path)
     inventory, state = deliver(store, store.save(state), assembly)
     final = store.root(state) / "READY_FOR_EDIT"
     assert (final / "short_01/short.mp4").read_bytes() == b"mp4"
-    # El link va solo en el post de la entrega, antes de las fuentes.
+    # El link va solo en el post de la entrega, antes de los hashtags.
     post = (final / "short_01/post.txt").read_text()
-    assert "Dale aquí 👉 https://youtu.be/abc\n\nFuentes:" in post
+    assert "Dale aquí 👉 https://youtu.be/abc\n\n#Uno" in post
     assert "Dale aquí" not in (store.root(state) / "guion/short_01_post.txt").read_text()
     assert json.loads((final / "inventario.json").read_text()) == inventory
     # Repetir sin cambios no publica otra vez.

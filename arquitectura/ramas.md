@@ -23,7 +23,7 @@ uv run produccion rama facebook --ruta /RUTA/ABSOLUTA/DEL/VIDEO \
   nada y reanudar después de un bloqueo continúa donde se quedó.
 - `--youtube` guarda en `rama.json` el link del video completo; las corridas
   siguientes lo usan sin repetirlo. Solo la entrega lo agrega al post, antes de
-  «Fuentes:».
+  los hashtags. El post no lleva fuentes: van en pantalla en el video.
 - Solo hay ejecución real. Un bloqueo sale con código 2, su código (por ejemplo
   `BUDGET_EXHAUSTED`, `MUSIC_MISSING` o `DELIVERY_MODIFIED`) y el comando para
   reanudar. Un error de datos o de configuración sale con código 1.

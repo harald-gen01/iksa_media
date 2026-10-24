@@ -100,8 +100,8 @@ español mexicano hablado y sin sensacionalismo.
    no aparezca en el video.
 3. Pregunta para comentarios, terminada en 👇.
 
-El motor añade la línea «Fuentes:» con las fuentes largas y los hashtags fijos del
-canal. El agente elige solo 1 hashtag variable según el tema, sin espacios y
+El motor añade los hashtags fijos del canal; la fuente va en pantalla en el video,
+no en el post. El agente elige solo 1 hashtag variable según el tema, sin espacios y
 distinto de los fijos.
 
 ## Revisión antes de entregar
