@@ -1,4 +1,4 @@
-"""Corrida completa de una rama: abrir → guion → voz → visuales → armado → entrega.
+"""Corrida completa de una rama: abrir → guion → voz → visuales → armado → portadas → entrega.
 
 Cada paso reutiliza sus recibos y archivos vigentes, así que reanudar después de un
 bloqueo no vuelve a pagar lo que ya se hizo. Solo hay ejecución real.
@@ -19,6 +19,7 @@ from produccion.ramas.locucion import voice_shorts
 from produccion.ramas.modelos import branch_model
 from produccion.ramas.perfil import load_branch_profile
 from produccion.ramas.plataforma import load_platform
+from produccion.ramas.portadas import make_covers
 from produccion.ramas.revision import write_and_review
 from produccion.ramas.visuales import build_frames, youtube_visuals
 from produccion.ramas.voz import BranchVoice
@@ -70,4 +71,10 @@ def run_branch(video: Path, platform_id: str, channel_profile: Path, youtube_url
     visuals = youtube_visuals(project)
     _, state = build_frames(store, state, platform, visuals, images, scenes)
     assembly, state = assemble_shorts(store, state, platform, youtube_music(project))
-    return deliver(store, state, assembly)
+    cover_team = (
+        BranchOpenAI(openai, model("cover_producer")),
+        images,
+        BranchGemini(gemini, model("cover_reviewer")),
+    )
+    covers, state = make_covers(store, state, platform, cover_team)
+    return deliver(store, state, assembly, covers)

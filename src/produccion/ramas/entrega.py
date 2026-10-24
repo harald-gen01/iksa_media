@@ -1,4 +1,4 @@
-"""Entrega de la rama: `READY_FOR_EDIT/short_NN/` con video, guion y post, más inventario.
+"""Entrega de la rama: `READY_FOR_EDIT/short_NN/` con video, portada, guion y post.
 
 Se arma en un temporal y se publica por renombrado. Repetir sin cambios no hace nada;
 una entrega distinta e íntegra pasa a `entregas/vNNN/` y una modificada por fuera
@@ -25,16 +25,17 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def package(store, state, assembly):
+def package(store, state, assembly, covers):
     """Bytes de cada archivo de la entrega; el post lleva el link solo aquí."""
     shorts_id, shorts = current_shorts(store, state)
-    if assembly["shorts_id"] != shorts_id:
-        raise BranchBlocked("STALE_INPUT", "El armado no corresponde a los shorts vigentes.")
+    if {assembly["shorts_id"], covers["shorts_id"]} != {shorts_id}:
+        raise BranchBlocked("STALE_INPUT", "Armado o portadas no corresponden a los shorts.")
     files = {}
     for n, short in enumerate(shorts.shorts, 1):
         name = f"short_{n:02d}"
         post = post_text(short, state.profile.fixed_hashtags, state.youtube_url)
         files[f"{name}/short.mp4"] = store.read(state, f"{name}_video")
+        files[f"{name}/portada.jpg"] = store.read(state, f"{name}_cover")
         files[f"{name}/guion.txt"] = store.read(state, f"{name}_guion")
         files[f"{name}/post.txt"] = post.encode()
     inventory = {
@@ -82,9 +83,9 @@ def archive(root, folder):
     sync_directory(versions)
 
 
-def deliver(store, state, assembly):
+def deliver(store, state, assembly, covers):
     """Devuelve (inventario, estado) con la entrega vigente publicada."""
-    files, inventory = package(store, state, assembly)
+    files, inventory = package(store, state, assembly, covers)
     root = store.root(state)
     final = root / FOLDER
     if final.exists():

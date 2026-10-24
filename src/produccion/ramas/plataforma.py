@@ -24,6 +24,14 @@ class SourceLabel(Record):
     opacity: float = Field(gt=0, le=1)
 
 
+class CoverFormat(Record):
+    # Dentro del cuadrado central: Meta recorta la portada 1:1 al compartirla al feed.
+    text_zone_px: tuple[int, int]
+    max_lines: int = Field(ge=1, le=5)
+    max_words: int = Field(ge=1, le=10)
+    highlight_rgb: tuple[int, int, int]
+
+
 class ShortFormat(Record):
     schema_version: Literal[1] = 1
     platform_id: Text
@@ -63,6 +71,7 @@ class ShortFormat(Record):
     variable_hashtags: int = Field(ge=0, le=10)
     forbidden_phrases: list[Text] = Field(default_factory=list)
     source_label: SourceLabel
+    cover: CoverFormat
 
     @model_validator(mode="after")
     def coherent(self):

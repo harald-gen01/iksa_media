@@ -120,3 +120,4 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
 - [`execplans/reintento_con_diagnostico.md`](./execplans/reintento_con_diagnostico.md)
   — cerrado.
 - [`execplans/facebook_reel.md`](./execplans/facebook_reel.md) — cerrado.
+- [`execplans/portadas_shorts.md`](./execplans/portadas_shorts.md) — activo.

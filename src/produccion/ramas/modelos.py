@@ -11,6 +11,8 @@ KEYS = {
     "voice": ("elevenlabs", "ELEVENLABS_MODEL_ID"),
     "image_generator": ("openai", "OPENAI_MODEL_IMAGE_GENERATOR"),
     "scene_reviewer": ("gemini", "GEMINI_MODEL_IMAGE_REVIEWER"),
+    "cover_producer": ("openai", "OPENAI_MODEL_COVER_PRODUCER"),
+    "cover_reviewer": ("gemini", "GEMINI_MODEL_COVER_REVIEWER"),
 }
 
 

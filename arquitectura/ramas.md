@@ -18,9 +18,9 @@ uv run produccion rama facebook --ruta /RUTA/ABSOLUTA/DEL/VIDEO \
 
 - Si la rama YouTube del video no está en `READY_FOR_EDIT`, el comando se niega y
   no crea nada.
-- Recorre abrir → guion → voz → visuales → armado → entrega. Cada paso reutiliza
-  sus recibos y archivos vigentes, así que repetir el comando no vuelve a pagar
-  nada y reanudar después de un bloqueo continúa donde se quedó.
+- Recorre abrir → guion → voz → visuales → armado → portadas → entrega. Cada paso
+  reutiliza sus recibos y archivos vigentes, así que repetir el comando no vuelve a
+  pagar nada y reanudar después de un bloqueo continúa donde se quedó.
 - `--youtube` guarda en `rama.json` el link del video completo; las corridas
   siguientes lo usan sin repetirlo. Solo la entrega lo agrega al post, antes de
   los hashtags. El post no lleva fuentes: van en pantalla en el video.
@@ -35,9 +35,10 @@ Todo vive en `<video>/ramas/<plataforma>/`; la rama nunca escribe en
 
 - `rama.json`: plataforma y perfil vigentes con su hash, política y libro de
   consumo propios, artefactos con hash y el link de YouTube.
-- `guion/`, `voz/`, `visuales/`, `cuadros/`, `video/` y `recibos/`: trabajo intermedio.
-- `READY_FOR_EDIT/short_NN/` con `short.mp4`, `guion.txt` y `post.txt`, más
-  `inventario.json` con los hashes. Se arma en un temporal y se publica por
+- `guion/`, `voz/`, `visuales/`, `cuadros/`, `video/`, `portadas/` y `recibos/`: trabajo
+  intermedio.
+- `READY_FOR_EDIT/short_NN/` con `short.mp4`, `portada.jpg`, `guion.txt` y
+  `post.txt`, más `inventario.json` con los hashes. Se arma en un temporal y se publica por
   renombrado. Si cambia algo (otros shorts o un link nuevo), la entrega anterior
   íntegra pasa completa a `entregas/vNNN/`. Si alguien modificó la entrega
   publicada, la rama se detiene con `DELIVERY_MODIFIED` y no la toca.
@@ -54,6 +55,15 @@ Todo vive en `<video>/ramas/<plataforma>/`; la rama nunca escribe en
 - El armado es estático, con difuminados entre imágenes. Abre con la portada y el
   logo sonoro de marca; la música es la pista de YouTube de la escena del primer
   dato, bajo la voz.
+- Portada por short (`portada.jpg`, 1080×1920, JPEG sRGB como pide Meta para la
+  portada de un Reel). `cover_producer` (OpenAI) escribe la frase, de 3 líneas y 5
+  palabras como máximo, y el prompt del fondo. El fondo se genera sin personas,
+  rostros, texto ni números; se permiten flechas y velas decorativas sin cifras. El
+  motor escribe la frase en Impact, blanca con contorno negro y la última línea en
+  amarillo, dentro del cuadrado central que Meta conserva al compartir al feed.
+  `cover_reviewer` (Gemini) revisa la portada compuesta: un rechazo del fondo pide
+  otra imagen y uno de la frase la regresa al productor. Tres rechazos detienen
+  con `COVER_REVIEW_LIMIT`.
 - Los tiempos, niveles y medidas viven en `ramas/facebook/formato.json`.
 
 ## Agregar una plataforma

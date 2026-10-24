@@ -50,6 +50,19 @@
     "inversión masiva",
     "el futuro es la IA"
   ],
+  "cover": {
+    "text_zone_px": [
+      440,
+      1080
+    ],
+    "max_lines": 3,
+    "max_words": 5,
+    "highlight_rgb": [
+      253,
+      212,
+      101
+    ]
+  },
   "source_label": {
     "position": "below_figure",
     "gap_px": 20,
