@@ -9,7 +9,7 @@ from PIL import Image, ImageChops
 
 from produccion.domain.render_recipe import RenderRecipe
 from produccion.integrations.evidence_image import evidence_image
-from produccion.integrations.production_render import card
+from produccion.integrations.production_render import card, source_lines
 from produccion.integrations.recipe_render import render_recipe, validate_recipe
 from produccion.integrations.source_fetch import SourceFetcher
 
@@ -104,3 +104,9 @@ def test_recipe_reads_thousands_separator_in_excerpt():
         points=[point, {**point, "label": "Otros"}],
     )
     validate_recipe(recipe, brief, url, None)
+
+
+def test_long_source_url_stays_complete_in_two_lines():
+    url = "https://example.com/" + "-".join(["vivienda"] * 16) + "?idiom=es-MX"
+    lines = source_lines(url)
+    assert len(url) > 160 and len(lines) == 2 and "".join(lines) == url

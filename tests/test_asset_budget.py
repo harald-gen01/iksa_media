@@ -117,7 +117,7 @@ def test_http_4xx_releases_image_reservation_with_evidence(tmp_path):
 def test_only_local_renderers_have_cache_identity():
     assert renderer_identity("source_only") == {"renderer_version": "pdf-evidence-crop-v5"}
     assert renderer_identity("deterministic_render") == {
-        "renderer_version": "declarative-render-v2"
+        "renderer_version": "declarative-render-v3"
     }
     assert renderer_identity("deterministic_render", "bars") == {
         "renderer_version": "declarative-bars-v4"

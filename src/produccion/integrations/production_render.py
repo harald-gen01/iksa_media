@@ -103,8 +103,17 @@ def explanation_card(title, body, fact=None, source=None):
             (110, 845), "\n".join(fact_lines), font=font(30), fill="#ffd166", spacing=7
         )
     if source:
-        draw.text((110, 1025), source[:160], font=font(18), fill="#c0cbd5")
+        footer = "\n".join(source_lines(source))
+        draw.multiline_text((110, 995), footer, font=font(22), fill="#c0cbd5", spacing=6)
     return png(image)
+
+
+def source_lines(source):
+    """La URL completa, en dos renglones como máximo y cortada en sus guiones."""
+    lines = wrap(source, 110, break_on_hyphens=True)
+    if len(lines) > 2:
+        raise ValueError("La URL de la fuente no cabe en el pie de la placa.")
+    return lines
 
 
 def headline_font(size):
