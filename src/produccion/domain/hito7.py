@@ -35,12 +35,16 @@ class HostSegment(Record):
     framing: Text
     gesture: Text
     environment: Text
+    # La imagen que acompaña la voz del intro y del outro; las tomas a cámara no la llevan.
+    image_prompt: Text | None = None
 
     @model_validator(mode="after")
     def placement(self):
         fixed = {"intro": "intro_001", "outro": "outro_001"}
         if self.kind in fixed and (self.segment_id != fixed[self.kind] or self.linked_cut_ids):
             raise ValueError("Intro y outro tienen ID propio y no pertenecen a cortes.")
+        if (self.kind in fixed) != (self.image_prompt is not None):
+            raise ValueError("Intro y outro llevan image_prompt; las tomas a cámara no.")
         if self.kind == "camera" and (
             not self.segment_id.startswith("camara_") or not self.linked_cut_ids
         ):

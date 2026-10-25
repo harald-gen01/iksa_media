@@ -84,6 +84,12 @@ Para cada segmento separar `spoken_text` —el texto literal que debe decirse y 
 el usuario puede grabar o entregar a una herramienta externa— de `tone`,
 `framing`, `gesture` y `environment`.
 Las indicaciones visuales no deben cambiar, ampliar ni parafrasear `spoken_text`.
+
+`intro` y `outro` llevan además `image_prompt`: la imagen fija, horizontal 16:9,
+que acompaña la voz del conductor en el video armado. Describe una escena realista
+y sobria que ilustre el sentido de su texto, sin personas ni rostros, y sin texto,
+cifras, gráficas, interfaces, documentos, logotipos ni pantallas. Las apariciones
+intermedias no llevan `image_prompt` (va en `null`).
 El motor prepara una guía a partir de esos campos, pero no invoca GeminiFlow ni
 otra herramienta de video. Registra los MP4 como pendientes; escribir el texto no
 significa generar el video.

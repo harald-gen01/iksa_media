@@ -35,7 +35,7 @@ def test_host_text_is_exact_geminiflow_source_and_videos_pending(hito7_project):
 @pytest.mark.parametrize("segment", ["intro", "outro"])
 def test_host_blocks_follow_the_style_manual(hito7_project, segment):
     registry, root, engine, _ = hito7_project()
-    assert registry.get("host_segments_writer").contract_version == 3
+    assert registry.get("host_segments_writer").contract_version == 4
     state = engine.store.load(root)
     data = output(root, state, state.active_host_segments_id, HostOutput).model_dump()
     data[segment]["estimated_seconds"] = 20
@@ -51,6 +51,15 @@ def test_host_blocks_follow_the_style_manual(hito7_project, segment):
         data[segment]["spoken_text"] = text
         with pytest.raises(OutputRejected, match=code):
             coordinator.validate(state, "host_segments_writer", data)
+
+
+def test_intro_without_image_prompt_is_rejected(hito7_project):
+    _, root, engine, _ = hito7_project()
+    state = engine.store.load(root)
+    data = output(root, state, state.active_host_segments_id, HostOutput).model_dump()
+    data["intro"]["image_prompt"] = None
+    with pytest.raises(ValidationError, match="image_prompt"):
+        HostOutput.model_validate(data)
 
 
 def test_music_partitions_cuts_and_selection_is_empty(hito7_project):
