@@ -22,8 +22,11 @@ requisito.
   imágenes y archivos de marca).
 - [x] 2026-10-25 — Hito 1 — `HostSegment.image_prompt`, obligatorio en intro y outro y
   `null` en las tomas a cámara; contrato del conductor v4. Suite: 619 passed.
-- [ ] Hito 2 — Archivos de marca de YouTube y modelo de voz del conductor.
-- [ ] Hito 3 — Voz e imagen del intro y del outro, con consumo y revisión.
+- [x] 2026-10-25 — Hito 2 — `domain/youtube_brand.py` (`load_youtube_brand`) y
+  `Settings.elevenlabs_model_host`; perfil `canal_principal.youtube.json` creado.
+- [x] 2026-10-25 — Hito 3 — `orchestration/host_pieces.py` (`commission_host_pieces`),
+  `host_image.py`, `host_image_review.py`, `host_ledger.py`, `integrations/host_voice.py`
+  y `domain/host_pieces.py`; prueba `tests/test_host_pieces.py`.
 - [ ] Hito 4 — Armado de apertura y cierre en el video base y en el de música.
 - [ ] Hito 5 — Documentación y validación real con el video en curso.
 
@@ -37,6 +40,13 @@ requisito.
   armado calcula. Basta con recorrerlos por la duración de la apertura.
 - El esquema estricto de OpenAI vuelve obligatorio todo campo; `image_prompt`
   queda como texto o `null`, y el contrato decide cuál toca a cada segmento.
+- `fondo_inicio.png` y `fondo_final.png` son hoy el mismo archivo (mismo hash); el
+  perfil los conserva separados por si cambian.
+- La revisión de la imagen se arma como una solicitud normal de `production_reviewer`
+  con la etapa vigente (`READY_FOR_EDIT`); `GeminiExecutor` la acepta sin cambios, pero
+  necesita `project_root` para adjuntar el PNG. El Hito 4 lo construye así.
+- `produccion video ensamblar` no recibe `--perfil`; el Hito 4 lo agrega para
+  encontrar `<perfil>.youtube.json`.
 
 ## Decision Log
 
@@ -54,6 +64,18 @@ requisito.
   con rutas absolutas en `/ruta/local/marca/canal_principal/youtube/`.
 - **Negros de marca.** `fondo_inicio.png` en la apertura y `fondo_final.png` en el
   cierre; 0.7 s cada uno. Todos los difuminados duran 0.5 s.
+- **Voz del conductor un 10 % más rápida.** ElevenLabs no ajusta la velocidad de esta
+  voz; el armado aplica `atempo` (sin cambiar el tono) con el `host_voice_tempo` del
+  perfil de YouTube, hoy 1.1. El MP3 de ElevenLabs se conserva intacto con su recibo,
+  y las duraciones del armado se miden sobre la voz ya acelerada.
+- **Sin pegarle a Facebook.** Las piezas del conductor solo usan código de YouTube y
+  no importan nada de `src/produccion/ramas/`; la voz es un cliente propio
+  (`integrations/host_voice.py`) con la forma de la llamada de la rama, no su código.
+  Facebook ya usa `VideoRenderer`, `AudioInspector` y las fuentes de las placas: el
+  armado de apertura y cierre va en un módulo nuevo y no cambia lo que ellos hacen.
+- **Voz del conductor en el perfil.** `host_voice` en `<perfil>.youtube.json` (voz,
+  estabilidad, similitud, idioma y formato, los mismos de la voz de Facebook); el
+  modelo es `ELEVENLABS_MODEL_HOST`. Nada de voz ni modelo queda en el código.
 - **Música de marca solo en el video con música.** `INTRO.mp3` desde el banner
   hasta que termina el difuminado hacia el contenido, con desvanecido de salida;
   `After Sunset` desde el primer negro del cierre hasta el final, con desvanecido
@@ -93,7 +115,7 @@ intro sin `image_prompt`.
 **Hito 2 — Marca y voz.** Perfil `<perfil>.youtube.json` con `banner`,
 `opening_background`, `closing_background`, `intro_music` y `outro_music`
 (rutas absolutas que deben existir); se registran con su hash en el manifiesto del
-armado. `Settings` lee `elevenlabs_host_model_id` de `ELEVENLABS_MODEL_HOST`; la
+armado. `Settings` lee `elevenlabs_model_host` de `ELEVENLABS_MODEL_HOST`; la
 voz es la misma `ELEVENLABS_VOICE_ID` del contenido.
 
 **Hito 3 — Piezas del conductor.** Un coordinador de piezas, encargado por
