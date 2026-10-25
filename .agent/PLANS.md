@@ -122,4 +122,4 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
 - [`execplans/facebook_reel.md`](./execplans/facebook_reel.md) — cerrado.
 - [`execplans/portadas_shorts.md`](./execplans/portadas_shorts.md) — activo.
 - [`execplans/intro_outro_youtube.md`](./execplans/intro_outro_youtube.md) —
-  activo.
+  cerrado.

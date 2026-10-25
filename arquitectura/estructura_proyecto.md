@@ -43,11 +43,13 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 ├── 06_visuales/
 ├── 07_musica/
 ├── 08_conductor/
+│   ├── generado/
 │   ├── intro/
 │   ├── tomas_a_camara/
 │   └── outro/
 ├── 09_empaque_youtube/
 ├── 10_manifiestos/
+│   └── armado/
 ├── READY_FOR_EDIT/
 └── video_final/
 ```
@@ -70,13 +72,15 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `05_plan_visual/` | Plan maestro en formato humano y legible por máquina |
 | `06_visuales/` | Recursos visuales vigentes, uno por archivo. Si una corrección del plan renombra un visual, su archivo anterior pasa a `06_visuales/anteriores/` |
 | `07_musica/` | Guía musical y pistas por escena, aportadas por el usuario o generadas |
-| `08_conductor/intro/` | Tomas de introducción externas a los cortes |
+| `08_conductor/generado/` | Voz (`intro_001.mp3`, `outro_001.mp3`) e imagen (`intro_001.png`, `outro_001.png`) del conductor que genera el armado del video |
+| `08_conductor/intro/` | Tomas de introducción externas a los cortes, opcionales |
 | `08_conductor/tomas_a_camara/` | Apariciones del conductor dentro del documental |
 | `08_conductor/outro/` | Tomas de salida externas a los cortes |
 | `09_empaque_youtube/` | Título, miniatura, descripción, hashtags y etiquetas |
 | `10_manifiestos/` | Inventarios de cortes, audio, visuales, música y entrega |
+| `10_manifiestos/armado/` | Contenido solo (`contenido_vNNN.mp4`), su mezcla con música (`contenido_musica_vNNN.mp4`) y `escenas_vNNN.md`, previos al video completo |
 | `READY_FOR_EDIT/` | Copia organizada de artefactos verificados para iMovie |
-| `video_final/` | Video base ensamblado por el motor, su guía de escenas y las exportaciones del usuario |
+| `video_final/` | Solo los dos videos completos del motor, `video_base_vNNN.mp4` (sin música) y `video_musica_vNNN.mp4` (con música), y las exportaciones del usuario |
 
 `idea/idea.json` es la entrada canónica de Idea Producer. Debe vivir dentro de la
 ruta del proyecto y contener `ideas` y `audience_context`. El sistema no debe
@@ -131,7 +135,9 @@ camara_toma_001.mp4
 outro_toma_001.mp4
 ```
 
-El manifiesto debe señalar qué toma eligió el usuario. La introducción y el outro no forman parte de la numeración de cortes. Una toma a cámara dentro del documental sí debe relacionarse con su corte.
+Las tomas grabadas son opcionales: el armado genera la voz y la imagen del intro
+y del outro en `08_conductor/generado/` (véase [Video base](./video_base.md)). El
+manifiesto debe señalar qué toma eligió el usuario. La introducción y el outro no forman parte de la numeración de cortes. Una toma a cámara dentro del documental sí debe relacionarse con su corte.
 
 ---
 
@@ -292,7 +298,7 @@ Los agentes preparan y verifican el paquete `READY_FOR_EDIT`.
 El usuario:
 
 1. selecciona y descarga la música desde la Biblioteca de audio de YouTube;
-2. graba o genera y selecciona las tomas finales del conductor;
+2. si quiere, graba tomas propias del conductor en lugar de las generadas;
 3. edita el documental en iMovie;
 4. exporta el archivo final;
 5. publica o programa el video en YouTube.

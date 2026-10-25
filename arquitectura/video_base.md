@@ -1,27 +1,90 @@
 # Video base ensamblado
 
 Después de `READY_FOR_EDIT`, Video Assembler arma, por encargo del Coordinador
-de Postproducción, un MP4 con la narración y los visuales
-ya producidos. Es trabajo local con el FFmpeg del ambiente: no llama a modelos ni
-consume APIs, salvo cuando se pide música generada. `produccion producir` lo hace
-al terminar; también puede pedirse por separado:
+de Postproducción, el video de YouTube de principio a fin: apertura de marca,
+intro del conductor, el contenido con la narración y los visuales ya producidos,
+outro y cierre de marca. El armado es local con el FFmpeg del ambiente; solo
+consumen APIs la voz y la imagen del conductor y la música generada.
+`produccion producir` lo hace al terminar; también puede pedirse por separado:
 
 ```sh
 uv run produccion video ensamblar --ruta /RUTA/ABSOLUTA/DEL/VIDEO
 uv run produccion video ensamblar --ruta /RUTA/ABSOLUTA/DEL/VIDEO --musica lyria
 ```
 
-Salida, en `video_final/`:
+Salida, en `video_final/`, y nada más:
 
-- `video_base_vNNN.mp4`: 1920×1080 a 30 cuadros por segundo, voz y visuales, sin
-  música. Incluye capítulos internos, uno por escena musical.
-- `escenas_vNNN.md`: inicio y fin de cada escena, su atmósfera y el nombre del
-  archivo de pista que le corresponde, además de la tabla de cortes.
-- `video_musica_vNNN.mp4`: solo con `--musica propia` o `--musica lyria` y al
-  menos una pista; véase «Música». El video base se entrega siempre.
+- `video_base_vNNN.mp4`: el video completo, 1920×1080 a 30 cuadros por segundo,
+  con la voz del contenido y la del conductor, sin música. Incluye capítulos
+  internos, uno por escena musical.
+- `video_musica_vNNN.mp4`: el mismo video con la música de Lyria o propia bajo el
+  contenido y la música de marca en la apertura y el cierre. Solo con
+  `--musica propia` o `--musica lyria` y al menos una pista; véase «Música». El
+  video base se entrega siempre.
 
-El manifiesto de cada video queda en `10_manifiestos/` con los hashes de sus
-entradas. Repetir el comando sin cambios no vuelve a renderizar.
+El contenido solo y su mezcla se arman antes en `10_manifiestos/armado/`
+(`contenido_vNNN.mp4`, `contenido_musica_vNNN.mp4`), junto a `escenas_vNNN.md`:
+inicio y fin de cada escena del contenido, su atmósfera y el nombre del archivo
+de pista que le corresponde, además de la tabla de cortes. Los tiempos de
+`escenas_vNNN.md` son los del contenido solo; los capítulos del video completo
+ya van recorridos por la apertura.
+
+El manifiesto de cada video queda en `10_manifiestos/` (`video_completo_vNNN.json`
+y `video_completo_musica_vNNN.json`) con los hashes de sus entradas. Repetir el
+comando sin cambios no vuelve a renderizar ni a pagar. Sin perfil del canal
+(`channel_profile` en `.produccion.json`) no hay apertura ni cierre y el comando
+entrega solo el contenido. En ejecución simulada no se generan las piezas del
+conductor.
+
+## Apertura y cierre
+
+    banner → negro → portada → negro → intro → negro (corte directo) → contenido
+    contenido → negro → outro → negro → banner → fundido a negro
+
+- Banner 1 s, acercándose; portada (la miniatura vigente) 2 s, alejándose; cada
+  negro 0.7 s, quieto.
+- Intro y outro: la imagen del conductor con Ken Burns (acercamiento en el intro,
+  alejamiento en el outro) durante 0.5 s de aire, su voz y 0.3 s de aire.
+- Todos los difuminados duran 0.5 s y reparten su mitad a cada pieza; los que
+  entran y salen del contenido caben dentro de su segundo de aire. Del intro al
+  negro el corte es directo.
+- El primer capítulo empieza en 0:00, como pide YouTube.
+
+Los archivos fijos de marca y la voz del conductor viven en
+`<perfil>.youtube.json`, junto al perfil del canal: `banner`, `opening_background`,
+`closing_background`, `intro_music` y `outro_music` con rutas absolutas que deben
+existir; `host_voice` (voz, estabilidad, similitud, idioma y formato de
+ElevenLabs) y `host_voice_tempo`. Nada de eso está en el código. Un archivo de
+marca faltante detiene el armado con un mensaje claro y no toca el video anterior.
+
+### Piezas del conductor
+
+Con el texto de Host Segments Writer, el armado genera en `08_conductor/generado/`:
+
+- `intro_001.mp3` y `outro_001.mp3`: la voz del conductor en ElevenLabs con el
+  modelo de `ELEVENLABS_MODEL_HOST` (`.env_modelos`) y la voz del perfil. Reserva
+  `elevenlabs_characters` y pasa el control técnico de audio; una toma que falla
+  se cobra y se pide otra.
+- `intro_001.png` y `outro_001.png`: una imagen 16:9 a partir del `image_prompt`
+  del segmento, sin personas, rostros, texto ni cifras. Reserva `images` y la
+  revisa Production Reviewer (Gemini); un rechazo genera otra imagen, hasta
+  `max_resource_revisions`.
+
+Cada voz, imagen y revisión deja su recibo en `10_manifiestos/` y se reutiliza
+mientras su archivo siga intacto. Si falta cuota o un proveedor falla, el aviso
+«Apertura y cierre pendientes» lo dice y se entrega el contenido solo. Grabar una
+toma propia sigue siendo opcional (`host_video` pendiente en la entrega).
+
+### Audio de la apertura y el cierre
+
+- La voz del conductor se acelera con `atempo` (sin cambiar el tono) según
+  `host_voice_tempo`; el MP3 de ElevenLabs se conserva intacto. Se nivela a la
+  sonoridad de la voz del contenido, con un ajuste máximo de ±12 dB.
+- Solo en el video con música: la música de entrada suena desde el inicio hasta
+  que entra el contenido y sale bajando; la de salida suena desde el primer negro
+  del cierre hasta el final, entrando en 1 s y saliendo en 2. Ambas quedan 6 LU
+  por debajo de la voz y bajan a 17 LU bajo la voz del conductor, con rampas de
+  0.3 s.
 
 ## Reglas de imagen
 
@@ -130,6 +193,7 @@ base no cambia.
 
 ## Fuera de alcance
 
-Subtítulos (los genera YouTube), segmentos a cámara de intro y salida, y la
-selección de música aportada. Los valores de zoom, desvanecimiento y distancia bajo la voz
-son constantes de `src/produccion/domain/video_assembly.py`.
+Subtítulos (los genera YouTube), las tomas a cámara intermedias del conductor y
+la selección de música aportada. Los valores de zoom, desvanecimiento y distancia
+bajo la voz son constantes de `src/produccion/domain/video_assembly.py`; los de la
+apertura y el cierre, de `src/produccion/domain/video_frame.py`.

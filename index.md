@@ -44,7 +44,7 @@ Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
 | Plan y recursos visuales | [`arquitectura/departamento_visual.md`](./arquitectura/departamento_visual.md) |
 | Conductor, música, título, miniatura y metadatos | [`arquitectura/hito7_contenidos.md`](./arquitectura/hito7_contenidos.md) |
 | Producción, revisiones y replanteamiento | [`arquitectura/produccion_automatica.md`](./arquitectura/produccion_automatica.md) |
-| Video ensamblado, Ken Burns, música generada o propia y biblioteca de audio | [`arquitectura/video_base.md`](./arquitectura/video_base.md) |
+| Video completo, apertura y cierre de marca, piezas del conductor, Ken Burns, música generada o propia y biblioteca de audio | [`arquitectura/video_base.md`](./arquitectura/video_base.md) |
 | Control, entrega e instalación comercial | [`arquitectura/control_entrega.md`](./arquitectura/control_entrega.md), [`arquitectura/entrega_comercial.md`](./arquitectura/entrega_comercial.md) |
 | Shorts verticales de otra plataforma a partir de un video entregado | [`arquitectura/ramas.md`](./arquitectura/ramas.md) |
 | Trabajo de ingeniería amplio y planes vigentes | [`.agent/PLANS.md`](./.agent/PLANS.md) |
@@ -159,13 +159,13 @@ cada función a su agente:
 | Función | Agente | Salida |
 | :--- | :--- | :--- |
 | Dividir el guion | `agentes/departamentos/audio/script_cutter.md` | Textos y manifiesto de cortes |
-| Escribir intro y salida | `agentes/departamentos/contenido_humano/host_segments_writer.md` | Segmentos del conductor |
+| Escribir intro y salida | `agentes/departamentos/contenido_humano/host_segments_writer.md` | Segmentos del conductor y prompts de su imagen |
 | Sintetizar narración | `agentes/departamentos/audio/audio_producer.md` | Audios o manifiesto pendiente |
 | Diseñar visuales | `agentes/departamentos/visual/visual_producer.md` | Plan visual maestro |
 | Producir visuales | `agentes/departamentos/visual/visual_asset_producer.md` | Recursos y procedencia |
 | Definir música por escena | `agentes/departamentos/musical/music_producer.md` | Mapa de escenas y guía para la Biblioteca de audio de YouTube |
 | Generar pistas, si se pide | `agentes/departamentos/musical/music_track_producer.md` | Una pista instrumental por escena, después de la entrega |
-| Armar el video | `agentes/departamentos/postproduccion/video_assembler.md` | Video base y, con pistas, video con música |
+| Armar el video | `agentes/departamentos/postproduccion/video_assembler.md` | Video completo sin música y, con pistas, video completo con música |
 | Crear título y miniatura | `agentes/departamentos/youtube/packaging_producer.md` | Paquete de clic |
 | Preparar descripción y etiquetas | `agentes/departamentos/youtube/metadata_producer.md` | Metadatos |
 | Revisar integridad | `agentes/departamentos/control_entrega/production_validator.md` | Veredicto de producción |

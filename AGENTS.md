@@ -143,7 +143,7 @@ El sistema puede preparar instrucciones de edición, título, miniatura, descrip
 | ID del agente | Archivo de instrucciones | Rol principal |
 | :--- | :--- | :--- |
 | `coordinador_postproduccion` | [`coordinador_postproduccion.md`](./agentes/departamentos/postproduccion/coordinador_postproduccion.md) | Encarga el armado del video y verifica cada entrega |
-| `video_assembler` | [`video_assembler.md`](./agentes/departamentos/postproduccion/video_assembler.md) | Arma el video base y mezcla las pistas presentes |
+| `video_assembler` | [`video_assembler.md`](./agentes/departamentos/postproduccion/video_assembler.md) | Arma el video completo, con apertura y cierre, y mezcla las pistas presentes |
 
 ### Departamento de Control y Entrega
 
@@ -422,8 +422,9 @@ Los dos últimos cambios de estado se registran cuando el usuario informa que te
 - En supervisado, el usuario puede revisar la miniatura final y el orquestador
   registra esa decisión sin convertirla en checkpoint. En comercial, Gemini
   revisa el PNG vigente y no se fabrica una aprobación humana.
-- Video Assembler arma el video y mezcla las pistas presentes; no genera ni elige
-  música, y trabaja solo después de `READY_FOR_EDIT`.
+- Video Assembler arma el video completo, con la apertura y el cierre de marca, y
+  mezcla las pistas presentes; no genera ni elige música, y trabaja solo después
+  de `READY_FOR_EDIT`.
 - Production Validator comprueba; no corrige.
 - Production Packager organiza únicamente archivos verificados.
 - El orquestador mueve artefactos y estado; no elimina checkpoints.
@@ -509,7 +510,10 @@ aceptado por contrato no añade un checkpoint humano y ningún recurso recibido 
 considera verificado hasta obtener la revisión independiente vigente. Detalles en
 [`arquitectura/departamento_visual.md`](./arquitectura/departamento_visual.md).
 Host Segments Writer entrega texto literal e indicaciones separadas para cada
-segmento del conductor; sus MP4 permanecen pendientes hasta ser aportados. Music
+segmento del conductor, y un `image_prompt` en el intro y el outro. Después de
+la entrega, el armado genera con ese texto la voz (ElevenLabs, voz del perfil del
+canal) y la imagen (revisada por Gemini) del intro y del outro; los MP4 grabados
+quedan como pendiente opcional. Music
 Producer cubre los cortes por escenas narrativas y deja la selección de pistas al usuario.
 Packaging y Metadata preparan propuestas y textos de carga, sin añadir otro
 checkpoint ni publicar. Los cuatro usan modelos exactos de `.env_modelos`. Los
@@ -561,7 +565,10 @@ Track Producer una pista instrumental por cada escena sin archivo después de
 entra al paquete de entrega ni a su verificación: una falla al generarla nunca
 bloquea ni invalida un video entregado, y el video sin música se entrega siempre.
 Las pistas generadas se conservan en la biblioteca de audio configurada. El
-video lo arma Video Assembler por encargo del Coordinador de Postproducción;
+video lo arma Video Assembler por encargo del Coordinador de Postproducción, de
+principio a fin: apertura, intro, contenido, outro y cierre, con los archivos de
+marca y la voz del conductor de `<perfil>.youtube.json`. `video_final/` solo guarda
+el video completo sin música y el video completo con música;
 los coordinadores no se llaman entre sí: después de la entrega el orquestador
 es el comando `producir` o `video ensamblar`. Detalles
 en [`arquitectura/video_base.md`](./arquitectura/video_base.md).
