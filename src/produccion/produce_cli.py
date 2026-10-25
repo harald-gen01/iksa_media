@@ -112,7 +112,10 @@ def produce(
         if state.stage.value == "READY_FOR_EDIT" and not sin_video:
             # El video base no usa APIs; la música se añade después de la entrega y aparte.
             state, base, music, notes = assemble_video(
-                state.root, music_mode, library=defaults.audio_library
+                state.root,
+                music_mode,
+                library=defaults.audio_library,
+                profile=defaults.channel_profile,
             )
             video = str(state.root / base.output_path)
             music_video = str(state.root / music.output_path) if music else None

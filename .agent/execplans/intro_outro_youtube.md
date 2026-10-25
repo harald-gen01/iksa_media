@@ -27,7 +27,10 @@ requisito.
 - [x] 2026-10-25 — Hito 3 — `orchestration/host_pieces.py` (`commission_host_pieces`),
   `host_image.py`, `host_image_review.py`, `host_ledger.py`, `integrations/host_voice.py`
   y `domain/host_pieces.py`; prueba `tests/test_host_pieces.py`.
-- [ ] Hito 4 — Armado de apertura y cierre en el video base y en el de música.
+- [x] 2026-10-25 — Hito 4 — `domain/video_frame.py` (línea de tiempo pura),
+  `integrations/video_frame.py` y `audio_layers.py` (FFmpeg), `orchestration/frame_inputs.py`
+  y `video_framing.py`; `commission_frame` en Postproducción. Prueba
+  `tests/test_video_frame.py`; armado real verificado con un proyecto simulado.
 - [ ] Hito 5 — Documentación y validación real con el video en curso.
 
 ## Surprises & Discoveries
@@ -45,8 +48,12 @@ requisito.
 - La revisión de la imagen se arma como una solicitud normal de `production_reviewer`
   con la etapa vigente (`READY_FOR_EDIT`); `GeminiExecutor` la acepta sin cambios, pero
   necesita `project_root` para adjuntar el PNG. El Hito 4 lo construye así.
-- `produccion video ensamblar` no recibe `--perfil`; el Hito 4 lo agrega para
-  encontrar `<perfil>.youtube.json`.
+- `produccion video ensamblar` no recibe `--perfil`, pero `.produccion.json` ya declara
+  `channel_profile`: el armado toma de ahí `<perfil>.youtube.json`, sin opción nueva.
+- FFmpeg exige en `xfade` y `concat` la misma relación de aspecto de píxel y una
+  cadencia fija: el banner JPEG trae SAR 20625:20624 y `concat` deja la cadencia en
+  1/0. Cada entrada lleva `setsar=1` y `fps`, y la salida se fuerza a `yuv420p` de
+  rango TV (sin eso salía 4:4:4 de rango completo, que no todos los reproductores abren).
 
 ## Decision Log
 
@@ -76,6 +83,13 @@ requisito.
 - **Voz del conductor en el perfil.** `host_voice` en `<perfil>.youtube.json` (voz,
   estabilidad, similitud, idioma y formato, los mismos de la voz de Facebook); el
   modelo es `ELEVENLABS_MODEL_HOST`. Nada de voz ni modelo queda en el código.
+- **`video_final/` solo tiene los dos videos completos.** `video_base_vNNN.mp4` (voces,
+  sin música) y `video_musica_vNNN.mp4` (más Lyria y la música de marca). El contenido
+  solo, su mezcla y `escenas_vNNN.md` se arman en `10_manifiestos/armado/`.
+- **Difuminados centrados.** Cada difuminado reparte su mitad a cada pieza; la
+  imagen se renderiza una vez y los dos videos copian la misma, cambiando solo el audio.
+- **Imagen del conductor con Ken Burns** (acercamiento en el intro, alejamiento en el
+  outro): la imagen generada es 3:2 y sin movimiento quedarían franjas.
 - **Música de marca solo en el video con música.** `INTRO.mp3` desde el banner
   hasta que termina el difuminado hacia el contenido, con desvanecido de salida;
   `After Sunset` desde el primer negro del cierre hasta el final, con desvanecido

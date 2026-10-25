@@ -37,7 +37,7 @@ def test_own_tracks_are_mixed_and_marked_as_contributed(delivered):
     (root / f"07_musica/{manifest.scenes[0].scene_id}_pista.mp3").write_bytes(voice)
     state, _, mix, notes = assemble_video(root, "propia")
     assert notes == [] and [t.origin for t in mix.tracks] == ["aportada"]
-    assert (root / mix.output_path).name == "video_musica_v001.mp4"
+    assert (root / mix.output_path).name == "contenido_musica_v001.mp4"
     assert store.verify(root)[1] == []
 
 

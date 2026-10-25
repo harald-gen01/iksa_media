@@ -15,7 +15,7 @@ from produccion.domain.video_assembly import (
     MusicMixManifest,
     MusicTrack,
 )
-from produccion.orchestration.video_assembly import latest_manifest
+from produccion.orchestration.video_assembly import WORKDIR, latest_manifest
 from produccion.storage.authorization import artifact_document
 from produccion.storage.files import file_lock, sync_directory
 from produccion.storage.production_files import add_text
@@ -63,11 +63,12 @@ def mix_music(projects, renderer, root):
         if previous and previous["input_sha256"] == input_sha:
             return state, MusicMixManifest.model_validate(previous)
         version = 1 + sum(ref.kind == KIND for ref in state.artifacts.values())
-        name = f"video_musica_v{version:03d}"
-        output = f"video_final/{name}.mp4"
+        name = f"contenido_musica_v{version:03d}"
+        output = f"{WORKDIR}/{name}.mp4"
         target = contained_path(state.root, output)
         if target.exists():
-            raise ValueError("El video con música existe sin registro; se conserva intacto.")
+            raise ValueError("El contenido con música existe sin registro; se conserva intacto.")
+        target.parent.mkdir(parents=True, exist_ok=True)
         # Nivelar: toda pista queda a la misma distancia bajo la voz; nunca se amplifica.
         video = contained_path(state.root, base.output_path)
         voice = renderer.loudness(video)

@@ -4,7 +4,13 @@ from typing import Annotated
 
 import typer
 
+from produccion.agents.gemini_executor import GeminiExecutor
+from produccion.agents.registry import AgentRegistry
 from produccion.config import Settings, system_root
+from produccion.domain.automation import AutomationFailure
+from produccion.domain.youtube_brand import load_youtube_brand
+from produccion.integrations.host_voice import HostVoice
+from produccion.integrations.image_generation import OpenAIImages
 from produccion.integrations.lyria import LyriaMusic
 from produccion.integrations.video_render import VideoRenderer
 from produccion.orchestration.idea_production import CONFIG, load_defaults
@@ -12,6 +18,7 @@ from produccion.orchestration.music_choice import music_choice
 from produccion.orchestration.music_coordination import commission_tracks
 from produccion.orchestration.postproduction import (
     commission_base,
+    commission_frame,
     commission_mix,
     unmixed_tracks,
 )
@@ -23,30 +30,58 @@ MODES = ("ninguna", "propia", "lyria")
 
 
 def local_defaults():
-    """(modo de música, biblioteca) de la configuración local, si existe."""
+    """(modo de música, biblioteca, perfil del canal) de la configuración local, si existe."""
     if not (system_root() / CONFIG).exists():
-        return "ninguna", None
+        return "ninguna", None, None
     defaults = load_defaults()
-    return defaults.music, defaults.audio_library
+    return defaults.music, defaults.audio_library, defaults.channel_profile
 
 
-def assemble_video(root, music="ninguna", generator=None, library=None):
-    """Orquesta la postproducción: video base, música según el modo y mezcla.
+def host_providers(brand, root):
+    """Voz, imágenes y revisor reales de las piezas del conductor."""
+    settings = Settings.load(system_root())
+    registry = AgentRegistry(system_root())
+    return (
+        HostVoice(settings, brand.host_voice),
+        OpenAIImages(settings),
+        GeminiExecutor(registry, settings, project_root=root),
+    )
 
-    Devuelve (estado, base, mezcla o None, avisos). «ninguna» solo entrega el base;
-    «propia» mezcla las pistas colocadas; «lyria» encarga antes las que falten. El
-    orquestador pide cada cosa al coordinador de su departamento, que no se llaman
-    entre sí.
+
+def frame(projects, renderer, state, profile, host, music, notes):
+    """Apertura y cierre de marca; sin perfil o sin piezas devuelve None (lo segundo con aviso)."""
+    if profile is None:
+        return None
+    simulated = bool(state.automation) and state.automation.execution != "real"
+    if host is None and simulated:
+        notes.append("Ejecución simulada: no se generan las piezas del conductor.")
+        return None
+    brand, hashes = load_youtube_brand(profile, state.channel_id)
+    host = host or host_providers(brand, state.root)
+    try:
+        return commission_frame(projects, renderer, state.root, brand, hashes, host, music)
+    except AutomationFailure as failure:
+        block = failure.block
+        notes.append(f"Apertura y cierre pendientes: {block.code}: {block.safe_message}")
+        return None
+
+
+def assemble_video(root, music="ninguna", generator=None, library=None, profile=None, host=None):
+    """Orquesta la postproducción: contenido, música según el modo, mezcla y video completo.
+
+    Devuelve (estado, base, con música o None, avisos). Con el perfil del canal, base y
+    música son los videos completos de `video_final/`; sin él, solo el contenido.
+    «ninguna» no lleva música; «propia» mezcla las pistas colocadas; «lyria» encarga
+    antes las que falten. El orquestador pide cada cosa al coordinador de su
+    departamento, que no se llaman entre sí. `host` sustituye voz, imágenes y revisor.
     """
     if music not in MODES:
         raise ValueError("La música debe ser «ninguna», «propia» o «lyria».")
     projects, renderer = ProjectStore(), VideoRenderer()
     state, base = commission_base(projects, renderer, root)
-    notes = []
-    if music == "ninguna":
-        if unmixed_tracks(state, base):
-            notes.append("Hay pistas en 07_musica; usa --musica propia para mezclarlas.")
-        return state, base, None, notes
+    notes, mix = [], None
+    if music == "ninguna" and unmixed_tracks(state, base):
+        notes.append("Hay pistas en 07_musica; usa --musica propia para mezclarlas.")
     if music == "lyria":
         simulated = bool(state.automation) and state.automation.execution != "real"
         if simulated and generator is None:
@@ -59,8 +94,12 @@ def assemble_video(root, music="ninguna", generator=None, library=None):
             notes += [f"{scene} quedó sin pista: {reason}" for scene, reason in missing.items()]
             if added:
                 notes.append(f"Biblioteca de audio: {len(added)} pista(s) nueva(s).")
-    state, mix = commission_mix(projects, renderer, state.root)
-    return state, base, mix, notes
+    if music != "ninguna":
+        state, mix = commission_mix(projects, renderer, state.root)
+    framed = frame(projects, renderer, state, profile, host, music != "ninguna", notes)
+    if framed is None:
+        return state, base, mix, notes
+    return framed[0], framed[1], framed[2], notes
 
 
 @video_app.command("ensamblar")
@@ -72,14 +111,11 @@ def assemble(
 ) -> None:
     """Crea el MP4 con narración y visuales; con --musica mezcla o genera las pistas."""
     with user_errors():
-        mode, library = local_defaults()
+        mode, library, profile = local_defaults()
         mode = music_choice(ProjectStore(), ruta, musica, mode)
-        state, base, music, notes = assemble_video(ruta, mode, library=library)
+        state, base, music, notes = assemble_video(ruta, mode, library=library, profile=profile)
         typer.echo(f"Video base: {state.root / base.output_path}")
-        typer.echo(f"Escenas: {len(base.scenes)} | cortes: {len(base.segments)}")
         if music:
             typer.echo(f"Video con música: {state.root / music.output_path}")
-            if music.silent_scenes:
-                typer.echo("Escenas sin pista: " + ", ".join(music.silent_scenes))
         for note in notes:
             typer.echo(note)

@@ -62,7 +62,7 @@ def test_base_video_is_assembled_once_and_music_is_mixed_when_present(tmp_path):
     assembler = VideoAssembler(engine.store, renderer)
     state, manifest = assembler.assemble(root)
     video = root / manifest.output_path
-    assert video.name == "video_base_v001.mp4" and video.stat().st_size > 1000
+    assert video.name == "contenido_v001.mp4" and video.stat().st_size > 1000
     assert len(manifest.segments) == len(state.cut_ids)
     assert renderer.media.duration(video) == pytest.approx(manifest.duration_seconds, abs=0.05)
     # Aire de 1 s antes de la voz y después del último corte, con imagen en ambos.
@@ -81,7 +81,7 @@ def test_base_video_is_assembled_once_and_music_is_mixed_when_present(tmp_path):
     zoomed = tmp_path / "acercamiento.mp4"
     renderer.segment(root / manifest.segments[0].image_path, 3, "zoom_in", zoomed, lead=2, tail=2)
     assert frames(zoomed) == 7
-    guide = (root / "video_final/escenas_v001.md").read_text()
+    guide = (root / "10_manifiestos/armado/escenas_v001.md").read_text()
     assert "07_musica/" in guide and "| Corte |" in guide
     again, same = assembler.assemble(root)
     assert again.revision == state.revision and same == manifest
@@ -91,7 +91,7 @@ def test_base_video_is_assembled_once_and_music_is_mixed_when_present(tmp_path):
     voice = root / manifest.segments[0].audio_path
     shutil.copy(voice, root / f"07_musica/{scene.scene_id}_pista.mp3")
     state, mix = mix_music(engine.store, renderer, root)
-    assert (root / mix.output_path).name == "video_musica_v001.mp4"
+    assert (root / mix.output_path).name == "contenido_musica_v001.mp4"
     assert [t.scene_id for t in mix.tracks] == [scene.scene_id]
     assert mix.silent_scenes == [s.scene_id for s in manifest.scenes[1:]]
     assert mix_music(engine.store, renderer, root)[0].revision == state.revision

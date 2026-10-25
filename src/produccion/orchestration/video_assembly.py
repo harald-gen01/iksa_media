@@ -28,6 +28,7 @@ from produccion.storage.production_files import add_text
 from produccion.storage.project_store import ProjectStore
 
 KIND, MANIFEST_KIND = "assembled_video", "video_assembly_manifest"
+WORKDIR = "10_manifiestos/armado"
 
 
 def latest_manifest(state, kind=MANIFEST_KIND):
@@ -86,11 +87,13 @@ class VideoAssembler:
             if previous and previous["input_sha256"] == input_sha:
                 return state, AssemblyManifest.model_validate(previous)
             version = 1 + sum(ref.kind == KIND for ref in state.artifacts.values())
-            name = f"video_base_v{version:03d}"
-            output = f"video_final/{name}.mp4"
+            # Solo el contenido: el video completo de `video_final/` lo envuelve después.
+            name = f"contenido_v{version:03d}"
+            output = f"{WORKDIR}/{name}.mp4"
             target = contained_path(state.root, output)
             if target.exists():
-                raise ValueError("El video base existe sin registro; se conserva intacto.")
+                raise ValueError("El contenido existe sin registro; se conserva intacto.")
+            target.parent.mkdir(parents=True, exist_ok=True)
             stage = contained_path(state.root, "10_manifiestos/video_base")
             stage = stage / input_sha[:16]
             stage.mkdir(parents=True, exist_ok=True)
@@ -126,7 +129,7 @@ class VideoAssembler:
             files = {}
             add_text(candidate, files, name + "_manifiesto", f"10_manifiestos/{name}.json",
                      MANIFEST_KIND, "video_assembler", manifest.model_dump_json(indent=2) + "\n")
-            add_text(candidate, files, name + "_escenas", f"video_final/escenas_v{version:03d}.md",
+            add_text(candidate, files, name + "_escenas", f"{WORKDIR}/escenas_v{version:03d}.md",
                      "video_scenes_guide", "video_assembler", scenes_guide(manifest))
             candidate.tasks[name] = TaskRecord(
                 agent_id="video_assembler", status="completed", executor="local",

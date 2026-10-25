@@ -59,7 +59,7 @@ def test_producir_resumes_with_the_music_chosen_when_the_video_was_created(
     monkeypatch.setattr("produccion.produce_cli.load_defaults", lambda: defaults)
     asked = []
 
-    def assemble(root, music, generator=None, library=None):
+    def assemble(root, music, generator=None, library=None, profile=None):
         asked.append(music)
         raise ValueError("solo se registra el modo pedido")
 
