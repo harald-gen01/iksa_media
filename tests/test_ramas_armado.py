@@ -79,12 +79,13 @@ def test_assembly_places_voice_and_music_and_never_renders_twice(tmp_path):
     tone(tmp_path / "video/07_musica/escena_001_pista.mp3", 2.0, 220)
     document, state = assemble_shorts(store, store.load(project.root, "facebook"), platform, music)
     video = document["shorts"][0]
-    # Portada en el aire de 0.5 s, cinco bloques de 0.6 s, pausa de 0.5 s y 1 s de aire.
-    assert video["duration_seconds"] == pytest.approx(5.0, abs=1 / FPS)
+    # Portada en el aire de 0.5 s, cinco bloques de 0.6 s acelerados a 0.5 s, pausa de
+    # 0.5 s y 1 s de aire.
+    assert video["duration_seconds"] == pytest.approx(4.5, abs=1 / FPS)
     assert video["music"]["scene_id"] == "escena_001" and video["gain_db"] <= 0
     assert video["intro_sound"]["path"] == str(tmp_path / "intro_sound")
     mp4 = root / video["path"]
-    assert FFmpeg().duration(mp4) == pytest.approx(5.0, abs=0.05)
+    assert FFmpeg().duration(mp4) == pytest.approx(4.5, abs=0.05)
     probe = subprocess.run([FFmpeg().executable, "-i", str(mp4)], capture_output=True, text=True)
     assert "1080x1920" in probe.stderr
     # El video abre con la portada antes de que entre la voz.

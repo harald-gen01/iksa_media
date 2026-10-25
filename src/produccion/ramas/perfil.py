@@ -33,6 +33,9 @@ class BranchProfile(Record):
     version: int = Field(ge=1)
     fixed_hashtags: list[str]
     voice: BranchVoiceSettings
+    # El modelo de voz no ajusta la velocidad: el armado la acelera sin cambiar el tono.
+    # 1.0 es la voz tal cual; así abren también las ramas creadas antes de este campo.
+    voice_tempo: float = Field(default=1.0, ge=1.0, le=1.5)
     # Fondo de gráficas y tarjetas, portada y logo sonoro del arranque; viven fuera del
     # motor y de los videos.
     data_background: Text

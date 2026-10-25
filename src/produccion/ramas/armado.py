@@ -63,10 +63,12 @@ def assemble_shorts(store, state, platform, music, montage=None):
     if sting and not sting.is_file():
         raise BranchBlocked("INTRO_SOUND_MISSING", f"No existe el logo sonoro {sting}.")
     sting_sha = sting and hashlib.sha256(sting.read_bytes()).hexdigest()
+    tempo = state.profile.voice_tempo
     for n, short in enumerate(shorts.shorts, 1):
         entries, name = frames["shorts"][n - 1], f"short_{n:02d}"
         blocks = {e["block"]: voice["blocks"][f"{name}_{e['block']}"] for e in entries}
-        durations = {block: item["duration_seconds"] for block, item in blocks.items()}
+        # Los tiempos se miden sobre la voz ya acelerada.
+        durations = {block: item["duration_seconds"] / tempo for block, item in blocks.items()}
         intro = frames["intro"]
         shots, starts, total = timeline(entries, durations, fmt, intro and intro["path"])
         scene_id, track = music_track(short, fmt, music)
@@ -87,6 +89,7 @@ def assemble_shorts(store, state, platform, music, montage=None):
             ],
             "frames": [intro and intro["sha256"], *(e["sha256"] for e in entries)],
             "voice": {block: item["sha256"] for block, item in blocks.items()},
+            "voice_tempo": tempo,
             "track": hashlib.sha256(track.read_bytes()).hexdigest(),
             "intro_sound": sting_sha,
         }
@@ -99,7 +102,7 @@ def assemble_shorts(store, state, platform, music, montage=None):
         with tempfile.TemporaryDirectory(dir=root) as folder:
             wav, mp4 = Path(folder) / "voz.wav", Path(folder) / "short.mp4"
             placed = [(root / blocks[b]["path"], at) for b, at in starts.items()]
-            montage.voice(placed, total, wav)
+            montage.voice(placed, total, wav, tempo)
             voice_lufs, music_lufs = montage.loudness(wav), montage.loudness(track)
             # Nivela pista y logo bajo la voz como en YouTube; nunca se amplifican.
             gain = min(0.0, voice_lufs - fmt.music_below_voice_lu - music_lufs)

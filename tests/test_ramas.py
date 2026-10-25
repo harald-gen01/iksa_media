@@ -26,7 +26,7 @@ VOICE = {
 def branch(tmp_path):
     platform, channel = load_platform("facebook"), uuid4()
     profile = {"channel_id": str(channel), "platform_id": "facebook", "version": 1}
-    profile |= {"fixed_hashtags": ["#Uno", "#Dos"], "voice": VOICE}
+    profile |= {"fixed_hashtags": ["#Uno", "#Dos"], "voice": VOICE, "voice_tempo": 1.2}
     profile |= {k: str(tmp_path / k) for k in ("data_background", "intro_card", "intro_sound")}
     (tmp_path / "canal.facebook.json").write_text(json.dumps(profile))
     project = SimpleNamespace(

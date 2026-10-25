@@ -49,6 +49,9 @@ Todo vive en `<video>/ramas/<plataforma>/`; la rama nunca escribe en
   pregunta. Cada cifra en pantalla sale de la investigación con su fuente. Guion de
   OpenAI, revisión de Gemini y reglas deterministas del motor.
 - Voz con ElevenLabs (un MP3 por bloque, revisado por el inspector técnico del motor).
+  El armado la acelera sin cambiar el tono según `voice_tempo` del perfil de la rama
+  (1.0 la deja tal cual); los MP3 se conservan intactos y los tiempos se miden sobre
+  la voz acelerada.
 - Visuales nativos 1080×1920. Las gráficas y tarjetas se redibujan desde la receta
   verificada del plan visual, sobre el fondo de marca. Las escenas se generan en
   vertical con el prompt de YouTube y Gemini las revisa.
@@ -74,7 +77,8 @@ Todo vive en `<video>/ramas/<plataforma>/`; la rama nunca escribe en
 2. Crear `.env_modelos_<plataforma>` con los modelos de cada función
    (`ramas/modelos.py` lista las variables). Git lo ignora.
 3. Crear `<perfil del canal>.<plataforma>.json` junto al perfil del canal: voz,
-   hashtags fijos y archivos de marca con ruta absoluta.
+   velocidad de la voz (`voice_tempo`), hashtags fijos y archivos de marca con ruta
+   absoluta.
 4. Correr `produccion rama <plataforma>`.
 
 Los agentes de las ramas viven en `ramas/agentes/` y el código común en

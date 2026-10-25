@@ -37,16 +37,22 @@ class Montage:
     def loudness(self, path):
         return VideoRenderer(self.media).loudness(path)
 
-    def voice(self, placements, total_frames, destination):
-        """`placements`: (MP3, segundo de entrada); silencio en pausa y aire."""
+    def voice(self, placements, total_frames, destination, tempo=1.0):
+        """`placements`: (MP3, segundo de entrada); silencio en pausa y aire.
+
+        `tempo` acelera cada MP3 sin cambiar el tono.
+        """
         inputs = [item for path, _ in placements for item in ("-i", str(path))]
         delays = [
-            f"[{n}:a]adelay={round(at * 1000)}:all=1[a{n}]" for n, (_, at) in enumerate(placements)
+            f"[{n}:a]atempo={tempo},adelay={round(at * 1000)}:all=1[a{n}]"
+            for n, (_, at) in enumerate(placements)
         ]
         labels = "".join(f"[a{n}]" for n in range(len(placements)))
+        # Con atempo, sin renumerar los tiempos el relleno del aire final se corta.
         mix = (
             f"{labels}amix=inputs={len(placements)}:duration=longest:normalize=0,"
-            f"apad=whole_dur={total_frames / FPS:.6f},atrim=0:{total_frames / FPS:.6f}[voz]"
+            f"asetpts=N/SR/TB,apad=whole_dur={total_frames / FPS:.6f},"
+            f"atrim=0:{total_frames / FPS:.6f}[voz]"
         )
         graph = ";".join([*delays, mix])
         self._run([*inputs, "-filter_complex", graph, "-map", "[voz]", str(destination)])
