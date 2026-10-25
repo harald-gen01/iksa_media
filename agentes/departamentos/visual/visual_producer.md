@@ -113,8 +113,10 @@ Para producción automática, declarar `render_recipe` en cada explicativo:
 `card` (título y cuerpo breves, sin puntos) o `bars` (dos valores positivos,
 misma unidad, etiquetas y extractos literales del brief). Cada punto contiene
 `label`, `value`, `display` y `source_excerpt`; la receta contiene `kind`,
-`title`, `body`, `unit` y `points`. Las cantidades usan punto decimal sin
-separadores de miles; no convertir unidades ni calcular cifras nuevas. Si el brief
+`title`, `body`, `unit` y `points`. En `value`, la cantidad usa punto decimal y
+sin separadores de miles; en `title`, `body` y `display`, las cifras se escriben
+como en el brief, con coma de miles (por ejemplo «8,330,372»). No convertir
+unidades ni calcular cifras nuevas. Si el brief
 no contiene el dato literal, elegir una placa conceptual sin cifras. Cuando los
 cortes de un recurso comparan dos cantidades de la misma unidad y una misma
 afirmación del brief trae ambas, prefiere `bars` sobre `card`: una comparación

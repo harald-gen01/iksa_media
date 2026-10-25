@@ -11,6 +11,8 @@ from produccion.integrations.production_render import explanation_card
 
 # Números del extracto; «9,142» se lee como 9142, con la coma de miles del brief.
 NUMBER = re.compile(r"(?<![\w.,])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\w.]|,\d)")
+# En el texto de la placa, una cifra de 5 dígitos o más sin coma de miles.
+BARE = re.compile(r"(?<![\d,.])\d{5,}(?![\d,])")
 
 
 def evidence_statements(brief, url):
@@ -32,6 +34,9 @@ def evidence_statements(brief, url):
 
 
 def validate_recipe(recipe, brief, url, exact_fact):
+    texts = (recipe.title, recipe.body, *(point.display for point in recipe.points))
+    if any(BARE.search(text) for text in texts):
+        raise ValueError("Las cifras del texto llevan coma de miles, como en el brief.")
     statements = evidence_statements(brief, url)
     if exact_fact and not any(exact_fact in fact for fact in statements):
         raise ValueError("El dato debe ser un extracto literal de una fuente del brief.")

@@ -110,3 +110,15 @@ def test_long_source_url_stays_complete_in_two_lines():
     url = "https://example.com/" + "-".join(["vivienda"] * 16) + "?idiom=es-MX"
     lines = source_lines(url)
     assert len(url) > 160 and len(lines) == 2 and "".join(lines) == url
+
+
+def test_card_text_keeps_thousands_separator():
+    url = "https://example.com/report"
+    brief = dict(fuentes=[dict(source_id="s1", url=url)], datos_brutales=[])
+    card_recipe = RenderRecipe(
+        kind="card", title="Rezago", body="8,330,372 viviendas.", unit="", points=[]
+    )
+    validate_recipe(card_recipe, brief, url, None)
+    card_recipe.body = "8330372 viviendas."
+    with pytest.raises(ValueError, match="coma de miles"):
+        validate_recipe(card_recipe, brief, url, None)
