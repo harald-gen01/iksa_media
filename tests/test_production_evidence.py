@@ -84,3 +84,23 @@ def test_recipe_uses_literal_values_and_never_image_generator(tmp_path):
     recipe.points[0].value = 100
     with pytest.raises(ValueError, match="no coincide"):
         validate_recipe(recipe, brief, url, None)
+
+
+def test_recipe_reads_thousands_separator_in_excerpt():
+    url = "https://example.com/report"
+    statement = "Jóvenes: 9,142 pesos mensuales."
+    brief = dict(
+        fuentes=[dict(source_id="s1", url=url)],
+        datos_brutales=[dict(statement=statement, source_ids=["s1"])],
+    )
+    point = dict(
+        label="Jóvenes", value=9142, display="9,142 pesos mensuales", source_excerpt=statement
+    )
+    recipe = RenderRecipe(
+        kind="bars",
+        title="Ingreso",
+        body="",
+        unit="pesos mensuales",
+        points=[point, {**point, "label": "Otros"}],
+    )
+    validate_recipe(recipe, brief, url, None)

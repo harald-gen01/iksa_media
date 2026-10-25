@@ -9,6 +9,9 @@ from produccion.domain.output_rejection import OutputRejected
 from produccion.domain.render_recipe import RenderRecipe
 from produccion.integrations.production_render import explanation_card
 
+# Números del extracto; «9,142» se lee como 9142, con la coma de miles del brief.
+NUMBER = re.compile(r"(?<![\w.,])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\w.]|,\d)")
+
 
 def evidence_statements(brief, url):
     sources = {s["source_id"] for s in brief["fuentes"] if s["url"] == url}
@@ -35,8 +38,8 @@ def validate_recipe(recipe, brief, url, exact_fact):
     for point in recipe.points:
         if not any(point.source_excerpt in fact for fact in statements):
             raise ValueError("La cifra carece de extracto literal de la fuente aprobada.")
-        numbers = re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])", point.source_excerpt)
-        if Decimal(str(point.value)) not in {Decimal(n) for n in numbers}:
+        numbers = NUMBER.findall(point.source_excerpt)
+        if Decimal(str(point.value)) not in {Decimal(n.replace(",", "")) for n in numbers}:
             raise ValueError("El valor gráfico no coincide con el extracto sin conversiones.")
         if point.display not in point.source_excerpt or recipe.unit not in point.source_excerpt:
             raise ValueError("La etiqueta y unidad deben ser literales y comunes.")
