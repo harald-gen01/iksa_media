@@ -44,7 +44,7 @@ Cada short se revisa contra todas las reglas de `rules`, empezando por su lista
 5. **Dinero.** Toda cifra de dinero está en dólares; las de mil millones usan B en
    pantalla.
 6. **Tono.** Directo, frases cortas, sin tecnicismos, sin sensacionalismo y sin
-   relleno ni repeticiones.
+   relleno ni repeticiones: el dato 1 no vuelve a decir lo que ya dijo el hook.
 7. **Post.** La línea de curiosidad lleva el mismo dato del short; la pregunta
    invita a comentar.
 8. **Fuentes.** La fuente corta y la larga corresponden a la fuente citada de su

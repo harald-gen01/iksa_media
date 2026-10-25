@@ -56,9 +56,10 @@ Es la consecuencia para el bolsillo o las decisiones del espectador.
 ## Reglas de data
 
 - Cada short dice como mínimo 2 datos duros distintos, uno en `dato_1` y otro en
-  `dato_2`, más el del `por_que_importa` cuando exista; ninguna cifra se repite
-  dentro del short (el hook sí puede adelantar una). En pantalla solo van las de
-  `dato_1` y `dato_2`.
+  `dato_2`, más el del `por_que_importa` cuando exista. Cada cifra se dice una sola
+  vez dentro del short: si el hook adelanta la cifra de `dato_1`, `dato_1` no la
+  repite y solo agrega lo que el hook no dijo (la fecha, de dónde sale, a quién
+  aplica). En pantalla solo van las de `dato_1` y `dato_2`.
 - Cada cifra cita su respaldo: una afirmación RESPALDADA del Claim Auditor o una
   fuente del brief.
 - Se eligen los datos más contundentes de la investigación: los de mayor
@@ -110,6 +111,7 @@ El guionista se revisa con esta lista y el revisor rechaza con ella:
 
 - ¿El short es una sola idea, sin brincar de tema?
 - ¿El hook está en los primeros 5 segundos?
+- ¿Cada cifra se dice una sola vez, sin que el dato 1 repita lo que ya dijo el hook?
 - ¿Tiene al menos 2 datos duros distintos, cada uno con respaldo, fuente y el
   contexto que su evidencia exige?
 - ¿El porqué importa es una consecuencia real, con su propio dato si la

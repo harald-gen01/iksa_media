@@ -40,7 +40,9 @@ de la evidencia entregada.
    dato, declarar su cifra en `figures`. Declararla es dar su respaldo: solo las de
    `figure_blocks` van en pantalla. Toda cifra que se dice necesita su declaración;
    si un bloque opcional no la declara, no dice ninguna cifra. Las cifras de un
-   short son distintas entre sí; el hook puede adelantar una de ellas.
+   short son distintas entre sí y cada una se dice una sola vez. El hook puede
+   adelantar la cifra de `dato_1`; entonces `dato_1` no la repite y solo dice su
+   contexto (la fecha, de dónde sale, a quién aplica).
    - `display`: la cifra corta en pantalla, por ejemplo «N%» o «$NB».
    - `evidence_id`: el hecho que la respalda.
    - `excerpt`: un fragmento copiado literalmente de `text` de ese hecho que

@@ -45,6 +45,7 @@ def check_shorts(output: ShortsOutput, data: ShortInput) -> ShortsOutput:
         sid = f"short_{n:02d}"
         spoken = {block.block: block.spoken_text for block in short.blocks}
         text = " ".join(spoken.values())
+        hook = spoken.get(data.blocks[0], "")
         texts = [text, short.post_hook, short.post_curiosity, short.post_question]
         if [block.block for block in short.blocks] != data.blocks:
             failures["short_blocks_mismatch"].append(sid)
@@ -82,8 +83,13 @@ def check_shorts(output: ShortsOutput, data: ShortInput) -> ShortsOutput:
                 failures["short_figure_without_number"].append(fid)
             elif number not in numbers(figure.excerpt):
                 failures["short_figure_not_in_excerpt"].append(fid)
-            elif number not in numbers(spoken.get(figure.block, "")):
+            elif number not in numbers(spoken.get(figure.block, "")) and not (
+                figure.block == data.fact_blocks[0] and number in numbers(hook)
+            ):
                 failures["short_figure_not_spoken"].append(fid)
+            # Cada cifra se dice una vez: si el hook adelanta la del dato 1, el dato no la repite.
+            elif said.count(number) == 1 and sum(number in numbers(t) for t in spoken.values()) > 1:
+                failures["short_figure_said_twice"].append(fid)
             if figure.source_id not in {source.source_id for source in item.sources}:
                 failures["short_source_unknown"].append(fid)
             # Entre shorts; dentro de un mismo short lo vigila short_fact_repeated.
@@ -120,6 +126,7 @@ CODES = (
     "short_fact_repeated",
     "short_fact_unbacked",
     "short_figure_not_spoken",
+    "short_figure_said_twice",
     "short_too_many_words",
     "short_forbidden_phrase",
     "short_question_missing",
