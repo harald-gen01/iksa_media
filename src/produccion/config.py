@@ -25,6 +25,7 @@ MODEL_SETTING_FIELDS = {
     *OPENAI_MODEL_FIELDS.values(),
     "openai_model_image_generator",
     "elevenlabs_model_id",
+    "elevenlabs_model_host",
     "production_review_model",
     "gemini_model_music",
 }
@@ -54,6 +55,8 @@ class Settings(BaseModel):
     elevenlabs_api_key: SecretStr | None = None
     elevenlabs_voice_id: str | None = None
     elevenlabs_model_id: str | None = None
+    # Modelo de voz del intro y el outro del conductor; la voz es la misma del contenido.
+    elevenlabs_model_host: str | None = None
     production_review_model: str | None = None
     gemini_model_music: str | None = None
 
