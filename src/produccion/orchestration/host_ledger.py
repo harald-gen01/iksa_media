@@ -50,6 +50,22 @@ def failed(projects, state, attempt, error):
     reason = known_failure(error)
     if reason:
         return charge(projects, state, attempt, attempt.agent_id, reason)
+    status = getattr(error, "status_code", None)
+    # Como en las imágenes del video: un 4xx se rechazó sin resultado y reanudar lo pide otra vez.
+    if type(status) is int and 400 <= status < 500:
+        reason = "El proveedor rechazó la solicitud con HTTP 4xx."
+        settle(
+            projects, state, attempt.attempt_id, "not_sent", actor=attempt.agent_id, reason=reason
+        )
+        raise AutomationFailure(
+            "OUTPUT_REJECTED",
+            "El proveedor rechazó la solicitud sin devolver resultado. "
+            f"Diagnóstico: {type(error).__name__} HTTP {status}.",
+            agent_id=attempt.agent_id,
+            work_key=attempt.work_key,
+            attempt_id=str(attempt.attempt_id),
+            diagnostic=diagnostic_of(error),
+        ) from None
     settle(projects, state, attempt.attempt_id, "uncertain")
     raise AutomationFailure(
         "UNKNOWN_EXTERNAL_RESULT",

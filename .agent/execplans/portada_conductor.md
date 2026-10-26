@@ -41,8 +41,9 @@ el rostro reconocible del conductor; Gemini y el usuario la aprobaron.
 - La foto se copia a `08_conductor/generado/` porque Gemini solo adjunta archivos de la
   carpeta del video. Las fotos no entran en los hashes del video.
 - El modelo de imágenes configurado rechaza `input_fidelity` con un 400; sin él, el
-  rostro se conserva. Un 400 del generador hoy queda como resultado incierto y se
-  resuelve con `produccion consumo resolver`.
+  rostro se conserva. Un 4xx del proveedor en las piezas del conductor detiene con
+  `OUTPUT_REJECTED` y libera la reserva, como en las imágenes del video; reanudar
+  lo pide otra vez sin resolver nada a mano.
 
 ## Qué quedó fuera
 
