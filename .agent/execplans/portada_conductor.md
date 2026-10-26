@@ -21,7 +21,7 @@ rostro no es el suyo.
 - [x] 2026-10-25 — Paso previo: la miniatura sale siempre sin personas (commit `60d03a4`).
 - [x] 2026-10-25 — Hito 1 — `HostPhoto` y `YoutubeBrand.host_photos`; el perfil anota las
   cuatro fotos verdes. Prueba `tests/test_youtube_brand.py`.
-- [x] 2026-10-25 — Hito 2 — `OpenAIImages.edit(prompt, images)` con `input_fidelity="high"`;
+- [x] 2026-10-25 — Hito 2 — `OpenAIImages.edit(prompt, images)`;
   sin prueba propia, se prueba en el Hito 3.
 - [x] 2026-10-25 — Hito 3 — `orchestration/host_cover.py` (`host_cover`) y
   `host_cover_inputs.py`; la revisión de `host_image_review.py` quedó reutilizable
@@ -30,13 +30,14 @@ rostro no es el suyo.
   encarga después de los videos y una falla queda en el aviso «Portada para YouTube
   pendiente». El resumen de `producir` llama `avisos` a esas notas. Documentado en
   `video_base.md`, `estructura_proyecto.md`, `AGENTS.md` e `index.md`.
-- [ ] Prueba real con un video nuevo (pendiente de OK del usuario).
+- [x] 2026-10-26 — Prueba real con un video nuevo: el modelo rechazó `input_fidelity`; sin
+  él, la portada salió con el rostro del conductor, Gemini la aprobó y el usuario también.
 
 ## Surprises & Discoveries
 
-- El modelo de imágenes configurado es de la familia `gpt-image` y el SDK instalado
-  (`openai` 3.8.0) ofrece `images.edit` con `input_fidelity`, que conserva los rasgos
-  de una foto de referencia.
+- El SDK instalado (`openai` 3.8.0) ofrece `images.edit` con `input_fidelity`, pero el
+  modelo de imágenes configurado lo rechaza con un 400 (`invalid_input_fidelity_model`).
+  En la prueba real se quitó el parámetro: sin él, el rostro de la foto se conserva.
 - La miniatura guarda su fondo sin texto como artefacto `_origen` con su recibo
   (`orchestration/thumbnail_reuse.py`, `original_from_receipt`). Se puede partir de
   ese fondo y volver a componer el texto con `integrations/production_render.thumbnail`.
@@ -88,8 +89,7 @@ rostro no es el suyo.
 Prueba: un perfil con una foto inexistente se rechaza.
 
 **Hito 2 — Edición con referencia.** `OpenAIImages.edit(prompt, images)` llama a
-`images.edit` con el fondo sin texto y la foto del conductor, `input_fidelity="high"`,
-1536×1024 y PNG, sin reintentos automáticos. Sin prueba propia: se prueba en el Hito 3
+`images.edit` con el fondo sin texto y la foto del conductor, 1536×1024 y PNG, sin reintentos automáticos. Sin prueba propia: se prueba en el Hito 3
 con un generador falso.
 
 **Hito 3 — Portada con el conductor.** Un módulo nuevo, encargado por Postproducción:

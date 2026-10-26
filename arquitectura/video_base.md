@@ -86,9 +86,9 @@ se sube a YouTube lleva el rostro real del conductor, nunca uno inventado:
 
 - Parte del fondo sin texto de esa miniatura y de la primera foto de `host_photos`
   en `<perfil>.youtube.json` (fotos del conductor con fondo verde, con ruta absoluta
-  y gesto; el orden lo decide el usuario). El generador recibe ambas imágenes con
-  fidelidad alta para conservar el rostro y cambiar el verde por la escena; el
-  texto se compone después, igual que en la miniatura.
+  y gesto; el orden lo decide el usuario). El generador recibe ambas imágenes para
+  conservar el rostro y cambiar el verde por la escena; el texto se compone
+  después, igual que en la miniatura.
 - Reserva `images`. Production Reviewer (Gemini) la compara con la foto: rechaza si
   el rostro no coincide, si aparece otra persona, si quedan bordes verdes o si hay
   texto generado. Un rechazo genera otra, hasta `max_resource_revisions`.

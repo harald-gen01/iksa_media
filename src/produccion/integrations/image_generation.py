@@ -29,15 +29,11 @@ class OpenAIImages:
         return _single_png(response)
 
     def edit(self, prompt, images):
-        """Una imagen a partir de otras; `images`: (nombre, bytes, tipo MIME) de cada una.
-
-        La fidelidad alta conserva los rasgos de un rostro de referencia.
-        """
+        """Una imagen a partir de otras; `images`: (nombre, bytes, tipo MIME) de cada una."""
         response = self.client.images.edit(
             model=self.model,
             image=list(images),
             prompt=prompt,
-            input_fidelity="high",
             n=1,
             size="1536x1024",
             output_format="png",
