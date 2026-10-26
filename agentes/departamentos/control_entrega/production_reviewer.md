@@ -41,6 +41,7 @@ Para miniaturas: evalúa la imagen junto con título y copy. El título admite 6
 caracteres, el copy cuatro palabras y la composición tres elementos declarados.
 Exige legibilidad móvil, complementariedad y promesa defendible con el brief.
 El texto se compone localmente; detecta texto inventado por la generación.
+La miniatura no lleva personas: rechaza rostros, manos, siluetas o figuras humanas.
 
 Para evidencia: verifica contexto, fuente visible y dato literal contra el material
 original adjunto. Rechaza páginas completas reducidas hasta resultar ilegibles,

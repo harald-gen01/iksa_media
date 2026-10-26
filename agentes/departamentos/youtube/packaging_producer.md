@@ -46,10 +46,9 @@ de qué. Bien: «TU CASA CUESTA MÁS».
 
 Miniatura:
 
-- Máximo tres elementos: un rostro humano con una emoción clara (sorpresa,
-  preocupación, curiosidad) cuando la historia tiene un afectado o protagonista,
-  un objeto o gráfico representativo y el texto. El rostro mira de frente y su
-  emoción corresponde al conflicto real del video.
+- Sin personas: ni rostros, manos, siluetas ni figuras humanas. Máximo tres
+  elementos: una escena u objeto representativo del tema, un acento gráfico (por
+  ejemplo una flecha o un gráfico simple, sin cifras) y el texto.
 - Texto de tres o cuatro palabras como máximo, en mayúsculas, que abra una brecha
   de curiosidad en vez de resumir. Bien: un gráfico cayendo con «BOLSA: ¿POR QUÉ?». Mal:
   «Por qué se cae el mercado de valores hoy en día».
@@ -74,7 +73,7 @@ Formulación en equipo:
 | Caso | Miniatura | Título |
 | :--- | :--- | :--- |
 | Comparación | Un billete dividiéndose + «¿DIVIDENDOS O ÍNDICE?» | S&P 500 vs. Dividendos: ¿Cuál te retira más rápido? |
-| Alerta | Rostro preocupado ante un gráfico en rojo + «¿ERROR CON TU AHORRO?» | El Silencioso Error que DEVORA tu Dinero (y no es la inflación) |
+| Alerta | Una alcancía rota ante un gráfico en rojo + «¿ERROR CON TU AHORRO?» | El Silencioso Error que DEVORA tu Dinero (y no es la inflación) |
 | Paso a paso | Una alcancía pequeña que se vuelve gigante + «INVIERTE CON $10» | No esperes a tener $10,000 USD: Invierte así HOY |
 
 Los ejemplos ilustran la mecánica; el tema y los datos salen siempre del guion.
@@ -124,5 +123,5 @@ propuesta nueva; no existe una cuarta revisión de los mismos bytes.
 - No generar ni registrar por cuenta propia el PNG de miniatura.
 - No aprobar su propia propuesta ni los bytes producidos a partir de ella.
 - No elegir por gusto personal sin relacionarlo con la historia.
-- No manipular evidencia ni exagerar la promesa para aumentar el CTR. La emoción del
-  rostro puede ser marcada, pero no contradice lo que el video demuestra.
+- No manipular evidencia ni exagerar la promesa para aumentar el CTR.
+- No incluir personas en la miniatura.
