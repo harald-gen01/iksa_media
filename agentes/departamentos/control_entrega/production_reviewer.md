@@ -42,6 +42,8 @@ caracteres, el copy cuatro palabras y la composición tres elementos declarados.
 Exige legibilidad móvil, complementariedad y promesa defendible con el brief.
 El texto se compone localmente; detecta texto inventado por la generación.
 La miniatura no lleva personas: rechaza rostros, manos, siluetas o figuras humanas.
+La única excepción es la portada con el conductor: ahí solo aparece la persona de la
+foto de referencia adjunta; rechaza si el rostro no coincide o si aparece otra persona.
 
 Para evidencia: verifica contexto, fuente visible y dato literal contra el material
 original adjunto. Rechaza páginas completas reducidas hasta resultar ilegibles,

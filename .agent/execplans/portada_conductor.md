@@ -23,7 +23,9 @@ rostro no es el suyo.
   cuatro fotos verdes. Prueba `tests/test_youtube_brand.py`.
 - [x] 2026-10-25 — Hito 2 — `OpenAIImages.edit(prompt, images)` con `input_fidelity="high"`;
   sin prueba propia, se prueba en el Hito 3.
-- [ ] Hito 3 — Portada con el conductor: generación, texto y revisión.
+- [x] 2026-10-25 — Hito 3 — `orchestration/host_cover.py` (`host_cover`) y
+  `host_cover_inputs.py`; la revisión de `host_image_review.py` quedó reutilizable
+  (`review`). Prueba `tests/test_host_cover.py`.
 - [ ] Hito 4 — Conexión con el armado, documentación y prueba real.
 
 ## Surprises & Discoveries
@@ -39,6 +41,11 @@ rostro no es el suyo.
   explícita: solo el conductor de la foto de referencia y nadie más.
 
 ## Decision Log
+
+- **La foto se copia al proyecto.** Gemini solo adjunta archivos de la carpeta del video:
+  la foto vive en `08_conductor/generado/foto_conductor_<hash>.<ext>` y la portada en
+  revisión en `08_conductor/generado/portada_youtube.png`; solo la aprobada pasa a
+  `video_final/`.
 
 - **Después de la entrega, como el intro y el outro.** La portada con el conductor se
   produce en Postproducción, después de `READY_FOR_EDIT`. No cambia el paquete

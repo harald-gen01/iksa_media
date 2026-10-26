@@ -38,18 +38,27 @@ def _request(state, reviewer, payload):
 
 
 def review_image(projects, reviewer, state, segment, receipt):
-    """(estado, ProductionReview); una revisión registrada para estos bytes no se repite."""
-    target_id = f"conductor_{segment.segment_id}"
+    """(estado, ProductionReview) de la imagen del intro o del outro."""
     payload = ProductionReviewInput(
-        target_id=target_id,
+        target_id=f"conductor_{segment.segment_id}",
         target_sha256=receipt.sha256,
         resource_key=f"host_image:{segment.segment_id}",
         kind="image",
         material=receipt.prompt,
         context={"use": USE, "spoken_text": segment.spoken_text},
         media=[{"path": receipt.path, "sha256": receipt.sha256, "mime_type": "image/png"}],
-    ).model_dump(mode="json")
-    for key in reversed([k for k, ref in state.artifacts.items() if ref.kind == REVIEW_KIND]):
+    )
+    return review(projects, reviewer, state, payload, receipt.host_segments_id, REVIEW_KIND)
+
+
+def review(projects, reviewer, state, payload, scope, kind):
+    """(estado, ProductionReview); una revisión registrada para estos bytes no se repite.
+
+    `scope` distingue el recurso (las tomas de un mismo origen comparten límite) y `kind`
+    es el tipo de artefacto con que se registra.
+    """
+    target_id, payload = payload.target_id, payload.model_dump(mode="json")
+    for key in reversed([k for k, ref in state.artifacts.items() if ref.kind == kind]):
         document = artifact_document(state, key)
         if document["input"] == payload:
             return state, ProductionReview.model_validate(document["output"])
@@ -63,9 +72,7 @@ def review_image(projects, reviewer, state, segment, receipt):
             "instructions": request.instruction_sha256,
         }
     )
-    resource = fingerprint(
-        {"agent": REVIEWER, "target": target_id, "host_segments": receipt.host_segments_id}
-    )
+    resource = fingerprint({"agent": REVIEWER, "target": target_id, "host_segments": scope})
     while True:
         state, attempt = reserve(
             projects,
@@ -97,13 +104,13 @@ def review_image(projects, reviewer, state, segment, receipt):
             "model": result.model,
             "instruction_sha256": request.instruction_sha256,
         }
-        key = f"revision_conductor_{segment.segment_id}_{request.request_id[:16]}"
+        key = f"revision_{target_id}_{request.request_id[:16]}"
         state = record(
             projects,
             state,
             attempt,
             key,
-            REVIEW_KIND,
+            kind,
             REVIEWER,
             json.dumps(document, ensure_ascii=False, indent=2),
         )
