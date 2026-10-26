@@ -8,8 +8,8 @@ afirmaciones ya auditadas del video largo. No se investiga de nuevo.
 
 - Cada dato es data dura: una cifra exacta con su fuente, en la unidad que tenga
   (porcentaje, personas, años, veces, dinero).
-- Si la cifra es dinero, va en dólares; las de mil millones se escriben con B de
-  *billions*, por ejemplo «$X B».
+- Si la cifra es dinero, va en dólares y con el mismo número de la investigación; en
+  pantalla, si viene en millones, con M, por ejemplo «$X,XXXM».
 - Si no hay cifra, no se dice. Si el dato no está en la investigación, no existe.
 - Prohibidas las frases genéricas sin número: «mucho dinero», «inversión masiva»,
   «el futuro es la IA».
@@ -27,9 +27,9 @@ rellena.
 | `por_que_importa` | 45–55 s | La consecuencia real; con un tercer dato duro si la investigación lo tiene. |
 | `pregunta` | 55–60 s | Una pregunta directa para comentarios. Termina en «?». |
 
-Ejemplo de estructura, no de contenido: «$X B prometidos. [Empresa A] ya puso
-$Y B y [Empresa B] $Z B. Pero los pagos corren a N años y los ingresos todavía no
-llegan a $W B. ¿Crees que se pueda pagar?».
+Ejemplo de estructura, no de contenido: «$XM prometidos. [Empresa A] ya puso
+$YM y [Empresa B] $ZM. Pero los pagos corren a N años y los ingresos todavía no
+llegan a $WM. ¿Crees que se pueda pagar?».
 
 ## 1 short = 1 idea
 
@@ -74,7 +74,7 @@ Es la consecuencia para el bolsillo o las decisiones del espectador.
   inicial, el plazo, el supuesto o el universo del estudio («100 dólares durante 25
   años», «en 3 aportaciones mensuales», «de unas mil acciones estudiadas»).
 - En la voz, las cifras se escriben con dígitos y su unidad («N por ciento», «N mil
-  millones de dólares»); en pantalla, cortas («N%», «$NB»).
+  millones de dólares»); en pantalla, cortas y con el mismo número («N%», «$N,NNNM»).
 
 ## Voz y tono
 
@@ -118,7 +118,8 @@ El guionista se revisa con esta lista y el revisor rechaza con ella:
   investigación lo tiene y sin ninguna cifra si no; nunca un periodo, una fecha o
   el antecedente del mismo dato?
 - ¿Las 2 cifras en pantalla son las de mayor impacto?
-- ¿El dinero está en dólares, con B para billones?
+- ¿El dinero está en dólares, con el mismo número de la investigación (M si viene
+  en millones)?
 - ¿El tono es directo, sin tecnicismos ni relleno?
 - ¿La curiosidad del post usa una cifra que se dice en el video?
 - ¿Termina con una pregunta?

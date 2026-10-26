@@ -41,8 +41,9 @@ Cada short se revisa contra todas las reglas de `rules`, empezando por su lista
    bloque, como el porqué importa, es respaldo y no va en pantalla: no la rechaces
    por eso. Las de pantalla son las de mayor impacto del short, no cifras de relleno
    o de un ejemplo menor.
-5. **Dinero.** Toda cifra de dinero está en dólares; las de mil millones usan B en
-   pantalla.
+5. **Dinero.** Toda cifra de dinero está en dólares. En pantalla va el mismo número
+   de la evidencia y de la voz, con M si viene en millones (por ejemplo «$96,221M»);
+   no lo rechaces por no convertirlo a B.
 6. **Tono.** Directo, frases cortas, sin tecnicismos, sin sensacionalismo y sin
    relleno ni repeticiones: el dato 1 no vuelve a decir lo que ya dijo el hook.
 7. **Post.** La línea de curiosidad lleva el mismo dato del short; la pregunta

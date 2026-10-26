@@ -43,7 +43,8 @@ de la evidencia entregada.
    short son distintas entre sí y cada una se dice una sola vez. El hook puede
    adelantar la cifra de `dato_1`; entonces `dato_1` no la repite y solo dice su
    contexto (la fecha, de dónde sale, a quién aplica).
-   - `display`: la cifra corta en pantalla, por ejemplo «N%» o «$NB».
+   - `display`: la cifra corta en pantalla con el mismo número de la evidencia, por
+     ejemplo «N%» o, si viene en millones de dólares, «$N,NNNM».
    - `evidence_id`: el hecho que la respalda.
    - `excerpt`: un fragmento copiado literalmente de `text` de ese hecho que
      contenga la cifra.
