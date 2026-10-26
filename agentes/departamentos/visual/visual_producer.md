@@ -130,7 +130,9 @@ completo: nunca cortar una palabra ni dejar caracteres sueltos para ajustarse. S
 una etiqueta no cabe, redactarla más corta con palabras completas que conserven
 el sentido de la fuente (por ejemplo, «Novatos y de menor habilidad»).
 Cuando exista `exact_fact`, copiarlo como subcadena literal, respetando mayúsculas,
-signos y puntuación, de una sola afirmación del brief ligada a `required_source`.
+signos y puntuación, de una sola afirmación del brief ligada a `required_source`:
+el `statement` de un dato con esa fuente, nunca su `meaning` ni el texto de las
+secciones narrativas, aunque repitan la cifra.
 En barras, cada `source_excerpt`, `display` y `unit` también debe aparecer
 literalmente en esa afirmación; no parafrasear ni normalizar símbolos. En `card`,
 usar `title` para la pregunta o idea principal y `body` para su explicación breve:
