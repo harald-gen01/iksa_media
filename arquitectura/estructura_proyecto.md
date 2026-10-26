@@ -72,7 +72,7 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `05_plan_visual/` | Plan maestro en formato humano y legible por máquina |
 | `06_visuales/` | Recursos visuales vigentes, uno por archivo. Si una corrección del plan renombra un visual, su archivo anterior pasa a `06_visuales/anteriores/` |
 | `07_musica/` | Guía musical y pistas por escena, aportadas por el usuario o generadas |
-| `08_conductor/generado/` | Voz (`intro_001.mp3`, `outro_001.mp3`) e imagen (`intro_001.png`, `outro_001.png`) del conductor que genera el armado del video |
+| `08_conductor/generado/` | Voz (`intro_001.mp3`, `outro_001.mp3`) e imagen (`intro_001.png`, `outro_001.png`) del conductor que genera el armado del video, la copia de su foto y la portada en revisión |
 | `08_conductor/intro/` | Tomas de introducción externas a los cortes, opcionales |
 | `08_conductor/tomas_a_camara/` | Apariciones del conductor dentro del documental |
 | `08_conductor/outro/` | Tomas de salida externas a los cortes |
@@ -80,7 +80,7 @@ RUTA_ELEGIDA_POR_EL_USUARIO/
 | `10_manifiestos/` | Inventarios de cortes, audio, visuales, música y entrega |
 | `10_manifiestos/armado/` | Contenido solo (`contenido_vNNN.mp4`), su mezcla con música (`contenido_musica_vNNN.mp4`) y `escenas_vNNN.md`, previos al video completo |
 | `READY_FOR_EDIT/` | Copia organizada de artefactos verificados para iMovie |
-| `video_final/` | Solo los dos videos completos del motor, `video_base_vNNN.mp4` (sin música) y `video_musica_vNNN.mp4` (con música), y las exportaciones del usuario |
+| `video_final/` | Los dos videos completos del motor, `video_base_vNNN.mp4` (sin música) y `video_musica_vNNN.mp4` (con música), la portada para YouTube con el conductor (`portada_youtube_vNNN.png`) y las exportaciones del usuario |
 
 `idea/idea.json` es la entrada canónica de Idea Producer. Debe vivir dentro de la
 ruta del proyecto y contener `ideas` y `audience_context`. El sistema no debe

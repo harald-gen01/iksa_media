@@ -165,7 +165,7 @@ cada función a su agente:
 | Producir visuales | `agentes/departamentos/visual/visual_asset_producer.md` | Recursos y procedencia |
 | Definir música por escena | `agentes/departamentos/musical/music_producer.md` | Mapa de escenas y guía para la Biblioteca de audio de YouTube |
 | Generar pistas, si se pide | `agentes/departamentos/musical/music_track_producer.md` | Una pista instrumental por escena, después de la entrega |
-| Armar el video | `agentes/departamentos/postproduccion/video_assembler.md` | Video completo sin música y, con pistas, video completo con música |
+| Armar el video | `agentes/departamentos/postproduccion/video_assembler.md` | Video completo sin música, con pistas video completo con música, y portada para YouTube con el conductor |
 | Crear título y miniatura | `agentes/departamentos/youtube/packaging_producer.md` | Paquete de clic |
 | Preparar descripción y etiquetas | `agentes/departamentos/youtube/metadata_producer.md` | Metadatos |
 | Revisar integridad | `agentes/departamentos/control_entrega/production_validator.md` | Veredicto de producción |

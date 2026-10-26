@@ -123,7 +123,7 @@ def produce(
             "ruta": str(state.root),
             "video": video,
             "video_con_musica": music_video,
-            "musica": "; ".join(notes) or None,
+            "avisos": "; ".join(notes) or None,
             "etapa": state.stage.value,
             "estado": state.automation.status,
             "bloqueo": state.automation.block.code if state.automation.block else None,

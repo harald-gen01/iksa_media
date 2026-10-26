@@ -18,6 +18,7 @@ from produccion.orchestration.music_choice import music_choice
 from produccion.orchestration.music_coordination import commission_tracks
 from produccion.orchestration.postproduction import (
     commission_base,
+    commission_cover,
     commission_frame,
     commission_mix,
     unmixed_tracks,
@@ -49,7 +50,10 @@ def host_providers(brand, root):
 
 
 def frame(projects, renderer, state, profile, host, music, notes):
-    """Apertura y cierre de marca; sin perfil o sin piezas devuelve None (lo segundo con aviso)."""
+    """Apertura, cierre y portada con el conductor; sin perfil o sin piezas devuelve None.
+
+    Lo segundo y una portada pendiente se informan en `notes`.
+    """
     if profile is None:
         return None
     simulated = bool(state.automation) and state.automation.execution != "real"
@@ -59,11 +63,23 @@ def frame(projects, renderer, state, profile, host, music, notes):
     brand, hashes = load_youtube_brand(profile, state.channel_id)
     host = host or host_providers(brand, state.root)
     try:
-        return commission_frame(projects, renderer, state.root, brand, hashes, host, music)
+        framed = commission_frame(projects, renderer, state.root, brand, hashes, host, music)
     except AutomationFailure as failure:
         block = failure.block
         notes.append(f"Apertura y cierre pendientes: {block.code}: {block.safe_message}")
         return None
+    # La portada con el conductor no detiene la entrega de los videos.
+    try:
+        state, cover = commission_cover(projects, host[1], host[2], state.root, brand)
+    except AutomationFailure as failure:
+        block = failure.block
+        notes.append(f"Portada para YouTube pendiente: {block.code}: {block.safe_message}")
+        return framed
+    except ValueError as error:
+        notes.append(f"Portada para YouTube pendiente: {error}")
+        return framed
+    notes.append(f"Portada para YouTube: {state.root / cover}")
+    return state, framed[1], framed[2]
 
 
 def assemble_video(root, music="ninguna", generator=None, library=None, profile=None, host=None):

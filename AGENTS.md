@@ -417,7 +417,8 @@ Los dos últimos cambios de estado se registran cuando el usuario informa que te
   reemplaza pistas existentes y no mezcla.
 - Packaging Producer crea título y miniatura como una sola promesa.
 - Packaging Producer limita el título a 60 caracteres, el texto de miniatura a
-  cuatro palabras y la composición a tres elementos visuales declarados.
+  cuatro palabras y la composición a tres elementos visuales declarados. La
+  miniatura va sin personas y su texto nombra el tema del video.
 - Metadata Producer prepara los textos de carga; no publica.
 - En supervisado, el usuario puede revisar la miniatura final y el orquestador
   registra esa decisión sin convertirla en checkpoint. En comercial, Gemini
@@ -567,8 +568,10 @@ bloquea ni invalida un video entregado, y el video sin música se entrega siempr
 Las pistas generadas se conservan en la biblioteca de audio configurada. El
 video lo arma Video Assembler por encargo del Coordinador de Postproducción, de
 principio a fin: apertura, intro, contenido, outro y cierre, con los archivos de
-marca y la voz del conductor de `<perfil>.youtube.json`. `video_final/` solo guarda
-el video completo sin música y el video completo con música;
+marca, la voz y las fotos del conductor de `<perfil>.youtube.json`. `video_final/`
+guarda el video completo sin música, el video completo con música y la portada para
+subir a YouTube, con el rostro real del conductor; la miniatura del paquete va sin
+personas;
 los coordinadores no se llaman entre sí: después de la entrega el orquestador
 es el comando `producir` o `video ensamblar`. Detalles
 en [`arquitectura/video_base.md`](./arquitectura/video_base.md).

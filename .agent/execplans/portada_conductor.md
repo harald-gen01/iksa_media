@@ -26,7 +26,11 @@ rostro no es el suyo.
 - [x] 2026-10-25 — Hito 3 — `orchestration/host_cover.py` (`host_cover`) y
   `host_cover_inputs.py`; la revisión de `host_image_review.py` quedó reutilizable
   (`review`). Prueba `tests/test_host_cover.py`.
-- [ ] Hito 4 — Conexión con el armado, documentación y prueba real.
+- [x] 2026-10-25 — Hito 4 — `commission_cover` en Postproducción; `video_cli.frame` la
+  encarga después de los videos y una falla queda en el aviso «Portada para YouTube
+  pendiente». El resumen de `producir` llama `avisos` a esas notas. Documentado en
+  `video_base.md`, `estructura_proyecto.md`, `AGENTS.md` e `index.md`.
+- [ ] Prueba real con un video nuevo (pendiente de OK del usuario).
 
 ## Surprises & Discoveries
 

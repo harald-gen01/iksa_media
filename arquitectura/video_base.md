@@ -3,8 +3,9 @@
 Después de `READY_FOR_EDIT`, Video Assembler arma, por encargo del Coordinador
 de Postproducción, el video de YouTube de principio a fin: apertura de marca,
 intro del conductor, el contenido con la narración y los visuales ya producidos,
-outro y cierre de marca. El armado es local con el FFmpeg del ambiente; solo
-consumen APIs la voz y la imagen del conductor y la música generada.
+outro y cierre de marca, más la portada para subir a YouTube. El armado es local
+con el FFmpeg del ambiente; solo consumen APIs la voz y la imagen del conductor, su
+portada y la música generada.
 `produccion producir` lo hace al terminar; también puede pedirse por separado:
 
 ```sh
@@ -21,6 +22,8 @@ Salida, en `video_final/`, y nada más:
   contenido y la música de marca en la apertura y el cierre. Solo con
   `--musica propia` o `--musica lyria` y al menos una pista; véase «Música». El
   video base se entrega siempre.
+- `portada_youtube_vNNN.png`: la portada para subir a YouTube, con el rostro del
+  conductor; véase «Portada para YouTube».
 
 El contenido solo y su mezcla se arman antes en `10_manifiestos/armado/`
 (`contenido_vNNN.mp4`, `contenido_musica_vNNN.mp4`), junto a `escenas_vNNN.md`:
@@ -74,6 +77,26 @@ Cada voz, imagen y revisión deja su recibo en `10_manifiestos/` y se reutiliza
 mientras su archivo siga intacto. Si falta cuota o un proveedor falla, el aviso
 «Apertura y cierre pendientes» lo dice y se entrega el contenido solo. Grabar una
 toma propia sigue siendo opcional (`host_video` pendiente en la entrega).
+
+### Portada para YouTube
+
+Hay dos portadas. La miniatura del paquete (`09_empaque_youtube/miniatura_vNNN.png`)
+va siempre sin personas y es la que aparece en la apertura del video. La portada que
+se sube a YouTube lleva el rostro real del conductor, nunca uno inventado:
+
+- Parte del fondo sin texto de esa miniatura y de la primera foto de `host_photos`
+  en `<perfil>.youtube.json` (fotos del conductor con fondo verde, con ruta absoluta
+  y gesto; el orden lo decide el usuario). El generador recibe ambas imágenes con
+  fidelidad alta para conservar el rostro y cambiar el verde por la escena; el
+  texto se compone después, igual que en la miniatura.
+- Reserva `images`. Production Reviewer (Gemini) la compara con la foto: rechaza si
+  el rostro no coincide, si aparece otra persona, si quedan bordes verdes o si hay
+  texto generado. Un rechazo genera otra, hasta `max_resource_revisions`.
+- La foto se copia a `08_conductor/generado/foto_conductor_<hash>.<ext>` para que la
+  revisión pueda adjuntarla; la portada en revisión vive en
+  `08_conductor/generado/portada_youtube.png` y solo la aprobada pasa a `video_final/`.
+- Va después de los videos y no los detiene: si falla, el aviso «Portada para YouTube
+  pendiente» dice por qué. Cambiar de foto no vuelve a armar los videos.
 
 ### Audio de la apertura y el cierre
 

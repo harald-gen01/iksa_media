@@ -1,6 +1,7 @@
 """Coordinador de Postproducción: encargar el armado y verificar cada video."""
 
 from produccion.domain.layout import contained_path
+from produccion.orchestration.host_cover import host_cover
 from produccion.orchestration.host_pieces import commission_host_pieces
 from produccion.orchestration.video_assembly import VideoAssembler
 from produccion.orchestration.video_framing import frame_videos
@@ -34,6 +35,15 @@ def commission_frame(projects, renderer, root, brand, brand_hashes, host, music)
     state, pieces = commission_host_pieces(projects, *host, root)
     state, base, mixed = frame_videos(projects, renderer, root, brand, brand_hashes, pieces, music)
     return state, _verify(projects, state, base), mixed and _verify(projects, state, mixed)
+
+
+def commission_cover(projects, images, reviewer, root, brand):
+    """Encarga la portada para YouTube con el conductor; (estado, ruta aprobada)."""
+    state, path = host_cover(projects, images, reviewer, root, brand)
+    ref = next(r for r in state.artifacts.values() if r.path == path)
+    if projects.file_digest(contained_path(state.root, path)) != ref.sha256:
+        raise ValueError("La portada para YouTube no coincide con su registro.")
+    return state, path
 
 
 def unmixed_tracks(state, base):
