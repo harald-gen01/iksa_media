@@ -23,13 +23,14 @@ def test_visual_openai_contract_without_remote_call(audio_project, monkeypatch):
     calls = []
 
     async def fake_run(agent, input, max_turns, run_config):
+        instructions, input = input[0]["content"][0]["text"], input[1]["content"]
         data = json.loads(input)
         assert agent.name == "visual_producer"
         assert agent.output_type is VisualPlan
         assert agent.model == "test-visual-model"
         assert max_turns == 1 and not agent.tools and not agent.handoffs
         assert run_config.tracing_disabled
-        assert "test-only-secret" not in input + agent.instructions
+        assert "test-only-secret" not in input + instructions
         assert set(data["input"]) == {"script", "cuts", "brief"}
         calls.append(data)
         return SimpleNamespace(final_output=simulated_plan(data["input"]))

@@ -22,6 +22,7 @@ def test_openai_reviewer_receives_blind_typed_input(monkeypatch, round_number):
     settings = Settings(openai_api_key="test-key", openai_model_validator="review-test")
 
     async def fake_run(agent, input, **kwargs):
+        input = input[1]["content"]
         assert json.loads(input)["input"] == reviewer_input(request)
         assert "WRITER_SECRET" not in input
         expected = review_output_type(request, None)

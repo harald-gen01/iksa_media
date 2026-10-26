@@ -9,6 +9,7 @@ from openai import AsyncOpenAI
 from pydantic import BaseModel, ValidationError
 
 from produccion.agents.openai_executor import safe_diagnostic
+from produccion.agents.prompt_cache import CACHE_OPTIONS, cached_input
 from produccion.domain.output_rejection import OutputRejected
 
 TIMEOUT = 300.0
@@ -50,16 +51,15 @@ class BranchOpenAI:
         ) as client:
             agent = Agent(
                 name=agent_id,
-                instructions=instructions + GUARD,
                 output_type=output_type,
                 model=self.model,
                 tools=[],
-                model_settings=ModelSettings(),
+                model_settings=ModelSettings(prompt_cache_options=CACHE_OPTIONS),
                 handoffs=[],
             )
             response = await Runner.run(
                 agent,
-                input=message(payload, retry_note),
+                input=cached_input(instructions + GUARD, message(payload, retry_note)),
                 max_turns=1,
                 run_config=RunConfig(
                     model_provider=OpenAIProvider(openai_client=client, use_responses=True),

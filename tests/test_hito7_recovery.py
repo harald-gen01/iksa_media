@@ -82,11 +82,12 @@ def test_host_openai_contract_with_intercepted_provider(hito7_project, monkeypat
     calls = []
 
     async def fake_run(agent, input, max_turns, run_config):
+        instructions, input = input[0]["content"][0]["text"], input[1]["content"]
         data = json.loads(input)
         assert agent.name == "host_segments_writer" and agent.output_type is HostOutput
         assert agent.model == "test-host-model" and max_turns == 1
         assert not agent.tools and not agent.handoffs and run_config.tracing_disabled
-        assert "test-only-secret" not in input + agent.instructions
+        assert "test-only-secret" not in input + instructions
         calls.append(data)
         return SimpleNamespace(final_output=host(data["input"]))
 

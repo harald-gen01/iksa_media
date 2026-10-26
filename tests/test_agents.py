@@ -239,13 +239,18 @@ def test_openai_adapter_contract_and_isolation(setup, monkeypatch):
     simulated = SimulatedExecutor(registry).run(request)
 
     async def fake_run(agent, input, max_turns, run_config):
+        input_items = input
+        instructions, input = input[0]["content"][0]["text"], input[1]["content"]
+        # Solo las instrucciones llevan punto de guardado en la caché explícita.
+        assert input_items[0]["content"][0]["prompt_cache_breakpoint"] == {"mode": "explicit"}
+        assert agent.model_settings.prompt_cache_options == {"mode": "explicit", "ttl": "30m"}
         assert agent.name == "idea_producer"
         assert agent.output_type is IdeaOutput
         assert not agent.tools and not agent.handoffs
         assert agent.model == "test-configured-model"
         assert run_config.tracing_disabled and not run_config.trace_include_sensitive_data
         assert max_turns == 1
-        assert "test-only-key" not in input + agent.instructions
+        assert "test-only-key" not in input + instructions
         assert json.loads(input)["channel_profile"]["name"] == state.channel_profile.name
         return SimpleNamespace(final_output=IdeaOutput.model_validate(simulated.output))
 

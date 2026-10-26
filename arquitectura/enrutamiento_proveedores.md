@@ -76,6 +76,13 @@ heredado exige correspondencia con sus tareas existentes; nunca cambia su modo
 real/simulado. Los comandos antiguos OpenAI siguen disponibles. Gemini necesita
 perfil fijado o el router configurado. Control comprueba e inventaría el perfil.
 
+Las llamadas de texto a OpenAI, del motor y de las ramas, usan la caché en modo
+explícito (`prompt_cache_options`, 30 minutos). Las instrucciones del agente viajan
+como primer mensaje del desarrollador con el único punto de guardado; los datos del
+video van después y no se guardan. Así no se paga el recargo de escribir en caché
+datos que nunca se repiten, y las instrucciones se reusan entre llamadas del mismo
+agente.
+
 ## Autonomía editorial (C)
 
 OpenAI y Gemini reciben la misma vista tipada sin metadatos de autoría. El esquema
