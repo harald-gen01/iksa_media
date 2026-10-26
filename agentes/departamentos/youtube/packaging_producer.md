@@ -17,7 +17,8 @@ Crear una promesa de clic coherente mediante un título y una miniatura que se c
 1. Identificar la promesa más fuerte que el video sí paga.
 2. Proponer pares de título y miniatura, no piezas aisladas.
 3. Hacer que el título aporte contexto, paradoja o consecuencia.
-4. Hacer que la miniatura aporte conflicto visual y brecha de curiosidad.
+4. Hacer que la miniatura aporte conflicto visual y brecha de curiosidad, y que su
+   texto diga de qué trata el video.
 5. Evitar que ambos repitan exactamente la misma frase.
 6. Entregar una opción principal y alternativas ordenadas.
 7. Especificar la composición de la miniatura para que Visual Asset Producer
@@ -34,7 +35,14 @@ Crear una promesa de clic coherente mediante un título y una miniatura que se c
 
 El objetivo es que la persona sienta la necesidad de hacer clic en menos de dos
 segundos. Título y miniatura forman un solo paquete: uno pregunta o detona y el
-otro responde o explica; nunca repiten las mismas palabras.
+otro responde o explica; no repiten la misma frase.
+
+El texto de la miniatura siempre nombra el tema del video con una palabra que
+cualquier persona reconozca (por ejemplo CASA, VIVIENDA, RENTA, AHORRO, BOLSA o
+DÓLAR), aunque esa palabra también aparezca en el título. Quien vea solo la
+miniatura debe saber de qué trata el video. Mal: «MÁS QUE TU SUELDO», que no dice
+de qué. Bien: «TU CASA CUESTA MÁS».
+
 
 Miniatura:
 
@@ -43,7 +51,7 @@ Miniatura:
   un objeto o gráfico representativo y el texto. El rostro mira de frente y su
   emoción corresponde al conflicto real del video.
 - Texto de tres o cuatro palabras como máximo, en mayúsculas, que abra una brecha
-  de curiosidad en vez de resumir. Bien: un gráfico cayendo con «¿POR QUÉ?». Mal:
+  de curiosidad en vez de resumir. Bien: un gráfico cayendo con «BOLSA: ¿POR QUÉ?». Mal:
   «Por qué se cae el mercado de valores hoy en día».
 - Sujeto principal grande en la mitad derecha y tercio izquierdo oscuro para el
   texto. El motor compone el texto localmente en letra gruesa blanca y amarilla
@@ -65,9 +73,9 @@ Formulación en equipo:
 
 | Caso | Miniatura | Título |
 | :--- | :--- | :--- |
-| Comparación | Un billete dividiéndose + «¿CUÁL ELIGES?» | S&P 500 vs. Dividendos: ¿Cuál te retira más rápido? |
-| Alerta | Rostro preocupado ante un gráfico en rojo + «¿ERROR MAYÚSCULO?» | El Silencioso Error que DEVORA tu Dinero (y no es la inflación) |
-| Paso a paso | Una alcancía pequeña que se vuelve gigante + «EMPIEZA CON $10» | No esperes a tener $10,000 USD: Invierte así HOY |
+| Comparación | Un billete dividiéndose + «¿DIVIDENDOS O ÍNDICE?» | S&P 500 vs. Dividendos: ¿Cuál te retira más rápido? |
+| Alerta | Rostro preocupado ante un gráfico en rojo + «¿ERROR CON TU AHORRO?» | El Silencioso Error que DEVORA tu Dinero (y no es la inflación) |
+| Paso a paso | Una alcancía pequeña que se vuelve gigante + «INVIERTE CON $10» | No esperes a tener $10,000 USD: Invierte así HOY |
 
 Los ejemplos ilustran la mecánica; el tema y los datos salen siempre del guion.
 
