@@ -23,6 +23,7 @@ class BranchVoice:
                 model_id=self.model,
                 text=text,
                 language_code=self.voice.language_code,
+                apply_text_normalization="on",
                 output_format=self.voice.output_format,
                 voice_settings={
                     "stability": self.voice.stability,

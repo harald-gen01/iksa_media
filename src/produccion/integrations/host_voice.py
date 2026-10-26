@@ -30,6 +30,7 @@ class HostVoice:
                 model_id=self.model,
                 text=text,
                 language_code=self.voice.language_code,
+                apply_text_normalization="on",
                 output_format=self.voice.output_format,
                 # El modelo del conductor solo reconoce estos dos ajustes.
                 voice_settings={

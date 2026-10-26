@@ -52,12 +52,13 @@ def test_voice_retries_like_youtube_and_never_pays_twice(tmp_path):
     state = store.load(project.root, "facebook")
     assert [a.status for a in state.ledger.attempts] == ["consumed"] * 3
     assert len(list((store.root(state) / "voz/fallas").iterdir())) == 3
-    # Solo los dos ajustes de la voz, el idioma y el modelo del env.
+    # Solo los dos ajustes de la voz, el idioma, las cifras en palabras y el modelo del env.
     assert client.calls[0] == {
         "voice_id": "VOZ",
         "model_id": "MODELO",
         "text": texts[0],
         "language_code": "es",
+        "apply_text_normalization": "on",
         "output_format": "mp3_44100_192",
         "voice_settings": {"stability": 0.5, "similarity_boost": 1.0},
         "request_options": {"max_retries": 0, "timeout_in_seconds": 180},

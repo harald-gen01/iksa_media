@@ -20,9 +20,11 @@ class VoiceConfig(Record):
     style: float = Field(default=0.04, ge=0, le=1)
     use_speaker_boost: bool = True
     speed: float = Field(default=1.0, ge=0.7, le=1.2)
+    # Con el idioma, ElevenLabs lee las cifras con las reglas del español («ciento cuatro»).
+    language_code: str = Field(default="es", pattern=r"^[a-z]{2}$")
 
     def voice_settings(self) -> dict:
-        return self.model_dump(exclude={"voice_id", "model_id", "output_format"})
+        return self.model_dump(exclude={"voice_id", "model_id", "output_format", "language_code"})
 
 
 class AudioItem(LiteralText):

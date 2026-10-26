@@ -77,6 +77,9 @@ class ElevenLabsSynthesizer:
                 voice_id=self.voice.voice_id,
                 model_id=self.voice.model_id,
                 text=item.text,
+                language_code=self.voice.language_code,
+                # Siempre pasa las cifras a palabras; en automático a veces no lo hacía.
+                apply_text_normalization="on",
                 output_format=self.voice.output_format,
                 voice_settings=self.voice.voice_settings(),
                 request_options={"max_retries": 0, "timeout_in_seconds": 180},

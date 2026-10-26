@@ -36,6 +36,8 @@ def test_adapter_preserves_original_settings_text_and_stream():
             "voice_id": "voz-prueba",
             "model_id": "eleven_multilingual_v2",
             "text": text,
+            "language_code": "es",
+            "apply_text_normalization": "on",
             "output_format": "mp3_44100_192",
             "voice_settings": {
                 "stability": 0.30,

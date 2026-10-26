@@ -50,6 +50,11 @@ y sus ajustes y del hash de las instrucciones de Audio Producer. No equivale a
 una garantía de deduplicación de ElevenLabs. El registro local impide reintentar
 automáticamente una llamada de resultado desconocido.
 
+Cada llamada manda el idioma de la voz (`language_code`, `es` por defecto) y pide
+pasar siempre las cifras a palabras (`apply_text_normalization="on"`): en
+automático, ElevenLabs a veces leía «104 mil» como «cientos cuatro mil». La voz del
+conductor y la de las ramas mandan lo mismo con el idioma de su perfil.
+
 Antes de cada llamada real, el corredor reserva en la política el número exacto
 de caracteres del corte y registra el estado `UNKNOWN_EXTERNAL_RESULT`. Al recibir
 por completo una respuesta no vacía, conserva la respuesta, escribe el MP3, calcula
