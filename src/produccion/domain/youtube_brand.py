@@ -24,6 +24,20 @@ class HostVoiceSettings(Record):
     output_format: Literal["mp3_44100_192"]
 
 
+class HostPhoto(Record):
+    """Foto del conductor con fondo verde; la portada para YouTube parte de ella."""
+
+    path: Text
+    gesture: Text
+
+    @field_validator("path")
+    @classmethod
+    def absolute_photo(cls, value: str) -> str:
+        if not Path(value).is_absolute():
+            raise ValueError("Las fotos del conductor se declaran con ruta absoluta.")
+        return value
+
+
 class YoutubeBrand(Record):
     schema_version: Literal[1] = 1
     channel_id: UUID
@@ -39,6 +53,8 @@ class YoutubeBrand(Record):
     # sin cambiar su tono.
     host_voice_tempo: float = Field(ge=1.0, le=1.5)
     host_voice: HostVoiceSettings
+    # La portada para YouTube usa la primera; el orden lo decide el usuario.
+    host_photos: list[HostPhoto] = Field(min_length=1)
 
     @field_validator(*FILES)
     @classmethod
@@ -62,4 +78,8 @@ def load_youtube_brand(channel_profile: Path, channel_id: UUID):
         if not file.is_file():
             raise ValueError(f"Falta el archivo de marca {file}.")
         hashes[name] = hashlib.sha256(file.read_bytes()).hexdigest()
+    # Las fotos no entran en los hashes del video: solo las usa la portada para YouTube.
+    for photo in brand.host_photos:
+        if not Path(photo.path).is_file():
+            raise ValueError(f"Falta la foto del conductor {photo.path}.")
     return brand, hashes

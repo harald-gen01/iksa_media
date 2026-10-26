@@ -123,3 +123,4 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
 - [`execplans/portadas_shorts.md`](./execplans/portadas_shorts.md) — activo.
 - [`execplans/intro_outro_youtube.md`](./execplans/intro_outro_youtube.md) —
   cerrado.
+- [`execplans/portada_conductor.md`](./execplans/portada_conductor.md) — activo.
