@@ -26,6 +26,26 @@ class OpenAIImages:
             size="1536x1024",
             output_format="png",
         )
-        if not response.data or len(response.data) != 1 or not response.data[0].b64_json:
-            raise ValueError("El proveedor no devolvió una imagen completa.")
-        return base64.b64decode(response.data[0].b64_json, validate=True)
+        return _single_png(response)
+
+    def edit(self, prompt, images):
+        """Una imagen a partir de otras; `images`: (nombre, bytes, tipo MIME) de cada una.
+
+        La fidelidad alta conserva los rasgos de un rostro de referencia.
+        """
+        response = self.client.images.edit(
+            model=self.model,
+            image=list(images),
+            prompt=prompt,
+            input_fidelity="high",
+            n=1,
+            size="1536x1024",
+            output_format="png",
+        )
+        return _single_png(response)
+
+
+def _single_png(response):
+    if not response.data or len(response.data) != 1 or not response.data[0].b64_json:
+        raise ValueError("El proveedor no devolvió una imagen completa.")
+    return base64.b64decode(response.data[0].b64_json, validate=True)

@@ -21,7 +21,8 @@ rostro no es el suyo.
 - [x] 2026-10-25 — Paso previo: la miniatura sale siempre sin personas (commit `60d03a4`).
 - [x] 2026-10-25 — Hito 1 — `HostPhoto` y `YoutubeBrand.host_photos`; el perfil anota las
   cuatro fotos verdes. Prueba `tests/test_youtube_brand.py`.
-- [ ] Hito 2 — Edición de imagen con fotos de referencia.
+- [x] 2026-10-25 — Hito 2 — `OpenAIImages.edit(prompt, images)` con `input_fidelity="high"`;
+  sin prueba propia, se prueba en el Hito 3.
 - [ ] Hito 3 — Portada con el conductor: generación, texto y revisión.
 - [ ] Hito 4 — Conexión con el armado, documentación y prueba real.
 
