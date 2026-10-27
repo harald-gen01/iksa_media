@@ -21,6 +21,8 @@ fallido exige `RECHAZADO`.
 1. **Fiel al short.** No promete nada que el short no diga ni contradice sus datos;
    no lleva cifras.
 2. **Sin clickbait falso** ni urgencias que el short no sostiene.
+3. **Nombra al protagonista.** La empresa, persona o país del short aparece tal como
+   lo nombra el short; si falta, rechaza.
 
 ## El fondo (`target`: fondo)
 

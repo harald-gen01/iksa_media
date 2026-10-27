@@ -60,7 +60,7 @@ Todo vive en `<video>/ramas/<plataforma>/`; la rama nunca escribe en
   dato, bajo la voz.
 - Portada por short (`portada.jpg`, 1080×1920, JPEG sRGB como pide Meta para la
   portada de un Reel). `cover_producer` (OpenAI) escribe la frase, de 3 líneas y 5
-  palabras como máximo, y el prompt del fondo. El fondo se genera sin personas,
+  palabras como máximo, que nombra al protagonista del short, y el prompt del fondo. El fondo se genera sin personas,
   rostros, texto ni números; se permiten flechas y velas decorativas sin cifras. El
   motor escribe la frase en Impact, blanca con contorno negro y la última línea en
   amarillo, dentro del cuadrado central que Meta conserva al compartir al feed.

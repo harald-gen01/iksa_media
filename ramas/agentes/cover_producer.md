@@ -29,6 +29,9 @@ Devuelves `Cover`:
    Sin cifras: los números van dentro del video, con su fuente.
 3. **Sin clickbait falso.** Nada de «nadie te dice», «secreto» ni urgencias que el
    short no sostiene.
+4. **Nombra al protagonista.** La empresa, persona o país del short, tal como lo
+   nombra el short, dentro de los topes de líneas y palabras. Por ejemplo:
+   «¿Anthropic aguantará una década?».
 
 ## El fondo
 
