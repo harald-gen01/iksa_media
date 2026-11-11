@@ -6,8 +6,9 @@ import pytest
 from PIL import Image, ImageChops
 
 from produccion.agents.executor import SimulatedExecutor
+from produccion.domain.render_recipe import RenderRecipe
 from produccion.integrations.production_render import explanation_card
-from produccion.integrations.recipe_render import render_recipe
+from produccion.integrations.recipe_render import render_recipe, validate_recipe
 from produccion.orchestration.engine import WorkflowEngine
 
 
@@ -99,3 +100,20 @@ def test_bar_units_stay_with_values_without_a_loose_badge():
         background = Image.new("RGB", image.size, image.getpixel((0, 0)))
         difference = ImageChops.difference(image, background)
         assert difference.crop((1650, 900, 1920, 1080)).getbbox() is None
+
+
+def test_figure_before_final_period_is_read_from_excerpt():
+    url = "https://example.com/report"
+    fact = "En trabajo para el mercado, ellas dedicaron 42.2 horas y ellos 51.3."
+    points = [
+        {"label": label, "value": value, "display": str(value), "source_excerpt": fact}
+        for label, value in (("Mujeres", 42.2), ("Hombres", 51.3))
+    ]
+    recipe = RenderRecipe.model_validate(
+        {"kind": "bars", "title": "Trabajo", "body": "", "unit": "horas", "points": points}
+    )
+    brief = {
+        "fuentes": [{"source_id": "s1", "url": url}],
+        "datos_brutales": [{"statement": fact, "source_ids": ["s1"]}],
+    }
+    validate_recipe(recipe, brief, url, fact)

@@ -10,7 +10,8 @@ from produccion.domain.render_recipe import RenderRecipe
 from produccion.integrations.production_render import explanation_card
 
 # Números del extracto; «9,142» se lee como 9142, con la coma de miles del brief.
-NUMBER = re.compile(r"(?<![\w.,])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\w.]|,\d)")
+# El punto final de la oración no anula la cifra: «ellos 51.3.» se lee 51.3.
+NUMBER = re.compile(r"(?<![\w.,])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\w|[.,]\d)")
 # En el texto de la placa, una cifra de 5 dígitos o más sin coma de miles.
 BARE = re.compile(r"(?<![\d,.])\d{5,}(?![\d,])")
 
