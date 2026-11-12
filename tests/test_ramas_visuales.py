@@ -77,8 +77,10 @@ def test_scenes_are_reviewed_and_frames_are_native_vertical(tmp_path):
     rejected = {"verdict": "RECHAZADO", "findings": ["Aparece texto legible."]}
     reviewer = Reviewer(rejected, {"verdict": "APROBADO", "findings": []})
     document, state = build_frames(store, state, platform, visuals, images, reviewer)
-    # La escena rechazada se vuelve a generar en vertical; Gemini ve cada imagen.
-    assert images.prompts == ["Formato vertical 9:16. Persona frente a su dinero."] * 2
+    # La escena rechazada se vuelve a generar en vertical con lo que señaló Gemini.
+    first = "Formato vertical 9:16. Persona frente a su dinero."
+    fix = "\nLa imagen anterior se rechazó por esto; evítalo: Aparece texto legible."
+    assert images.prompts == [first, first + fix]
     assert [images for _, images in reviewer.calls] == [1, 1]
     statuses = [(a.agent_id, a.status) for a in state.ledger.attempts]
     assert statuses == [

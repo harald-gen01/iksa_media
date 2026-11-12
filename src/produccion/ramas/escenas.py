@@ -7,6 +7,7 @@ rechazos se detiene para revisión humana, igual que la voz y que YouTube.
 import hashlib
 import io
 import json
+from pathlib import Path
 
 from PIL import Image
 
@@ -23,6 +24,19 @@ def vertical_prompt(prompt):
     if not prompt.startswith(HORIZONTAL):
         raise BranchBlocked("SCENE_PROMPT_FORMAT", "El prompt no declara el formato horizontal.")
     return VERTICAL + prompt[len(HORIZONTAL) :]
+
+
+def corrected_prompt(store, state, name, prompt):
+    """Tras un rechazo, el generador recibe lo que señaló la última revisión de la escena."""
+    reports = [
+        key
+        for key, artifact in state.artifacts.items()
+        if artifact.kind == "scene_failure" and Path(artifact.path).stem.rsplit("_", 1)[0] == name
+    ]
+    if not reports:
+        return prompt
+    findings = json.loads(store.read(state, reports[-1]))["review"]["findings"]
+    return f"{prompt}\nLa imagen anterior se rechazó por esto; evítalo: {' '.join(findings)}"
 
 
 def review_scene(store, state, reviewer, data, payload, root):
@@ -64,7 +78,8 @@ def generate_scene(store, state, images, reviewer, visual, root=None):
     limit = state.policies[-1].limits.max_resource_revisions
 
     def call(note):
-        store.write(state, name, path, "scene_image", images.generate(prompt))
+        data = images.generate(corrected_prompt(store, state, name, prompt))
+        store.write(state, name, path, "scene_image", data)
         return {"path": path, "sha256": state.artifacts[name].sha256}
 
     def check(raw):
