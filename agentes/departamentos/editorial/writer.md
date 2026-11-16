@@ -138,3 +138,5 @@ El Writer debe entregar un guion que:
 16. No sacrifiques claridad por sonar inteligente.
 
 17. No escribas para demostrar cuánto sabes. Escribe para que el espectador necesite saber qué pasa después.
+
+18. Nombra empresas, marcas y productos comerciales solo cuando son protagonistas de la historia: el video trata de ellos o el brief los registra en `Protagonistas`. Cuando un producto o una empresa solo sirve de ejemplo de una categoría (un plan de retiro, un banco, una aseguradora), di el dato con su fuente pero sin el nombre: «el folleto de un plan de retiro de una aseguradora». Nombrarlos como ejemplo suena a patrocinio.

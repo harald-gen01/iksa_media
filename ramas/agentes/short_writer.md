@@ -77,6 +77,9 @@ uses en otro short. Solo si ya no quedan datos para una idea distinta, elimínal
 - No redondear ni convertir una cifra de forma que deje de aparecer en su fragmento.
 - No usar imágenes fuera de `visuals`.
 - No repetir los hashtags fijos.
+- No nombrar empresas, marcas ni productos comerciales salvo que sean el tema del
+  video (`topic`). Cuando solo sirven de ejemplo de una categoría (un plan de retiro,
+  un banco, una aseguradora), decir el dato sin el nombre: suena a patrocinio.
 
 ## SALIDA OBLIGATORIA
 
