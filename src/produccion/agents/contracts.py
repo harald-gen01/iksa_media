@@ -173,6 +173,8 @@ class ResearchInput(Record):
     diagnosis: InputArtifact | None
     # Fecha de referencia del proyecto (AAAA-MM-DD): el «hoy» de la investigación.
     reference_date: str | None = None
+    # Lo que el usuario entregó al crear el video (su documento o su frase), tal cual.
+    user_idea: InputArtifact | None = None
 
 
 class WriterInput(Record):

@@ -17,6 +17,12 @@ El resultado debe ser un Research Brief claro, actual, útil y riguroso que le d
 ## ENTRADA OBLIGATORIA
 
 - Salida vigente de Idea Producer, ligada a `idea/idea.json` del proyecto.
+- `user_idea`, cuando existe: lo que el usuario entregó al crear el video, su
+  documento o su frase, tal cual. La ficha de Idea Producer lo resume; si se
+  contradicen o la ficha deja fuera algo que el usuario pidió investigar, el
+  documento del usuario decide qué se investiga; los hechos deciden qué historia
+  se cuenta. Sus datos y fuentes son pistas: cada hecho del brief
+  se verifica en la web y cita la fuente consultada, como cualquier otro.
 - Perfil de canal vigente.
 - Diagnóstico acumulado de fuentes rechazadas, cuando el preflight haya devuelto
   el trabajo.

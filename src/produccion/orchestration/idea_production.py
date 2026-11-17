@@ -12,11 +12,13 @@ from pydantic import Field
 from produccion.agents.contracts import IdeaInput
 from produccion.config import system_root
 from produccion.default_consumption import ensure_canonical_policy
-from produccion.domain.models import MusicMode, ProjectState, Record, Text
+from produccion.domain.models import ArtifactRecord, MusicMode, ProjectState, Record, Text
 from produccion.domain.workflow_mode import WorkflowMode
+from produccion.orchestration.departments import USER_IDEA
 from produccion.orchestration.music_library import library_root
 from produccion.storage.channel_store import ChannelStore
 from produccion.storage.files import atomic_write
+from produccion.storage.project_store import digest
 
 CONFIG = ".produccion.json"
 RUNS = 10
@@ -109,10 +111,14 @@ def start_project(engine, defaults, idea, title, *, pin_profile, now=None, music
     ensure_canonical_policy(state.root, store=engine.store)
     (state.root / "idea").mkdir(exist_ok=True)
     payload = idea.model_dump(mode="json")
-    atomic_write(
-        state.root / "idea" / "idea.json",
-        (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode(),
+    content = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    # Se registra con hash para que el investigador reciba el documento sin cambios.
+    state = engine.store.load(state.root)
+    state.artifacts[USER_IDEA] = ArtifactRecord(
+        path="idea/idea.json", kind="user_idea", status="produced",
+        sha256=digest(content.encode()), producer="usuario",
     )
+    engine.store.save(state, state.revision, generated_files={"idea/idea.json": content})
     if pin_profile:
         pin_profile(engine.store.load(state.root))
     return state.root, payload

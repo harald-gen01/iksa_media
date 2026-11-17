@@ -55,6 +55,8 @@ def test_one_idea_reaches_ready_for_edit_without_manual_steps(tmp_path):
     state = run_until_done(runner, root, "simulada", defaults.max_actions, payload)
     assert state.stage == "READY_FOR_EDIT" and state.automation.status == "complete"
     assert not state.approvals and state.workflow_mode == "comercial_automatico"
+    brief = json.loads((root / state.artifacts[state.active_brief_id].path).read_text())
+    assert brief["input_refs"]["user_idea"]["artifact_id"] == "idea_usuario"
     revision = state.revision
     again = run_until_done(runner, root, "simulada", defaults.max_actions)
     assert again.stage == "READY_FOR_EDIT" and again.revision in (revision, revision + 1)

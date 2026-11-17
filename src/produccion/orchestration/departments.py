@@ -19,6 +19,10 @@ from produccion.storage.authorization import require_authorized_input
 from produccion.storage.project_store import ProjectStore
 
 
+# Entrada original del usuario, registrada al crear el proyecto.
+USER_IDEA = "idea_usuario"
+
+
 def idea_id(state: ProjectState) -> str | None:
     return state.active_idea_id or next(
         (key for key, a in state.artifacts.items() if a.kind == "idea"), None
@@ -55,6 +59,7 @@ class InvestigationCoordinator:
             if state.active_diagnosis_id
             else None,
             reference_date=reference_date(state),
+            user_idea=read_input(state, USER_IDEA) if USER_IDEA in state.artifacts else None,
         ).model_dump(mode="json")
 
     def accept(self, state: ProjectState, output: ResearchOutput, artifact_id: str) -> None:
