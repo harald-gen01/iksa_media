@@ -1,5 +1,7 @@
 # Motor de producción
 
+> ¿Buscas el diseño y las decisiones? Lee [ARQUITECTURA.md](./ARQUITECTURA.md).
+
 Motor local que lleva un video de YouTube desde una idea hasta un paquete
 `READY_FOR_EDIT`: investigación, guion, auditoría factual, cortes, audio,
 visuales, textos del conductor, guía musical, título, miniatura y metadatos. El
