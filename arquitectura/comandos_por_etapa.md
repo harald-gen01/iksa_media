@@ -634,9 +634,6 @@ La secuencia de inicio, reanudación, recuperación y mantenimiento está reunid
 Cada video tendrá una ruta elegida por el usuario. El ambiente y el código viven
 en este repositorio. El usuario selecciona música, edita en iMovie y publica.
 
-Consultar [index.md](../index.md), [AGENTS.md](../AGENTS.md), el
-[ExecPlan del motor](../.agent/execplans/motor_produccion.md) y el
-[ExecPlan comercial](../.agent/execplans/automatizacion_comercial.md) para contratos,
-evidencia y cierre.
+Consultar [index.md](../index.md) y [AGENTS.md](../AGENTS.md) para los contratos.
 
 La configuración del paquete sigue la [documentación de uv](https://docs.astral.sh/uv/concepts/projects/config/).

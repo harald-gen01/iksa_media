@@ -106,7 +106,7 @@ técnica inicial comprobó una llamada real, persistencia previa a una interrupc
 recuperación sin red. El piloto comercial posterior produjo y verificó 34 cortes
 porque ese guion concreto generó 34, y los unió en una narración de 583.883175
 segundos. Ese resultado demuestra el recorrido real; no establece un límite de
-cortes. Evidencia en el ExecPlan activo.
+cortes.
 
 `herramientas/audio/probar_adaptador.py` permite repetir ese protocolo técnico con
 un TXT de hasta 500 caracteres, salida explícita y confirmación de consumo.

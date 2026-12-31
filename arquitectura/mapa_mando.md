@@ -84,5 +84,3 @@ flowchart TD
   - La nota no forma parte de la huella del trabajo, así que el reintento cuenta
     dentro de `max_attempts_per_work`.
   - Una caída del servidor (5xx) se reintenta sin nota.
-  - Los siguientes pasos están en
-    [`reintento_con_diagnostico.md`](../.agent/execplans/reintento_con_diagnostico.md).

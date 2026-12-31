@@ -46,13 +46,6 @@ departamental (también llamado coordinador) conecta especialistas y verifica su
 entregas; no ejecuta el trabajo del especialista. Adaptadores y registros de
 archivos son herramientas de apoyo, no agentes adicionales.
 
-El motor local de los Hitos 1–9 quedó cerrado en
-[`.agent/execplans/motor_produccion.md`](./.agent/execplans/motor_produccion.md).
-El ExecPlan activo para su evolución comercial es
-[`.agent/execplans/auditoria_escalabilidad_cero_toques.md`](./.agent/execplans/auditoria_escalabilidad_cero_toques.md).
-Debe actualizarse durante la implementación para que `Progress`, descubrimientos,
-decisiones y resultados reflejen el estado real.
-
 ---
 
 ## Objetivo del sistema

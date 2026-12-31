@@ -47,7 +47,7 @@ Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
 | Video completo, apertura y cierre de marca, piezas del conductor, Ken Burns, música generada o propia y biblioteca de audio | [`arquitectura/video_base.md`](./arquitectura/video_base.md) |
 | Control, entrega e instalación comercial | [`arquitectura/control_entrega.md`](./arquitectura/control_entrega.md), [`arquitectura/entrega_comercial.md`](./arquitectura/entrega_comercial.md) |
 | Shorts verticales de otra plataforma a partir de un video entregado | [`arquitectura/ramas.md`](./arquitectura/ramas.md) |
-| Trabajo de ingeniería amplio y planes vigentes | [`.agent/PLANS.md`](./.agent/PLANS.md) |
+| Cómo planear trabajo de ingeniería amplio | [`.agent/PLANS.md`](./.agent/PLANS.md) |
 
 El modo `comercial_automatico` es el recorrido vigente y no pide aprobaciones
 humanas. El modo `supervisado` conserva las aprobaciones del brief y del guion y
@@ -58,15 +58,14 @@ usuario elige `--musica lyria`, después de la entrega.
 Antes de comenzar:
 
 1. Leer `AGENTS.md`.
-2. Leer y mantener el ExecPlan activo cuando la tarea sea una capacidad nueva o un cambio transversal.
-3. Leer `arquitectura/estructura_proyecto.md` cuando se creen o administren artefactos.
-4. Leer `agentes/orchestrator_general.md` cuando la solicitud abarque más de una etapa.
-5. Identificar si la solicitud corresponde a una etapa aislada o al flujo completo.
-6. Para un video nuevo, usar `produccion producir`; la carpeta se crea dentro de
+2. Leer `arquitectura/estructura_proyecto.md` cuando se creen o administren artefactos.
+3. Leer `agentes/orchestrator_general.md` cuando la solicitud abarque más de una etapa.
+4. Identificar si la solicitud corresponde a una etapa aislada o al flujo completo.
+5. Para un video nuevo, usar `produccion producir`; la carpeta se crea dentro de
    la raíz que el usuario configuró.
-7. Para un video existente, obtener su ruta y buscar ahí `project.json`.
-8. Cargar únicamente las instrucciones del rol requerido.
-9. Ejecutar la etapa y registrar su resultado.
+6. Para un video existente, obtener su ruta y buscar ahí `project.json`.
+7. Cargar únicamente las instrucciones del rol requerido.
+8. Ejecutar la etapa y registrar su resultado.
 
 ---
 

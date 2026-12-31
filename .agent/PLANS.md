@@ -103,24 +103,3 @@ de ser cierto en lugar de agregar un párrafo debajo. Reglas:
 - Al completarse, el plan se reduce a un acta de cierre de 60 líneas como máximo:
   qué entregó, dónde quedó documentado de forma permanente, qué quedó fuera y el
   commit donde puede consultarse la versión íntegra.
-
-## Planes
-
-- [`execplans/motor_produccion.md`](./execplans/motor_produccion.md) — cerrado.
-- [`execplans/automatizacion_comercial.md`](./execplans/automatizacion_comercial.md)
-  — cerrado.
-- [`execplans/auditoria_escalabilidad_cero_toques.md`](./execplans/auditoria_escalabilidad_cero_toques.md)
-  — activo.
-- [`execplans/adquisicion_fuentes.md`](./execplans/adquisicion_fuentes.md) —
-  planificado.
-- [`execplans/musica_generada.md`](./execplans/musica_generada.md) —
-  activo.
-- [`execplans/afirmaciones_con_fuente.md`](./execplans/afirmaciones_con_fuente.md)
-  — activo.
-- [`execplans/reintento_con_diagnostico.md`](./execplans/reintento_con_diagnostico.md)
-  — cerrado.
-- [`execplans/facebook_reel.md`](./execplans/facebook_reel.md) — cerrado.
-- [`execplans/portadas_shorts.md`](./execplans/portadas_shorts.md) — activo.
-- [`execplans/intro_outro_youtube.md`](./execplans/intro_outro_youtube.md) —
-  cerrado.
-- [`execplans/portada_conductor.md`](./execplans/portada_conductor.md) — cerrado.
