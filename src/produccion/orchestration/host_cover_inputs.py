@@ -1,7 +1,10 @@
 """Entradas de la portada para YouTube: la miniatura vigente, la foto y la revisión."""
 
 import hashlib
+import io
 from pathlib import Path
+
+from PIL import Image, ImageOps
 
 from produccion.domain.host_pieces import FOLDER
 from produccion.domain.layout import contained_path
@@ -48,13 +51,26 @@ def thumbnail_source(state):
     raise ValueError("La miniatura vigente no conserva el recibo de su fondo.")
 
 
+def without_metadata(data):
+    """La misma foto sin EXIF, GPS ni otros metadatos; el original no se toca."""
+    output = io.BytesIO()
+    with Image.open(io.BytesIO(data)) as opened:
+        # Un JPEG de iPhone puede traer otras imágenes dentro (MPO); solo sale la principal.
+        kind = "JPEG" if opened.format == "MPO" else opened.format
+        color = opened.info.get("icc_profile")
+        image = ImageOps.exif_transpose(opened)
+        image.info = {}
+        image.save(output, kind, quality=95, subsampling=0, icc_profile=color)
+    return output.getvalue()
+
+
 def host_photo(projects, state, brand):
-    """Copia de la primera foto del perfil dentro del proyecto: (ruta, hash, bytes, MIME)."""
+    """Primera foto del perfil, sin metadatos, en el proyecto: (ruta, hash, bytes, MIME)."""
     source = Path(brand.host_photos[0].path)
     mime = MIME.get(source.suffix.lower())
     if mime is None or not source.is_file():
         raise ValueError(f"La foto del conductor {source} no existe o no es JPG, PNG o WEBP.")
-    data = source.read_bytes()
+    data = without_metadata(source.read_bytes())
     sha = hashlib.sha256(data).hexdigest()
     path = f"{FOLDER}/foto_conductor_{sha[:16]}{source.suffix.lower()}"
     target = contained_path(state.root, path)

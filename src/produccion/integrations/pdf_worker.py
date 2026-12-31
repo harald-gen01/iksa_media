@@ -3,7 +3,6 @@
 import json
 import math
 import re
-import resource
 import sys
 from contextlib import closing
 from pathlib import Path
@@ -12,6 +11,7 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as raw
 from PIL import Image
 
+from produccion.integrations.isolated_process import limit_process
 from produccion.integrations.pdf_pages import select_pages
 
 
@@ -86,7 +86,8 @@ def extract(source, directory, facts=()):
             with closing(document[index]) as page, closing(page.get_textpage()) as textpage:
                 oversized = textpage.count_chars() > 100_000
                 text = "" if oversized else textpage.get_text_range(errors="replace")
-                texts.append(text.replace("\r\n", "\n"))
+                # PDFium 5 marca con U+FFFE el guion de corte que antes entregaba como U+0002.
+                texts.append(text.replace("\r\n", "\n").replace("\ufffe", "\x02"))
         # Un documento largo conserva las páginas de sus hechos; nunca se descarta entero.
         selected = select_pages(texts, facts, page_limit=PAGE_LIMIT, text_limit=TEXT_LIMIT)
         for index in selected:
@@ -115,11 +116,7 @@ def extract(source, directory, facts=()):
 
 
 def main():
-    resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
-    if sys.platform != "darwin":
-        resource.setrlimit(resource.RLIMIT_AS, (2_000_000_000, 2_000_000_000))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (20_000_000, 20_000_000))
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    limit_process()
     try:
         facts = json.loads(Path(sys.argv[3]).read_text()) if len(sys.argv) > 3 else []
         extract(Path(sys.argv[1]), Path(sys.argv[2]), facts)

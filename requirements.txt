@@ -141,7 +141,7 @@ pyjwt==2.13.0
     # via mcp
 pyparsing==3.3.2
     # via matplotlib
-pypdfium2==4.30.0
+pypdfium2==5.16.1
     # via motor-produccion
 python-dateutil==2.9.0.post0
     # via matplotlib

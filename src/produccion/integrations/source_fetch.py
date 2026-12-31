@@ -59,7 +59,7 @@ class SourceFetcher:
                 "GET",
                 (parsed.path or "/") + ("?" + parsed.query if parsed.query else ""),
                 headers={
-                    "User-Agent": user_agent(),
+                    "User-Agent": user_agent(parsed.hostname),
                     "Accept": "application/pdf,text/html,*/*;q=0.1"
                     if document_only
                     else "image/*,application/pdf",

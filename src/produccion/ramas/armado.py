@@ -12,6 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from produccion.domain.fingerprints import fingerprint
+from produccion.domain.layout import contained_path
 from produccion.domain.video_assembly import FPS, MUSIC_FADE_OUT
 from produccion.ramas.consumo import BranchBlocked
 from produccion.ramas.linea_tiempo import timeline
@@ -101,7 +102,7 @@ def assemble_shorts(store, state, platform, music, montage=None):
             continue
         with tempfile.TemporaryDirectory(dir=root) as folder:
             wav, mp4 = Path(folder) / "voz.wav", Path(folder) / "short.mp4"
-            placed = [(root / blocks[b]["path"], at) for b, at in starts.items()]
+            placed = [(contained_path(root, blocks[b]["path"]), at) for b, at in starts.items()]
             montage.voice(placed, total, wav, tempo)
             voice_lufs, music_lufs = montage.loudness(wav), montage.loudness(track)
             # Nivela pista y logo bajo la voz como en YouTube; nunca se amplifican.
@@ -111,7 +112,7 @@ def assemble_shorts(store, state, platform, music, montage=None):
             # La música entra con la voz; antes suena el logo sobre la portada.
             start = fmt.lead_in_seconds if sting else 0.0
             mix = Mix(track, gain, start, fmt.music_fade_in_seconds, sting, sting_gain)
-            absolute = [replace(shot, path=str(root / shot.path)) for shot in shots]
+            absolute = [replace(shot, path=str(contained_path(root, shot.path))) for shot in shots]
             montage.render(absolute, wav, mix, total, fmt.dissolve_seconds, mp4)
             state = store.write(state, key, f"video/{name}.mp4", "short_video", mp4.read_bytes())
         seconds = total / FPS

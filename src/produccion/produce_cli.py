@@ -35,7 +35,7 @@ def configure(
     contexto: Annotated[str, typer.Option("--contexto", help="Audiencia y tratamiento.")],
     ejecucion: Annotated[str, typer.Option("--ejecucion")] = "real",
     contacto: Annotated[
-        str | None, typer.Option("--contacto", help="Correo declarado al descargar fuentes.")
+        str | None, typer.Option("--contacto", help="Correo declarado a la SEC, que lo exige.")
     ] = None,
     musica: Annotated[str, typer.Option("--musica", help="ninguna, propia o lyria.")] = "ninguna",
     biblioteca: Annotated[

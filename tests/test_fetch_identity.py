@@ -5,11 +5,13 @@ from produccion.integrations.fetch_identity import AGENT, user_agent
 from produccion.orchestration.research_feedback import canonical
 
 
-def test_user_agent_declares_configured_contact(tmp_path):
+def test_only_the_sec_receives_the_contact(tmp_path):
     config = tmp_path / ".produccion.json"
-    assert user_agent(config) == AGENT
+    assert user_agent("www.sec.gov", config) == AGENT
     config.write_text(json.dumps({"contact_email": "contacto@example.org"}))
-    assert user_agent(config) == f"{AGENT} contacto@example.org"
+    assert user_agent("www.sec.gov", config) == f"{AGENT} contacto@example.org"
+    for host in ("example.org", "sec.gov.example.org", "notsec.gov"):
+        assert user_agent(host, config) == AGENT
 
 
 def test_canonical_ignores_percent_encoding_and_trailing_slash():

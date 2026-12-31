@@ -148,3 +148,21 @@ def test_writer_and_reviewer_correct_with_detail_and_never_pay_twice(tmp_path):
         store, store.load(project.root, "facebook"), data, Fake("openai"), Fake("gemini"), 3
     )
     assert again == output
+
+
+def test_branch_rejects_paths_outside_and_links(tmp_path):
+    platform, channel, project, store = branch(tmp_path)
+    profile, sha = load_branch_profile(channel, platform, project.channel_id)
+    project.stage = WorkflowState.READY_FOR_EDIT
+    state = store.open(project, platform, profile, sha, "simulada")
+    state = store.write(state, "uno", "textos/uno.txt", "texto", b"hola")
+    secret = tmp_path / "secreto.txt"
+    secret.write_bytes(b"hola")
+    file = store.root(state) / "textos/uno.txt"
+    file.unlink()
+    file.symlink_to(secret)
+    with pytest.raises(ValueError, match="Enlace"):
+        store.read(state, "uno")
+    state.artifacts["uno"].path = "../../../secreto.txt"
+    with pytest.raises(ValueError, match="relativa"):
+        store.read(state, "uno")

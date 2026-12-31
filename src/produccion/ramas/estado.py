@@ -10,7 +10,7 @@ from pydantic import Field
 
 from produccion.domain.consumption import ConsumptionLedger, ConsumptionPolicy
 from produccion.domain.fingerprints import fingerprint
-from produccion.domain.layout import absolute_root, relative_path
+from produccion.domain.layout import absolute_root, contained_path
 from produccion.domain.models import Digest, Record, Text, utc_now
 from produccion.domain.states import WorkflowState
 from produccion.ramas.perfil import BranchProfile
@@ -134,7 +134,7 @@ class BranchStore:
 
     def write(self, state, key, relative, kind, data: bytes) -> BranchState:
         """Escribe un archivo dentro de la rama y lo registra con su hash."""
-        path = self.root(state) / relative_path(relative)
+        path = contained_path(self.root(state), relative)
         path.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(path, data)
         digest = hashlib.sha256(data).hexdigest()
@@ -143,7 +143,7 @@ class BranchStore:
 
     def read(self, state, key) -> bytes:
         artifact = state.artifacts[key]
-        data = (self.root(state) / artifact.path).read_bytes()
+        data = contained_path(self.root(state), artifact.path).read_bytes()
         if hashlib.sha256(data).hexdigest() != artifact.sha256:
             raise ValueError(f"{artifact.path} cambió después de registrarse.")
         return data

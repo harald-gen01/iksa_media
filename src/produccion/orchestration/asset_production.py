@@ -1,6 +1,6 @@
 """Producir bytes visuales por la ruta declarada, sin administrar consumo."""
 
-from produccion.integrations.evidence_image import evidence_image
+from produccion.integrations.evidence_worker import isolated_evidence_image
 from produccion.integrations.production_render import card, landscape, png, thumbnail
 from produccion.integrations.recipe_render import render_recipe
 from produccion.orchestration.thumbnail_reuse import original_from_receipt
@@ -40,7 +40,7 @@ def produce_asset(spec, mode, generator, state, services):
 
         saved = original_for(state, spec["source_url"])
         original, mime = saved or services.source.fetch(spec["source_url"])
-        output, locator = evidence_image(
+        output, locator = isolated_evidence_image(
             original,
             mime,
             spec["source_url"],

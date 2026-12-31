@@ -7,6 +7,7 @@ Un MP3 que no pasa el inspector técnico se vuelve a pedir; al acumular
 import hashlib
 import json
 
+from produccion.domain.layout import contained_path
 from produccion.domain.output_rejection import OutputRejected
 from produccion.integrations.audio_quality import AudioInspector
 from produccion.ramas.consumo import BranchBlocked, metered, work_key
@@ -35,7 +36,7 @@ def voice_block(store, state, voice, inspector, name, text):
         return {"path": path, "sha256": state.artifacts[name].sha256, "characters": len(text)}
 
     def check(raw):
-        file = store.root(state) / raw["path"]
+        file = contained_path(store.root(state), raw["path"])
         if hashlib.sha256(file.read_bytes()).hexdigest() != raw["sha256"]:
             raise ValueError(f"{raw['path']} cambió después de registrarse.")
         report = inspector.inspect(file, text, simulated=state.execution == "simulada")

@@ -1,12 +1,12 @@
 """Proceso aislado: abre una URL pública en Chromium sin ventana y guarda su DOM final."""
 
-import ipaddress
 import json
 import re
-import socket
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from produccion.integrations.browser_proxy import filtered_proxy, public_addresses
 
 DENIED = (401, 403, 407, 429, 451)
 LOGIN_PATH = re.compile(r"(login|signin|sign-in|sso|auth)", re.IGNORECASE)
@@ -14,41 +14,37 @@ CHALLENGE = "iframe[src*='recaptcha'], iframe[src*='hcaptcha'], iframe[src*='tur
 STRIP = "document.querySelectorAll('script,style,noscript,link,template').forEach(e=>e.remove())"
 
 
-def is_public(host):
-    """Solo direcciones globales: el navegador no puede alcanzar la red local."""
-    try:
-        addresses = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
-    except OSError:
-        return False
-    return bool(addresses) and all(ipaddress.ip_address(a[4][0]).is_global for a in addresses)
+# El navegador no resuelve nombres ni abre UDP: todo pasa por el proxy filtrado.
+ARGS = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "--disable-quic"]
+NO_WEBRTC = "delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;"
+SKIPPED = ("image", "media", "font")
 
 
-def render(url, *, allowed=is_public, timeout=30_000):
+def _guard(route):
+    web = urlsplit(route.request.url).scheme in ("http", "https")
+    return route.continue_() if web and route.request.resource_type not in SKIPPED else (
+        route.abort()
+    )
+
+
+def render(url, *, resolve=public_addresses, timeout=30_000):
     """Devuelve el HTML renderizado; nunca resuelve desafíos ni completa formularios."""
     from playwright.sync_api import Error, sync_playwright
     from playwright.sync_api import TimeoutError as BrowserTimeout
 
-    verdicts = {}
-
-    def guard(route):
-        request = route.request
-        parts = urlsplit(request.url)
-        host = parts.hostname or ""
-        if parts.scheme not in ("http", "https") or request.resource_type in (
-            "image", "media", "font"
-        ):
-            return route.abort()
-        if host not in verdicts:
-            verdicts[host] = allowed(host)
-        return route.continue_() if verdicts[host] else route.abort()
-
     try:
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+        with filtered_proxy(resolve) as proxy, sync_playwright() as playwright:
+            browser = playwright.chromium.launch(
+                headless=True,
+                chromium_sandbox=True,
+                args=ARGS,
+                proxy={"server": proxy, "bypass": "<-loopback>"},
+            )
             try:
                 context = browser.new_context(accept_downloads=False, service_workers="block")
+                context.add_init_script(NO_WEBRTC)
+                context.route("**/*", _guard)
                 page = context.new_page()
-                page.route("**/*", guard)
                 try:
                     response = page.goto(url, wait_until="networkidle", timeout=timeout)
                 except BrowserTimeout:

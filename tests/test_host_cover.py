@@ -11,6 +11,7 @@ from test_host_pieces import FakeReviewer
 
 from produccion.domain.automation import AutomationFailure
 from produccion.orchestration.host_cover import host_cover
+from produccion.orchestration.host_cover_inputs import without_metadata
 from produccion.storage.consumption_documents import load_ledger
 
 
@@ -71,3 +72,15 @@ def test_rejected_request_stops_and_resuming_retries(tmp_path):
     # Reanudar no exige resolver la reserva a mano.
     _, path = host_cover(engine.store, FakeEditor(), reviewer, root, brand)
     assert (root / path).is_file()
+
+
+def test_photo_leaves_without_metadata():
+    exif, data = Image.Exif(), io.BytesIO()
+    exif[271] = "MarcaDeCamara"
+    exif.get_ifd(0x8825)[1] = "N"
+    Image.new("RGB", (30, 50), (0, 160, 60)).save(data, "JPEG", exif=exif, comment=b"privado")
+    assert b"MarcaDeCamara" in data.getvalue() and b"privado" in data.getvalue()
+    clean = without_metadata(data.getvalue())
+    assert b"MarcaDeCamara" not in clean and b"privado" not in clean
+    with Image.open(io.BytesIO(clean)) as image:
+        assert image.size == (30, 50) and not image.getexif()

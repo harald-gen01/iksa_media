@@ -19,12 +19,21 @@ PAGES = {
     "/muro": "<html><body><iframe src='/recaptcha/anchor'></iframe><p>Verifica.</p></body></html>",
     "/formulario": "<html><body><h1>Informe</h1>" + f"<p>{FACT}</p>" * 8
     + "<iframe src='/recaptcha/anchor'></iframe></body></html>",
+    "/ventana": f"<html><body><p>{FACT}</p><script>open('/salto');"
+    "fetch('/salto',{mode:'no-cors'}).catch(()=>0)</script></body></html>",
     "/recaptcha/anchor": "<html><body></body></html>",
 }
+
+HITS = []
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        HITS.append((self.headers["Host"].split(":")[0], self.path))
+        if self.path == "/salto":
+            self.send_response(302)
+            self.send_header("Location", f"http://localhost:{self.server.server_port}/secreto")
+            return self.end_headers()
         body = PAGES.get(self.path)
         self.send_response(403 if self.path == "/prohibido" else 200 if body is not None else 404)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -57,9 +66,13 @@ def monkeypatch_module():
     patch.undo()
 
 
+def only_loopback(host, port):
+    return [host] if host == "127.0.0.1" else []
+
+
 def local(url):
     try:
-        return render(url, allowed=lambda host: host == "127.0.0.1", timeout=10_000)
+        return render(url, resolve=only_loopback, timeout=10_000)
     except ValueError as error:
         if str(error) == "SOURCE_BROWSER_UNAVAILABLE":
             pytest.skip("Chromium no está instalado en el ambiente virtual.")
@@ -100,3 +113,12 @@ def test_private_network_is_unreachable_by_default(site):
             if str(error) == "SOURCE_BROWSER_UNAVAILABLE":
                 pytest.skip("Chromium no está instalado en el ambiente virtual.")
             raise
+
+
+def test_redirects_and_popups_cannot_reach_a_blocked_host(site):
+    HITS.clear()
+    local(site + "/ventana")
+    with pytest.raises(ValueError, match="SOURCE_BROWSER_FAILED"):
+        local(site + "/salto")
+    assert ("127.0.0.1", "/salto") in HITS
+    assert not [hit for hit in HITS if hit[0] == "localhost"]

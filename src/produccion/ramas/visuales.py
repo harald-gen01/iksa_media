@@ -11,6 +11,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from produccion.domain.layout import contained_path
 from produccion.integrations.production_render import png
 from produccion.ramas.consumo import BranchBlocked
 from produccion.ramas.cuadros import fill_frame, with_figure
@@ -91,7 +92,7 @@ def build_frames(store, state, platform, visuals, images=None, reviewer=None, ro
                     scenes[take.visual_id], state = generate_scene(
                         store, state, images, reviewer, visual, root
                     )
-                path = store.root(state) / scenes[take.visual_id]["path"]
+                path = contained_path(store.root(state), scenes[take.visual_id]["path"])
                 base = fill_frame(Image.open(path), fmt)
             else:
                 base = data_frame(plain, visual, take, fmt)

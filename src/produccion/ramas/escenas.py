@@ -11,6 +11,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from produccion.domain.layout import contained_path
 from produccion.domain.output_rejection import OutputRejected
 from produccion.ramas.consumo import BranchBlocked, metered, work_key
 from produccion.ramas.contratos import SceneReview, SceneReviewInput
@@ -83,7 +84,7 @@ def generate_scene(store, state, images, reviewer, visual, root=None):
         return {"path": path, "sha256": state.artifacts[name].sha256}
 
     def check(raw):
-        data = (store.root(state) / raw["path"]).read_bytes()
+        data = contained_path(store.root(state), raw["path"]).read_bytes()
         if hashlib.sha256(data).hexdigest() != raw["sha256"]:
             raise ValueError(f"{raw['path']} cambió después de registrarse.")
         if Image.open(io.BytesIO(data)).size != (width, height):

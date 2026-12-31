@@ -119,7 +119,8 @@ uv run produccion configurar --raiz /ruta/a/proyectos_videos \
   --biblioteca /ruta/a/biblioteca_audio
 ```
 
-`--contacto` es el correo que el motor declara al descargar fuentes públicas.
+`--contacto` es el correo que el motor declara a la SEC, que lo exige; ningún otro
+sitio lo recibe.
 Sitios como SEC EDGAR rechazan con 403 a quien no se identifica. `--musica` es el
 modo por defecto y `--biblioteca` la carpeta donde se conserva cada pista
 generada con su metadata. El comando reescribe la configuración completa: hay

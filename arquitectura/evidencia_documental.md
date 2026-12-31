@@ -69,12 +69,18 @@ renderizan de nuevo desde ese original. Los PNG derivados conservan sus dimensio
 y usan una paleta adaptativa de 128 colores para respetar el límite agregado de la
 solicitud sin trasladar el peso de color completo a Gemini.
 
+Los PDF y las imágenes de fuentes externas se abren en un proceso aparte, sin
+credenciales y con límites de tiempo, CPU y tamaño de archivo. El límite de memoria
+no se aplica en macOS. Ese proceso no equivale a un sandbox del sistema operativo.
+
 ### Segundo intento con navegador
 
 Cuando la descarga directa de una página HTML funciona pero su texto no existe
 sin ejecutar JavaScript (`HTML_CONTENT_UNAVAILABLE`), el motor abre la misma URL
 en Chromium sin ventana, en un subproceso sin credenciales, sin perfil del
-usuario y con acceso solo a direcciones públicas. Conserva `original.html` tal
+usuario y con el sandbox de Chromium activo. Toda su red pasa por un proxy local
+que solo conecta con la dirección pública que él mismo validó, en los puertos 80 y
+443; eso incluye redirecciones y ventanas emergentes. Conserva `original.html` tal
 como lo entregó el servidor y deriva `contenido.md` del DOM renderizado; el
 snapshot queda con `acquisition: browser` y el texto declara que es derivado e
 incluye el SHA-256 del DOM. Claim Auditor recibe esa advertencia.
@@ -86,9 +92,9 @@ que no entrega texto sigue fallando; en ambos casos Investigación sustituye la
 fuente. Un 403 de la descarga directa no se reintenta con navegador. Los aportes
 manuales y los PDF no pasan por el navegador.
 
-La descarga directa se identifica como `ProductionEvidence/1.0` seguido del correo
-`contact_email` de `.produccion.json` (`configurar --contacto`). SEC EDGAR exige esa
-declaración y responde 403 sin ella. Identificarse no evade ningún control: un
+La descarga directa se identifica como `ProductionEvidence/1.0`. Solo a `sec.gov` y
+sus subdominios añade el correo `contact_email` de `.produccion.json` (`configurar
+--contacto`): SEC EDGAR exige esa declaración y responde 403 sin ella. Identificarse no evade ningún control: un
 sitio que rechaza a clientes automatizados sigue produciendo el mismo fallo.
 
 Límites: 20 fuentes, 100 páginas por PDF, 200.000 caracteres por documento,

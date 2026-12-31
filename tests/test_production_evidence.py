@@ -8,7 +8,7 @@ import pytest
 from PIL import Image, ImageChops
 
 from produccion.domain.render_recipe import RenderRecipe
-from produccion.integrations.evidence_image import evidence_image
+from produccion.integrations.evidence_worker import isolated_evidence_image as evidence_image
 from produccion.integrations.production_render import card, source_lines
 from produccion.integrations.recipe_render import render_recipe, validate_recipe
 from produccion.integrations.source_fetch import SourceFetcher
@@ -122,3 +122,11 @@ def test_card_text_keeps_thousands_separator():
     card_recipe.body = "8330372 viviendas."
     with pytest.raises(ValueError, match="coma de miles"):
         validate_recipe(card_recipe, brief, url, None)
+
+
+def test_broken_pdf_fails_in_its_own_process(monkeypatch):
+    import pypdfium2
+
+    monkeypatch.setattr(pypdfium2, "PdfDocument", lambda *a: pytest.fail("proceso principal"))
+    with pytest.raises(ValueError, match="No se pudo procesar"):
+        evidence_image(b"%PDF-1.7 roto", "application/pdf", "https://example.com/a.pdf", None)
