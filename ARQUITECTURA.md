@@ -138,7 +138,7 @@ invalide un paquete ya verificado. El flujo completo, con sus excepciones, está
 ## 4. Qué pasa en cada llamada a un modelo
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["Coordinador<br/>arma la entrada vigente"] --> B["Reserva<br/>de cuota"]
     B --> C["Enrutador<br/>proveedor y modelo por rol"]
     C --> D["Modelo<br/>salida estructurada"]
