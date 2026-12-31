@@ -1,7 +1,6 @@
 """Adquisición acotada desde una URL aprobada, sin redirecciones ni credenciales."""
 
 import http.client
-import ipaddress
 import socket
 import ssl
 import time
@@ -10,6 +9,7 @@ from urllib.parse import urlsplit
 import certifi
 
 from produccion.integrations.fetch_identity import user_agent
+from produccion.integrations.public_address import is_public
 
 PDF_TIMEOUT_SECONDS = 90
 
@@ -40,7 +40,7 @@ class SourceFetcher:
             raise ValueError("Puerto de fuente no permitido.")
         addresses = socket.getaddrinfo(parsed.hostname, port, type=socket.SOCK_STREAM)
         ips = [entry[4][0] for entry in addresses]
-        if not ips or any(not ipaddress.ip_address(ip).is_global for ip in ips):
+        if not ips or any(not is_public(ip) for ip in ips):
             raise ValueError("La fuente no puede dirigirse a una red privada.")
         connection_type = (
             http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection

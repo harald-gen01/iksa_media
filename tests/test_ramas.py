@@ -166,3 +166,18 @@ def test_branch_rejects_paths_outside_and_links(tmp_path):
     state.artifacts["uno"].path = "../../../secreto.txt"
     with pytest.raises(ValueError, match="relativa"):
         store.read(state, "uno")
+
+
+def test_manifest_from_another_folder_is_rejected(tmp_path):
+    platform, channel, project, store = branch(tmp_path)
+    profile, sha = load_branch_profile(channel, platform, project.channel_id)
+    project.stage = WorkflowState.READY_FOR_EDIT
+    store.open(project, platform, profile, sha, "simulada")
+    moved = tmp_path / "copia"
+    project.root.rename(moved)
+    with pytest.raises(ValueError, match="otra carpeta"):
+        store.load(moved, "facebook")
+    project.root = moved
+    with pytest.raises(ValueError, match="otra carpeta"):
+        store.open(project, platform, profile, sha, "simulada")
+    assert not (tmp_path / "video").exists()

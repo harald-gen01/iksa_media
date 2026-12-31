@@ -9,12 +9,12 @@ from uuid import UUID
 from pydantic import Field
 
 from produccion.domain.consumption import ConsumptionLedger, ConsumptionPolicy
-from produccion.domain.fingerprints import fingerprint
 from produccion.domain.layout import absolute_root, contained_path
 from produccion.domain.models import Digest, Record, Text, utc_now
 from produccion.domain.states import WorkflowState
 from produccion.ramas.perfil import BranchProfile
 from produccion.ramas.plataforma import Platform
+from produccion.ramas.politica import platform_policy
 from produccion.storage.files import atomic_write, file_lock
 
 MANIFEST = "rama.json"
@@ -53,21 +53,7 @@ class BranchState(Record):
 
 
 def branch_root(video_root: Path, platform_id: str) -> Path:
-    return absolute_root(video_root) / "ramas" / platform_id
-
-
-def platform_policy(project_id, platform: Platform, previous=None) -> ConsumptionPolicy:
-    # Igual que YouTube registra la política canónica al crear el video.
-    return ConsumptionPolicy(
-        project_id=project_id,
-        version=previous.version + 1 if previous else 1,
-        previous_id=f"politica_v{previous.version:03d}" if previous else None,
-        previous_sha256=fingerprint(previous) if previous else None,
-        limits=platform.limits,
-        registered_by="configuracion_automatica",
-        reason=f"Límites de ramas/{platform.platform_id}/limites.json "
-        f"({platform.sha256['limites.json'][:12]})",
-    )
+    return contained_path(absolute_root(video_root), f"ramas/{platform_id}")
 
 
 class BranchStore:
@@ -75,7 +61,14 @@ class BranchStore:
         path = branch_root(video_root, platform_id) / MANIFEST
         if not path.is_file():
             raise ValueError(f"La rama {platform_id} todavía no existe en este video.")
-        return BranchState.model_validate_json(path.read_bytes())
+        return self._read(path.parent)
+
+    def _read(self, root: Path) -> BranchState:
+        """El manifiesto solo vale para la carpeta donde está."""
+        state = BranchState.model_validate_json((root / MANIFEST).read_bytes())
+        if self.root(state) != root:
+            raise ValueError("La rama registra otra carpeta o plataforma; se conserva intacta.")
+        return state
 
     def open(self, project, platform: Platform, profile, profile_sha256, execution):
         """Crea o reanuda la rama con la plataforma y el perfil vigentes."""
@@ -88,7 +81,7 @@ class BranchStore:
         with file_lock(root / LOCK):
             path = root / MANIFEST
             if path.is_file():
-                state = BranchState.model_validate_json(path.read_bytes())
+                state = self._read(root)
                 if (state.project_id, state.channel_id) != (project.project_id, project.channel_id):
                     raise ValueError("La rama pertenece a otro video o canal.")
                 if state.execution != execution:
@@ -125,7 +118,7 @@ class BranchStore:
     def save(self, state: BranchState) -> BranchState:
         root = self.root(state)
         with file_lock(root / LOCK):
-            current = BranchState.model_validate_json((root / MANIFEST).read_bytes())
+            current = self._read(root)
             if current.revision != state.revision:
                 raise ValueError("Otro proceso cambió la rama; vuelve a ejecutar el comando.")
             state.revision += 1
