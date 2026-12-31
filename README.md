@@ -57,7 +57,7 @@ y [evidencia documental](arquitectura/evidencia_documental.md).
 
 ## Instalación
 
-Desde `/ruta/local/produccion3`, con uv instalado:
+Desde la raíz del repositorio, con uv instalado:
 
 ```sh
 uv sync --locked

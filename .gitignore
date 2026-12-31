@@ -19,3 +19,4 @@ build/
 .DS_Store
 *.log
 .produccion.json
+AGENTS.local.md

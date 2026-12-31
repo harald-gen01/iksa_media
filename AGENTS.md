@@ -1,24 +1,23 @@
 # Sistema multiagente de producción
 
-**REGLA OBLIGATORIA DE ARCHIVOS:** Codex solo puede leer, crear, modificar,
-mover o eliminar archivos dentro de `/ruta/local`. Tiene prohibido
-tocar cualquier archivo o carpeta fuera de esa ruta, incluida
-`/Users/usuario/.codex`, salvo que el usuario lo autorice explícitamente.
+**REGLAS LOCALES:** Si existe `AGENTS.local.md`, se lee antes que cualquier otra
+cosa. Contiene las rutas y restricciones de cada máquina, y son obligatorias. Git
+lo ignora.
 
-**CARPETA DE REFERENCIA, SOLO LECTURA:** `/ruta/local/produccion` (sin
-sufijo) es una copia de mera referencia. Está prohibido crear, modificar, mover o
-eliminar cualquier archivo ahí, y también ejecutar comandos desde esa carpeta o
-con su `.venv`. Todo el trabajo se hace en `/ruta/local/produccion3`.
-Las pruebas se ejecutan con `uv run python -m pytest`; `uv run pytest` usa el
-intérprete de la carpeta de referencia.
+**REGLA OBLIGATORIA DE ARCHIVOS:** Los agentes de código solo pueden leer, crear,
+modificar, mover o eliminar archivos dentro de la carpeta de trabajo que el usuario
+autorizó. Tienen prohibido tocar cualquier otra ruta, salvo que el usuario lo
+autorice explícitamente.
 
 **SEPARACIÓN OBLIGATORIA DE CÓDIGO Y ARTEFACTOS:** El código ejecutable, las
 pruebas, la configuración, las instrucciones de agentes y la documentación
-técnica del motor viven en `/ruta/local/produccion3`. Todos los
-proyectos de video y sus artefactos generados deben vivir en una carpeta propia
-dentro de `/ruta/local/proyectos_videos`. El motor no debe crear
+técnica del motor viven en este repositorio. Todos los proyectos de video y sus
+artefactos generados deben vivir en una carpeta propia dentro de la raíz de
+proyectos que el usuario configuró, fuera del repositorio. El motor no debe crear
 proyectos, fuentes, audios, visuales, manifiestos, miniaturas, shootlists ni
-paquetes `READY_FOR_EDIT` dentro de `/ruta/local/produccion3`.
+paquetes `READY_FOR_EDIT` dentro del repositorio.
+
+Las pruebas se ejecutan con `uv run python -m pytest`.
 
 Este archivo define el catálogo de agentes, sus responsabilidades, los contratos de entrada y salida, el estado compartido y los puntos de control del sistema de producción de videos.
 
@@ -356,7 +355,7 @@ Todos los agentes deben respetar [`arquitectura/estructura_proyecto.md`](./arqui
 
 Los proyectos de video no deben guardarse obligatoriamente dentro del repositorio del sistema.
 
-Al crear un video, el usuario debe proporcionar una ruta de proyecto. Esa ruta será la raíz exclusiva de sus artefactos y puede estar fuera de `/ruta/local/produccion3`.
+Al crear un video, el usuario debe proporcionar una ruta de proyecto. Esa ruta será la raíz exclusiva de sus artefactos y puede estar fuera del repositorio.
 
 El sistema no debe asumir una carpeta `proyectos/` interna ni elegir una ubicación permanente por cuenta propia. Puede sugerir un nombre de carpeta, pero la ruta final pertenece al usuario.
 

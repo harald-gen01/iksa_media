@@ -24,7 +24,7 @@ Con el video en `READY_FOR_EDIT`, los shorts de Facebook se producen con
 `uv run produccion rama facebook --ruta /RUTA/ABSOLUTA/DEL/VIDEO --perfil /RUTA/DEL/PERFIL.json`;
 véase [ramas](./arquitectura/ramas.md).
 
-Todo comando se ejecuta desde `/ruta/local/produccion3` mediante
+Todo comando se ejecuta desde la raíz del repositorio mediante
 `uv run`. Las pruebas se ejecutan con `uv run python -m pytest`.
 
 ## Dónde está cada cosa

@@ -1,6 +1,6 @@
 # Guía rápida de comandos
 
-Todos se ejecutan desde `/ruta/local/produccion3`. Cualquier comando
+Todos se ejecutan desde la raíz del repositorio. Cualquier comando
 lista sus opciones con `--help`.
 
 ## Producir un video

@@ -22,7 +22,7 @@ departamento siguen disponibles para el modo supervisado.
 La configuración inicial se hace una vez por máquina con `produccion configurar`
 (raíz de proyectos, perfil del canal y audiencia por defecto); queda en
 `.produccion.json`, sin credenciales. Después, cada video es un solo comando
-desde `/ruta/local/produccion3`:
+desde la raíz del repositorio:
 
 ```sh
 uv run produccion producir --idea 'La idea del video'
