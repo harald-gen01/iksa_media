@@ -25,6 +25,9 @@ def test_unsafe_document_urls_fail_before_dns(url, monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **kw: pytest.fail("No consultar DNS"))
     with pytest.raises(ValueError):
         SourceFetcher().fetch(url, pdf_only=True)
+    if "ngrok" not in url:  # Las imágenes de evidencia siguen la misma regla.
+        with pytest.raises(ValueError):
+            SourceFetcher().fetch(url)
 
 
 @pytest.mark.parametrize(

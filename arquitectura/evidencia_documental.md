@@ -79,11 +79,11 @@ Cuando la descarga directa de una página HTML funciona pero su texto no existe
 sin ejecutar JavaScript (`HTML_CONTENT_UNAVAILABLE`), el motor abre la misma URL
 en Chromium sin ventana, en un subproceso sin credenciales, sin perfil del
 usuario y con el sandbox de Chromium activo. Toda su red pasa por un proxy local
-que solo conecta con la dirección pública que él mismo validó, en los puertos 80 y
-443; eso incluye redirecciones y ventanas emergentes. Rechaza direcciones privadas,
+que solo acepta HTTPS por el puerto 443 y solo conecta con la dirección pública que
+él mismo validó; eso incluye redirecciones y ventanas emergentes. Rechaza direcciones privadas,
 multicast y traducciones IPv6 de una dirección privada, igual que la descarga
-directa. Admite 64 conexiones a la vez, 1 MB por solicitud HTTP y 50 MB por
-conexión. Conserva `original.html` tal
+directa, que también exige HTTPS. Admite 64 conexiones a la vez y 50 MB por conexión.
+Lo que una página pida por HTTP sin cifrar no se carga. Conserva `original.html` tal
 como lo entregó el servidor y deriva `contenido.md` del DOM renderizado; el
 snapshot queda con `acquisition: browser` y el texto declara que es derivado e
 incluye el SHA-256 del DOM. Claim Auditor recibe esa advertencia.

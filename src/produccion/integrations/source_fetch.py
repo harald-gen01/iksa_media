@@ -18,9 +18,11 @@ class SourceFetcher:
     def fetch(self, url, *, pdf_only=False, document_only=False):
         documentary = pdf_only or document_only
         parsed = urlsplit(url)
-        if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username:
-            raise ValueError("La fuente requiere una URL pública HTTP(S).")
-        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        if not parsed.hostname or parsed.username is not None or parsed.password is not None:
+            raise ValueError("La fuente requiere una URL pública HTTPS sin credenciales.")
+        port = parsed.port or 443
+        if parsed.scheme != "https" or port != 443:
+            raise ValueError("SOURCE_HTTPS_REQUIRED")
         if documentary:
             tunnels = (
                 "ngrok.io",
@@ -32,25 +34,18 @@ class SourceFetcher:
                 "serveo.net",
             )
             host = parsed.hostname.lower().rstrip(".")
-            if parsed.scheme != "https" or port != 443 or parsed.password is not None:
-                raise ValueError("SOURCE_HTTPS_REQUIRED")
             if any(host == domain or host.endswith("." + domain) for domain in tunnels):
                 raise ValueError("SOURCE_TUNNEL_BLOCKED")
-        if port not in (80, 443):
-            raise ValueError("Puerto de fuente no permitido.")
         addresses = socket.getaddrinfo(parsed.hostname, port, type=socket.SOCK_STREAM)
         ips = [entry[4][0] for entry in addresses]
         if not ips or any(not is_public(ip) for ip in ips):
             raise ValueError("La fuente no puede dirigirse a una red privada.")
-        connection_type = (
-            http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
-        )
         timeout = PDF_TIMEOUT_SECONDS if documentary else 30
-        connection_args = {"timeout": timeout}
-        if parsed.scheme == "https":
-            connection_args["context"] = ssl.create_default_context(cafile=certifi.where())
-        connection = connection_type(parsed.hostname, port, **connection_args)
-        # Fijar la IP validada; HTTPS conserva hostname/SNI y validación del certificado.
+        context = ssl.create_default_context(cafile=certifi.where())
+        connection = http.client.HTTPSConnection(
+            parsed.hostname, port, timeout=timeout, context=context
+        )
+        # Fijar la IP validada; se conserva hostname/SNI y validación del certificado.
         connection._create_connection = lambda address, timeout, source_address=None: (
             socket.create_connection((ips[0], port), timeout, source_address)
         )

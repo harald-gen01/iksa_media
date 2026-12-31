@@ -23,10 +23,10 @@ from produccion.integrations.browser_proxy import filtered_proxy, public_address
 )
 def test_only_public_destinations_are_allowed(address, public):
     assert bool(public_addresses(address, 443)) == public
-    assert public_addresses(address, 8080) == []
+    assert public_addresses(address, 80) == []
 
 
-def test_oversized_requests_and_extra_connections_are_dropped(monkeypatch):
+def test_plain_http_and_extra_connections_are_dropped(monkeypatch):
     monkeypatch.setattr(browser_proxy, "MAX_CONNECTIONS", 1)
     asked = []
 
@@ -34,16 +34,12 @@ def test_oversized_requests_and_extra_connections_are_dropped(monkeypatch):
         asked.append(host)
         return []
 
-    def send(proxy, size):
-        with socket.create_connection(("127.0.0.1", int(proxy.rsplit(":", 1)[1])), 5) as client:
-            head = f"POST http://a.test/ HTTP/1.1\r\nContent-Length: {size}\r\n\r\n"
-            client.sendall(head.encode())
-            return client.recv(10)
+    def connect(proxy):
+        return socket.create_connection(("127.0.0.1", int(proxy.rsplit(":", 1)[1])), 5)
 
-    with filtered_proxy(resolve) as proxy:
-        assert send(proxy, 2_000_000) == send(proxy, -1) == b"" and asked == []
-    with filtered_proxy(resolve) as proxy:
-        port = int(proxy.rsplit(":", 1)[1])
-        with socket.create_connection(("127.0.0.1", port), 5):  # Ocupa el único lugar.
-            with socket.create_connection(("127.0.0.1", port), 5) as extra:
-                assert extra.recv(10) == b""
+    with filtered_proxy(resolve) as proxy, connect(proxy) as client:
+        client.sendall(b"GET http://a.test/ HTTP/1.1\r\nHost: a.test\r\n\r\n")
+        assert client.recv(10) == b"" and asked == []
+    # La primera conexión ocupa el único lugar.
+    with filtered_proxy(resolve) as proxy, connect(proxy), connect(proxy) as extra:
+        assert extra.recv(10) == b""

@@ -21,8 +21,8 @@ SKIPPED = ("image", "media", "font")
 
 
 def _guard(route):
-    web = urlsplit(route.request.url).scheme in ("http", "https")
-    return route.continue_() if web and route.request.resource_type not in SKIPPED else (
+    secure = urlsplit(route.request.url).scheme == "https"
+    return route.continue_() if secure and route.request.resource_type not in SKIPPED else (
         route.abort()
     )
 

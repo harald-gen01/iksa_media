@@ -5,7 +5,9 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from tls_helper import serve_tls
 
+from produccion.integrations import browser_worker
 from produccion.integrations.browser_fetch import extract_html_source
 from produccion.integrations.browser_worker import render
 
@@ -32,7 +34,11 @@ class Handler(BaseHTTPRequestHandler):
         HITS.append((self.headers["Host"].split(":")[0], self.path))
         if self.path == "/salto":
             self.send_response(302)
-            self.send_header("Location", f"http://localhost:{self.server.server_port}/secreto")
+            self.send_header("Location", f"https://localhost:{self.server.server_port}/secreto")
+            return self.end_headers()
+        if self.path == "/sin_cifrar":
+            self.send_response(302)
+            self.send_header("Location", "http://127.0.0.1:81/")
             return self.end_headers()
         body = PAGES.get(self.path)
         self.send_response(403 if self.path == "/prohibido" else 200 if body is not None else 404)
@@ -51,10 +57,11 @@ class Server(ThreadingHTTPServer):
 
 
 @pytest.fixture(scope="module")
-def site(monkeypatch_module):
+def site(monkeypatch_module, tmp_path_factory):
     server = Server(("127.0.0.1", 0), Handler)
+    serve_tls(server, tmp_path_factory.mktemp("tls"))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}"
+    yield f"https://127.0.0.1:{server.server_port}"
     server.shutdown()
 
 
@@ -62,6 +69,8 @@ def site(monkeypatch_module):
 def monkeypatch_module():
     patch = pytest.MonkeyPatch()
     patch.setenv("PLAYWRIGHT_BROWSERS_PATH", "0")
+    # Solo aquí se acepta el certificado de prueba; el motor siempre lo valida.
+    patch.setattr(browser_worker, "ARGS", [*browser_worker.ARGS, "--ignore-certificate-errors"])
     yield patch
     patch.undo()
 
@@ -122,3 +131,16 @@ def test_redirects_and_popups_cannot_reach_a_blocked_host(site):
         local(site + "/salto")
     assert ("127.0.0.1", "/salto") in HITS
     assert not [hit for hit in HITS if hit[0] == "localhost"]
+
+
+def test_plain_http_never_leaves_the_browser(site):
+    asked = []
+
+    def resolve(host, port):
+        asked.append(port)
+        return only_loopback(host, port)
+
+    for url in (site + "/sin_cifrar", "http://127.0.0.1:81/"):
+        with pytest.raises(ValueError, match="SOURCE_BROWSER_FAILED"):
+            render(url, resolve=resolve, timeout=10_000)
+    assert set(asked) == {int(site.rsplit(":", 1)[1])}
